@@ -15,11 +15,11 @@ export const CODE_TTL_DAYS = 7;
 // alphanumeric characters." A hyphenated NEW50-XXXXXX is rejected by the API.
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
-export function mintCode(): string {
+export function mintCode(prefix = 'NEW50'): string {
 	const bytes = crypto.getRandomValues(new Uint8Array(6));
 	let suffix = '';
 	for (const b of bytes) suffix += ALPHABET[b % ALPHABET.length];
-	return `NEW50${suffix}`;
+	return `${prefix}${suffix}`;
 }
 
 export function createPolarClient(): Polar {
@@ -64,7 +64,30 @@ export type MintedDiscount = { id: string; code: string; expiresAt: Date };
  * by whoever redeemed first and silently dead for everyone after.
  */
 export async function mintAbandonedCartDiscount(userId: string): Promise<MintedDiscount | null> {
-	const products = discountableProductIds();
+	return mintSingleUseDiscount({
+		name: `NEW50 abandoned cart (${userId})`,
+		prefix: 'NEW50',
+		basisPoints: NEW50_BASIS_POINTS,
+		products: discountableProductIds(),
+		expiresAt: new Date(Date.now() + CODE_TTL_DAYS * 24 * 60 * 60 * 1000),
+		metadata: { user_id: userId, campaign: 'abandoned_cart' }
+	});
+}
+
+/**
+ * Mint one single-use, first-payment-only percentage discount, scoped to
+ * `products`. Shared by the abandoned cart and the Day Pass upsell; see
+ * mintAbandonedCartDiscount for why every code is minted per person.
+ */
+export async function mintSingleUseDiscount(opts: {
+	name: string;
+	prefix: string;
+	basisPoints: number;
+	products: string[];
+	expiresAt: Date;
+	metadata: Record<string, string>;
+}): Promise<MintedDiscount | null> {
+	const { products, expiresAt } = opts;
 	if (products.length === 0) {
 		console.error(
 			'[discounts] No monthly product ids configured — refusing to mint an unscoped discount'
@@ -73,8 +96,7 @@ export async function mintAbandonedCartDiscount(userId: string): Promise<MintedD
 	}
 
 	const polar = createPolarClient();
-	const code = mintCode();
-	const expiresAt = new Date(Date.now() + CODE_TTL_DAYS * 24 * 60 * 60 * 1000);
+	const code = mintCode(opts.prefix);
 
 	try {
 		const timeout = new Promise<never>((_, reject) =>
@@ -82,15 +104,15 @@ export async function mintAbandonedCartDiscount(userId: string): Promise<MintedD
 		);
 		const discount = await Promise.race([
 			polar.discounts.create({
-				name: `NEW50 abandoned cart (${userId})`,
+				name: opts.name,
 				code,
 				type: 'percentage',
-				basisPoints: NEW50_BASIS_POINTS,
+				basisPoints: opts.basisPoints,
 				duration: 'once',
 				maxRedemptions: 1,
 				products,
 				endsAt: expiresAt,
-				metadata: { user_id: userId, campaign: 'abandoned_cart' }
+				metadata: opts.metadata
 			}),
 			timeout
 		]);

@@ -6,6 +6,7 @@ import type { RequestHandler } from './$types';
 import { getPostHogClient } from '$lib/server/posthog';
 import { captureDayPassInitiated } from '$lib/server/dayPassCheckout';
 import { discountIdForCode } from '$lib/server/abandonedCart';
+import { discountIdForUpsellCode } from '$lib/server/dayPassUpsell';
 import { countryFromRequest, type Currency } from '$lib/server/currency';
 import { currencyForCheckout, getPriceTable } from '$lib/server/prices';
 import { USD_PRICES, formatPrice } from '$lib/currency';
@@ -199,7 +200,10 @@ async function subscriptionCheckout(
 	let discountId: string | null = null;
 	const code = url.searchParams.get('code');
 	if (code && platform?.env?.DB) {
-		discountId = await discountIdForCode(platform.env.DB, user.id, code).catch((e) => {
+		const db = platform.env.DB;
+		// Abandoned cart codes (NEW50...) or the Day Pass upsell's (DAYPASS...).
+		const lookup = code.startsWith('DAYPASS') ? discountIdForUpsellCode : discountIdForCode;
+		discountId = await lookup(db, user.id, code).catch((e) => {
 			console.error('[checkout] discount lookup failed:', e);
 			return null;
 		});

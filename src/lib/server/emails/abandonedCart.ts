@@ -2,7 +2,7 @@ import { Resend } from 'resend';
 import { CODE_TTL_DAYS } from '$lib/server/discounts';
 import { signUnsubscribeToken, unsubscribeUrl } from '$lib/server/unsubscribe';
 
-const FROM = 'Mochify <hello@mochify.app>';
+export const FROM = 'Mochify <hello@mochify.app>';
 
 // Hours after the abandoned checkout that the second email lands. Scheduled at
 // send time via Resend rather than swept by a cron: adapter-cloudflare emits a
@@ -32,7 +32,7 @@ type CartContext = {
 	country: string | null;
 };
 
-function shell(inner: string, unsubscribe: string): string {
+export function shell(inner: string, unsubscribe: string): string {
 	return `
 	<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#FDFBF7;padding:32px 16px">
 	  <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:20px;padding:32px">
@@ -50,11 +50,11 @@ function shell(inner: string, unsubscribe: string): string {
 	</div>`;
 }
 
-function button(href: string, label: string): string {
+export function button(href: string, label: string): string {
 	return `<p style="margin:28px 0"><a href="${href}" style="display:inline-block;padding:14px 30px;background:#F06292;color:#ffffff;border-radius:12px;text-decoration:none;font-weight:bold;font-size:15px">${label}</a></p>`;
 }
 
-function codeBlock(code: string): string {
+export function codeBlock(code: string): string {
 	return `<p style="margin:20px 0;padding:14px;background:#FFF0F3;border-radius:12px;text-align:center;font-size:19px;font-weight:bold;letter-spacing:1px;color:#BE185D">${code}</p>`;
 }
 

@@ -5,6 +5,7 @@ import { Resend } from 'resend';
 import { getPostHogClient } from '$lib/server/posthog';
 import { mirrorPlan } from '$lib/server/resendContacts';
 import { reseedBucket } from '$lib/server/bucket';
+import { scheduleDayPassUpsell } from '$lib/server/dayPassUpsell';
 
 // Uploads each pass grants. Keep in step with DAY_PASS_OPS / DAY_PASS_PLUS_OPS
 // in the uploaders (ImageUpload, PromptFormApp) and the copy on /pricing.
@@ -78,6 +79,9 @@ export async function grantDayPass(
 	// for a magic-link signup before calling here, so the event below finds it.
 	await mirrorPlan(db, resendKey, user.id);
 	await startDayPassFollowUp(db, resendKey, user);
+	// The once-per-buyer Seller offer, timed to land as this pass runs out.
+	// Swallows its own errors.
+	await scheduleDayPassUpsell(db, resendKey, user);
 
 	const posthog = getPostHogClient();
 	posthog.capture({

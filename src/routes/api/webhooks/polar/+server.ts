@@ -20,6 +20,7 @@ import {
 	recoveryForDiscount
 } from '$lib/server/abandonedCart';
 import { mirrorPlan } from '$lib/server/resendContacts';
+import { recordDayPassOrder, settleDayPassUpsell } from '$lib/server/dayPassUpsell';
 import { sendDayPassLink } from '$lib/server/dayPassLink';
 import { reseedBucket, sha256Hex } from '$lib/server/bucket';
 import {
@@ -201,6 +202,12 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 					userId,
 					sub.discountId ?? null
 				).catch((e) => console.error('[abandoned-cart] settle failed:', e));
+				await settleDayPassUpsell(
+					db,
+					platform?.env?.RESEND_API_KEY,
+					userId,
+					sub.discountId ?? null
+				);
 
 				const posthog = getPostHogClient();
 				posthog.capture({
@@ -473,6 +480,16 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 				}
 				break;
 			}
+
+			// What this pass cost, for the Seller upsell that follows it. Recorded
+			// before either grant path below, because both end in grantDayPass,
+			// which reads it. First pass per buyer only; swallows its own errors.
+			await recordDayPassOrder(db, {
+				email,
+				orderId: order.id,
+				amount: order.netAmount,
+				currency: order.currency
+			});
 
 			// A buyer with an account gets the pass now. A first-time buyer has
 			// none yet: the magic-link plugin creates the user when the link is
