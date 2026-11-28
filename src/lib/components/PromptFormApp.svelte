@@ -69,6 +69,7 @@
 	import { DAY_PASS_OPS, dayPassEnabled, passForDrop } from '$lib/dayPass';
 	import { formatPrice, USD_PRICES } from '$lib/currency';
 	import { portal } from '$lib/portal';
+	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
 	import { withoutMacMetadata, MAC_METADATA_ONLY_MESSAGE } from '$lib/macMetadata';
 	import {
 		loadPromptHistory,
@@ -134,6 +135,11 @@
 	// svelte-ignore state_referenced_locally
 	let prompt: string = $state(initialPrompt);
 	let files: File[] = $state([]);
+	// Fetch the mascot once there is something to send, so the send button has
+	// it by the time a run starts. Visits that never attach a file never load it.
+	$effect(() => {
+		if (files.length > 0) void loadMochi();
+	});
 
 	// Recent prompts (localStorage, /flow only). `historyIndex` is -1 when not
 	// cycling; `draftBeforePreview` holds whatever was being typed when cycling
@@ -4166,19 +4172,9 @@
 							: 'cursor-not-allowed border border-mochi-pink/25 bg-white/70 text-mochi-pink/45'}"
 					>
 						{#if isProcessing}
-							<svg
-								class="h-4 w-4 animate-spin"
-								fill="none"
-								stroke="currentColor"
-								viewBox="0 0 24 24"
-								stroke-width="2.5"
-							>
-								<path
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
-								/>
-							</svg>
+							<!-- The mascot squishing in place of a spinner, for every run
+							     shape (prompt, upload, a batch of 25). -->
+							<LazyMochi pose="squish" size={24} />
 						{:else}
 							<svg
 								class="h-4 w-4 translate-x-[1px]"

@@ -56,6 +56,7 @@
 	import { formatPrice, USD_PRICES } from '$lib/currency';
 	import { getImagePreview, releaseImagePreview } from '$lib/imagePreview';
 	import DayPassButton from '$lib/components/DayPassButton.svelte';
+	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
 	import { recordToolUse } from '$lib/recentTools';
 	import { withoutMacMetadata, MAC_METADATA_ONLY_MESSAGE } from '$lib/macMetadata';
 	import {
@@ -1043,6 +1044,12 @@
 	});
 
 	const stagedCount = $derived(selectedFiles.length);
+	// Fetch the mascot once there is something to convert, so it is in hand by
+	// the time the button shows it. A visit that never stages a file (and every
+	// Lighthouse run) never loads it.
+	$effect(() => {
+		if (stagedCount > 0) void loadMochi();
+	});
 
 	// The badge as this signed-in user last saw it, shown from first paint after
 	// hydration until the live count lands, so it no longer pops in a couple of
@@ -3648,15 +3655,10 @@
 							: 'cursor-not-allowed border border-cocoa-milk/15 bg-white/40 text-cocoa-milk/60'}"
 			>
 				{#if isLoading}
-					<svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
-						<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"
-						></circle>
-						<path
-							class="opacity-75"
-							fill="currentColor"
-							d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-						></path>
-					</svg>
+					<!-- The mascot squishing in place of a spinner. Same for every run
+					     shape: one file, a batch, or a queue refilling 25 at a time,
+					     since all of them hold isLoading for the whole run. -->
+					<LazyMochi pose="squish" size={28} />
 					<span
 						>Converting {stagedCount} image{stagedCount !== 1 ? 's' : ''} to {outputLabel}…{#if queuedFiles.length > 0}
 							({queuedFiles.length} queued){/if}</span
