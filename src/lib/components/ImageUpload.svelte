@@ -57,6 +57,7 @@
 	import { getImagePreview, releaseImagePreview } from '$lib/imagePreview';
 	import DayPassButton from '$lib/components/DayPassButton.svelte';
 	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
+	import type { MochiPose } from '$lib/components/mochi/pose';
 	import { recordToolUse } from '$lib/recentTools';
 	import { withoutMacMetadata, MAC_METADATA_ONLY_MESSAGE } from '$lib/macMetadata';
 	import {
@@ -252,6 +253,11 @@
 	// allowance explainer after the run has finished.
 	let quotaExhausted: boolean = $state(false);
 	let successMessage: string = $state('');
+	// The mascot beside the success message: only for a run where everything
+	// went through. A partial run or a 429 keeps the plain check, since a
+	// celebrating mochi next to "2 failed" reads wrong. Also sent as
+	// `mascot_pose` on manual_compress_completed for the before/after read.
+	let resultPose: MochiPose | null = $state(null);
 	// The run's one download, kept so the success banner can name it and offer
 	// it again: we can't see where the browser put it (silent save, a save-as
 	// prompt the visitor dismissed, a custom folder, iOS Files). Only a run that
@@ -832,6 +838,7 @@
 			// two different grounds is rare, and one link beats two competing ones.
 			errorKey = rejections.find((r) => r.key)?.key;
 			successMessage = '';
+			resultPose = null;
 			lastDownload = null;
 		}
 
@@ -1528,6 +1535,7 @@
 		errorKey = undefined;
 		errorDecoder = undefined;
 		successMessage = '';
+		resultPose = null;
 		lastDownload = null;
 		if (!auto) targetResults = [];
 		allowanceTrim = null;
@@ -1949,6 +1957,7 @@
 			const finalSize = formatFileSize(totalCompressedSize);
 
 			if (successfulFiles.length > 0) recordToolUse(page.url.pathname);
+			resultPose = hitRateLimit || failedFiles.length > 0 ? null : 'done';
 			if (hitRateLimit) {
 				const pendingFiles = fileProgress.filter((fp) => fp.status !== 'complete').length;
 				successMessage = transient429
@@ -1958,7 +1967,8 @@
 				posthog.capture('manual_compress_completed', {
 					files: successfulFiles.length,
 					failed: failedFiles.length,
-					format: imageType
+					format: imageType,
+					mascot_pose: resultPose
 				});
 				successMessage = `${successfulFiles.length} of ${selectedFiles.length} squished. ${grew ? `Now ${finalSize}.` : `Saved ${deltaSize}.`} ${failedFiles.length} failed.`;
 			} else {
@@ -1970,6 +1980,7 @@
 						successfulOriginalSize ? ((delta / successfulOriginalSize) * 100).toFixed(1) : '0.0'
 					),
 					format: imageType,
+					mascot_pose: resultPose,
 					space_saved_bytes: totalOriginalSize - totalCompressedSize,
 					...(targetCeiling
 						? {
@@ -1993,8 +2004,8 @@
 						: `Done! ${selectedFiles.length} images processed. ${finalSize} total (${changePct}% larger).`;
 				} else {
 					successMessage = single
-						? `Squished! Saved ${deltaSize} (${changePct}% smaller).`
-						: `Done! ${selectedFiles.length} images optimized. Saved ${deltaSize} total.`;
+						? `Squished ${deltaSize} (${changePct}% smaller).`
+						: `Done! ${selectedFiles.length} images optimized. Squished ${deltaSize} total.`;
 				}
 			}
 
@@ -2067,8 +2078,10 @@
 				await flushResults(true);
 				// Only for a run that emptied tray and queue: anything left behind
 				// (a failure, a 429) keeps the last run's message, which says so.
-				if (drainTotals.runs > 1 && selectedFiles.length === 0 && queuedFiles.length === 0)
+				if (drainTotals.runs > 1 && selectedFiles.length === 0 && queuedFiles.length === 0) {
 					successMessage = drainSummary();
+					resultPose = 'done';
+				}
 				drainTotals = { runs: 0, files: 0, original: 0, compressed: 0 };
 				unlockNote = '';
 				// Anything left in the tray after a run is a failure or a 429.
@@ -2176,7 +2189,7 @@
 		const delta = drainTotals.original - drainTotals.compressed;
 		return delta < 0
 			? `Done! ${drainTotals.files} images processed. ${formatFileSize(drainTotals.compressed)} total.`
-			: `Done! ${drainTotals.files} images optimized. Saved ${formatFileSize(delta)} total.`;
+			: `Done! ${drainTotals.files} images optimized. Squished ${formatFileSize(delta)} total.`;
 	}
 
 	// The signup and the Day Pass both happen in another tab: register is a
@@ -2297,6 +2310,7 @@
 		errorDecoder = undefined;
 		allowanceTrim = null;
 		successMessage = '';
+		resultPose = null;
 		lastDownload = null;
 		targetResults = [];
 		unlockNote = '';
@@ -3260,19 +3274,23 @@
 		<div
 			class="mx-4 mb-3 flex items-start gap-2 rounded-2xl border border-green-100 bg-matcha-cream px-4 py-3 sm:mx-6"
 		>
-			<svg
-				class="mt-0.5 h-4 w-4 flex-shrink-0 text-matcha-leaf"
-				fill="currentColor"
-				viewBox="0 0 20 20"
-			>
-				<path
-					fill-rule="evenodd"
-					d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-					clip-rule="evenodd"
-				/>
-			</svg>
+			{#if resultPose}
+				<LazyMochi pose={resultPose} size={32} class="-my-0.5" />
+			{:else}
+				<svg
+					class="mt-0.5 h-4 w-4 flex-shrink-0 text-matcha-leaf"
+					fill="currentColor"
+					viewBox="0 0 20 20"
+				>
+					<path
+						fill-rule="evenodd"
+						d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+						clip-rule="evenodd"
+					/>
+				</svg>
+			{/if}
 			<div class="flex flex-col gap-1">
-				<!-- A missed size limit leads: "Squished! Saved ..." above it would read
+				<!-- A missed size limit leads: "Squished 2 MB ..." above it would read
 				     as success to a visitor whose form is about to reject the file. -->
 				{#each targetResults.filter((r) => r.bytes > r.ceiling) as r, i (i)}
 					<p class="text-xs font-bold text-matcha-ink">{targetLine(r)}</p>

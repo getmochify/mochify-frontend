@@ -70,6 +70,7 @@
 	import { formatPrice, USD_PRICES } from '$lib/currency';
 	import { portal } from '$lib/portal';
 	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
+	import type { MochiPose } from '$lib/components/mochi/pose';
 	import { withoutMacMetadata, MAC_METADATA_ONLY_MESSAGE } from '$lib/macMetadata';
 	import {
 		loadPromptHistory,
@@ -265,6 +266,10 @@
 	// forever after the flow ends.
 	let typedMessage: string = $state('');
 	let agentOutcome: 'success' | 'error' | null = $state(null);
+	// The mascot beside an image run's success: only when every file went
+	// through (a partial run keeps the plain check). Sent as `mascot_pose` on
+	// magic_flow_completed for the before/after read.
+	let resultPose: MochiPose | null = $state(null);
 	let agentOutcomeText: string = $state('');
 	// The help-link key for a failed outcome. The box replaces the floating
 	// status for a run it covers, so it has to carry the link the status did.
@@ -1455,6 +1460,7 @@
 		hitRateLimit = false;
 		upgradeCtaMode = 'quota';
 		agentMessage = '';
+		resultPose = null;
 		agentOutcome = null;
 		agentOutcomeText = '';
 		agentOutcomeKey = undefined;
@@ -3236,9 +3242,11 @@
 					failedFiles[0]?.key ?? 'processing_failed'
 				);
 			} else {
+				resultPose = failedFiles.length > 0 ? null : 'done';
 				posthog.capture('magic_flow_completed', {
 					files: totalFiles,
 					failed: failedFiles.length,
+					mascot_pose: resultPose,
 					delivery_fell_back: bucketFallbacks || undefined,
 					// How often a ceiling is unreachable is the number that says
 					// whether the quality floor is set right — it is the only
@@ -3266,8 +3274,8 @@
 								)}`
 							: sizeComparable && bytesOut > 0 && bytesOut < bytesIn
 								? `${
-										successCount === 1 ? 'Squished!' : `${successCount} images processed.`
-									} Saved ${formatFileSize(bytesIn - bytesOut)} (${(
+										successCount === 1 ? 'Squished' : `${successCount} images processed. Squished`
+									} ${formatFileSize(bytesIn - bytesOut)} (${(
 										((bytesIn - bytesOut) / bytesIn) *
 										100
 									).toFixed(1)}% smaller). ✨`
@@ -4247,7 +4255,9 @@
 						? 'border-amber-200 border-l-amber-400 bg-gradient-to-r from-amber-50 to-mochi-bg shadow-amber-100/60'
 						: 'border-mochi-pink/20 border-l-mochi-pink bg-gradient-to-r from-mochi-rose to-mochi-bg shadow-pink-100/60'}"
 			>
-				{#if agentOutcome === 'success'}
+				{#if agentOutcome === 'success' && resultPose}
+					<LazyMochi pose={resultPose} size={32} class="-my-1" />
+				{:else if agentOutcome === 'success'}
 					<svg
 						class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-matcha-leaf"
 						fill="none"
