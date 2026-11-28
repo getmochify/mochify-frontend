@@ -5,10 +5,12 @@
 	// glances around when left alone and now and then wonders aloud ("?").
 
 	import type { MochiTheme } from '$lib/seasonal';
+	import MochiBody from '$lib/components/mochi/MochiBody.svelte';
 
 	let { class: className = '', theme = 'default' }: { class?: string; theme?: MochiTheme } =
 		$props();
 
+	const uid = $props.id();
 	let svgEl: SVGSVGElement | undefined = $state();
 	// Eye offset in SVG units, clamped so the pupils stay on the face.
 	let look = $state({ x: 0, y: 0 });
@@ -130,33 +132,6 @@
 			class="block h-auto w-full overflow-visible"
 			aria-hidden="true"
 		>
-			<defs>
-				<radialGradient id="mochi-body" cx="42%" cy="30%" r="78%">
-					<stop offset="0%" stop-color="#FFFFFF" />
-					<stop offset="55%" stop-color="#FFF5F8" />
-					<stop offset="86%" stop-color="#FCDCE6" />
-					<stop offset="100%" stop-color="#F7C9D8" />
-				</radialGradient>
-				<clipPath id="mochi-clip"
-					><path
-						d="M12 142 C8 104 40 46 100 46 C160 46 192 104 188 142 C186 162 160 166 100 166 C40 166 14 162 12 142 Z"
-					/></clipPath
-				>
-				<!-- Blur does the softening: no hard edge anywhere on the body. -->
-				<filter id="mochi-blur-1" x="-50%" y="-50%" width="200%" height="200%">
-					<feGaussianBlur stdDeviation="1.2" />
-				</filter>
-				<filter id="mochi-blur-3" x="-50%" y="-50%" width="200%" height="200%">
-					<feGaussianBlur stdDeviation="3" />
-				</filter>
-				<filter id="mochi-blur-5" x="-50%" y="-50%" width="200%" height="200%">
-					<feGaussianBlur stdDeviation="5" />
-				</filter>
-				<filter id="mochi-blur-9" x="-50%" y="-50%" width="200%" height="200%">
-					<feGaussianBlur stdDeviation="9" />
-				</filter>
-			</defs>
-
 			<!-- Shadow squashes with the body, so the two read as one object. -->
 			<ellipse
 				class="shadow"
@@ -167,7 +142,7 @@
 				ry="8"
 				fill="#C9849B"
 				opacity="0.25"
-				filter="url(#mochi-blur-5)"
+				filter="url(#{uid}-b5)"
 			/>
 
 			<text
@@ -181,77 +156,8 @@
 			>
 
 			<g class="body" class:squish={squishing}>
-				<!-- A slumped daifuku rather than a dome: the base bulges past the
-				     shoulders, which is most of what makes it read as soft. -->
-				<path
-					d="M12 142 C8 104 40 46 100 46 C160 46 192 104 188 142 C186 162 160 166 100 166 C40 166 14 162 12 142 Z"
-					fill="url(#mochi-body)"
-				/>
-				<!-- Shading inside the body instead of an outline: a blurred blush
-				     pooled at the base and a soft inner rim, both clipped to the
-				     silhouette so they fade into the edge rather than draw one. -->
-				<g clip-path="url(#mochi-clip)">
-					<ellipse
-						cx="100"
-						cy="176"
-						rx="96"
-						ry="30"
-						fill="#F4B3C8"
-						opacity="0.45"
-						filter="url(#mochi-blur-9)"
-					/>
-					<path
-						d="M12 142 C8 104 40 46 100 46 C160 46 192 104 188 142 C186 162 160 166 100 166 C40 166 14 162 12 142 Z"
-						fill="none"
-						stroke="#F0AEC4"
-						stroke-width="5"
-						opacity="0.6"
-						filter="url(#mochi-blur-3)"
-					/>
-				</g>
-				<!-- Sheen and a dusting of starch, the two things that make it mochi
-				     rather than a pink blob. -->
-				<ellipse
-					cx="68"
-					cy="72"
-					rx="26"
-					ry="11"
-					fill="#FFFFFF"
-					opacity="0.95"
-					transform="rotate(-22 68 72)"
-					filter="url(#mochi-blur-3)"
-				/>
-				<ellipse
-					cx="60"
-					cy="74"
-					rx="7"
-					ry="3.5"
-					fill="#FFFFFF"
-					transform="rotate(-22 60 74)"
-					filter="url(#mochi-blur-1)"
-				/>
-				<circle cx="134" cy="66" r="1.5" fill="#FFFFFF" />
-				<circle cx="146" cy="78" r="1.1" fill="#FFFFFF" />
-				<circle cx="54" cy="100" r="1.1" fill="#FFFFFF" />
-
-				<ellipse
-					cx="60"
-					cy="126"
-					rx="15"
-					ry="9"
-					fill="#F7A1BE"
-					opacity="0.55"
-					filter="url(#mochi-blur-3)"
-				/>
-				<ellipse
-					cx="140"
-					cy="126"
-					rx="15"
-					ry="9"
-					fill="#F7A1BE"
-					opacity="0.55"
-					filter="url(#mochi-blur-3)"
-				/>
+				<!-- Body, shading, sheen and blush: shared with every pose. -->
+				<MochiBody {uid} />
 
 				{#if squishing}
 					<!-- >< eyes while squished -->
@@ -291,14 +197,7 @@
 				{/each}
 				{#each DIYAS as x, i (x)}
 					<g transform="translate({x} 160)">
-						<circle
-							cx="0"
-							cy="-14"
-							r="14"
-							fill="#FFD54F"
-							opacity="0.35"
-							filter="url(#mochi-blur-5)"
-						/>
+						<circle cx="0" cy="-14" r="14" fill="#FFD54F" opacity="0.35" filter="url(#{uid}-b5)" />
 						<!-- Clay bowl with a painted rim and dots. -->
 						<path d="M-15 -2 Q0 -5 15 -2 Q12 10 0 10 Q-12 10 -15 -2 Z" fill="#C1652F" />
 						<ellipse cx="0" cy="-2" rx="15" ry="3" fill="#E08A4A" />
@@ -374,6 +273,21 @@
 		color: #be185d;
 		box-shadow: 0 4px 14px rgba(240, 98, 146, 0.15);
 		animation: pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+	}
+
+	/* On the dark card a pink shadow reads as a smear (as in MochiArt). */
+	:global(html[data-theme='dark'] .theme-root) .shadow {
+		fill: #000;
+		opacity: 0.4;
+	}
+
+	/* The bubble is white on white in light mode; on the dark card it takes the
+	   card's colour so it reads as the same surface. */
+	:global(html[data-theme='dark'] .theme-root) .bubble {
+		border-color: rgba(240, 98, 146, 0.25);
+		background: #2a2124;
+		color: #f48fb1;
+		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 	}
 
 	@keyframes breathe {
