@@ -20,10 +20,15 @@ import { setMarketingPreference } from "$lib/server/unsubscribe";
 // Which flow created the account, derived from the Better Auth endpoint that ran.
 // Mirrors better-auth's own last-login-method resolver, so the path shapes below
 // track what the library actually routes.
-function signupMethod(path: string | undefined): string {
+// ctx.path is the route pattern ("/callback/:id"), not the URL, so the OAuth
+// provider comes from the route params rather than the path's last segment.
+function signupMethod(
+    path: string | undefined,
+    params: Record<string, string | undefined> | undefined
+): string {
     if (!path) return "unknown";
     if (path.startsWith("/callback/") || path.startsWith("/oauth2/callback/"))
-        return path.split("/").pop() || "oauth";
+        return params?.id ?? params?.providerId ?? "oauth";
     if (path === "/sign-up/email" || path === "/sign-in/email") return "email";
     if (path.startsWith("/magic-link/verify")) return "magic-link";
     if (path === "/day-pass/activate") return "day-pass";
@@ -102,7 +107,7 @@ export function createAuth(db: D1Database, resendKey: string | undefined) {
                                 distinctId: user.email,
                                 event: "user_signed_up",
                                 properties: {
-                                    method: signupMethod(ctx?.path),
+                                    method: signupMethod(ctx?.path, ctx?.params),
                                     // $set, not a plain property: the answer is a
                                     // fact about the person, so cohorts can filter
                                     // on it long after this event. Left off entirely
