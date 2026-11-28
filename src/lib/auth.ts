@@ -201,8 +201,8 @@ export function createAuth(db: D1Database, resendKey: string | undefined) {
                             // A first-time Day Pass buyer's account is created
                             // right here, by the activation link; the webhook
                             // parked their order because no user existed yet.
-                            // After the contact sync, so the pass's follow-up
-                            // event finds the contact.
+                            // After the contact sync, so the grant's mirrorPlan
+                            // finds the contact to set its tier on.
                             await claimPendingDayPass(db, resendKey, {
                                 id: user.id,
                                 email: user.email,
