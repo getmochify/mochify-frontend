@@ -3298,10 +3298,14 @@
          queue handoff). Gives way to the run's own success message. -->
 	{#if unlockNote && !successMessage}
 		<div
-			class="mx-4 mb-3 rounded-2xl border border-green-100 bg-matcha-cream px-4 py-3 text-xs font-bold text-matcha-ink sm:mx-6"
+			class="mx-4 mb-3 flex items-center gap-2 rounded-2xl border border-green-100 bg-matcha-cream px-4 py-3 text-xs font-bold text-matcha-ink sm:mx-6"
 			role="status"
 		>
-			{unlockNote}
+			<!-- A pass that just went through celebrates; a signup keeps it plain. -->
+			{#if unlockNote.startsWith('Day Pass')}
+				<LazyMochi pose="celebrate" size={32} class="-my-1" />
+			{/if}
+			<span>{unlockNote}</span>
 		</div>
 	{/if}
 

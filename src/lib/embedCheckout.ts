@@ -572,7 +572,31 @@ export function showNotice(
 		parts.push(button);
 	}
 	for (const el of parts) card.appendChild(el);
+	// A celebrating mochi on the two "it went through" cards. The slot is
+	// reserved before the art loads (fixed box, padding already made room), so
+	// the card never reflows when it arrives.
+	if (kind === 'paid' || kind === 'active') {
+		card.style.paddingLeft = '64px';
+		const slot = document.createElement('span');
+		slot.setAttribute('aria-hidden', 'true');
+		slot.style.cssText = 'position:absolute;left:14px;top:16px;width:40px;height:28px';
+		card.appendChild(slot);
+		void mountCelebrate(slot);
+	}
 	document.body.appendChild(card);
+}
+
+async function mountCelebrate(target: HTMLElement): Promise<void> {
+	try {
+		const [{ mount }, { loadMochi }] = await Promise.all([
+			import('svelte'),
+			import('$lib/components/mochi/LazyMochi.svelte')
+		]);
+		const { default: MochiArt } = await loadMochi();
+		if (target.isConnected) mount(MochiArt, { target, props: { pose: 'celebrate', size: 40 } });
+	} catch {
+		/* decorative: a failed load leaves the empty slot */
+	}
 }
 
 /**

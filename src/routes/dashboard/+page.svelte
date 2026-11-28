@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LazyMochi from '$lib/components/mochi/LazyMochi.svelte';
 	import { startPlanCheckout } from '$lib/embedCheckout';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -576,6 +577,7 @@
 			<div
 				class="mb-6 flex items-center gap-3 rounded-2xl border border-matcha-leaf/30 bg-matcha-green/20 p-4"
 			>
+				<LazyMochi pose="celebrate" size={40} />
 				<span class="text-sm font-black text-[#2E5C31]"
 					>You're on {isSeller ? 'Seller' : 'Pro'}!</span
 				>
