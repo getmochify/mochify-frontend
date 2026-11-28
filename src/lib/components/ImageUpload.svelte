@@ -58,6 +58,7 @@
 	import DayPassButton from '$lib/components/DayPassButton.svelte';
 	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
 	import type { MochiPose } from '$lib/components/mochi/pose';
+	import { setCheckoutMascotPose } from '$lib/embedCheckout';
 	import { recordToolUse } from '$lib/recentTools';
 	import { withoutMacMetadata, MAC_METADATA_ONLY_MESSAGE } from '$lib/macMetadata';
 	import {
@@ -1329,6 +1330,42 @@
 							? { kind: 'limits-ok' }
 							: null
 	);
+
+	// ---- Paywall mascot (`mascot-paywall` test) ------------------------------
+	// The monthly-allowance banner is the paywall. Its first showing reads the
+	// flag (which records the exposure, so only visitors who reach a paywall
+	// enter the test) and sends paywall_shown, the test's first funnel step;
+	// checkout_overlay_opened then carries the same mascot_pose. The test arm
+	// swaps the banner's warning icon for a small sheepish mochi and changes
+	// nothing else: same copy, same buttons, same limits.
+	let mascotPaywallVariant: string | null = $state(null);
+	const paywallPose: MochiPose | null = $derived(
+		activeBanner?.kind === 'allowance' && mascotPaywallVariant === 'test' ? 'sheepish' : null
+	);
+	let paywallSeen = false;
+	$effect(() => {
+		if (activeBanner?.kind !== 'allowance') {
+			paywallSeen = false;
+			setCheckoutMascotPose(null);
+			return;
+		}
+		if (paywallSeen) return;
+		paywallSeen = true;
+		const tier = limitTier;
+		void posthog.getFeatureFlag('mascot-paywall').then((value) => {
+			mascotPaywallVariant = typeof value === 'string' ? value : null;
+			const pose = mascotPaywallVariant === 'test' ? 'sheepish' : null;
+			if (pose) void loadMochi();
+			setCheckoutMascotPose(pose);
+			posthog.capture('paywall_shown', {
+				surface: 'manual',
+				tier,
+				mascot_pose: pose,
+				variant: mascotPaywallVariant ?? 'none'
+			});
+		});
+	});
+	$effect(() => () => setCheckoutMascotPose(null));
 
 	// Change 2: a guest who has converted something, used the month, and still
 	// has files here. The moment with the most intent, so the pass is primary.
@@ -3360,6 +3397,10 @@
 						clip-rule="evenodd"
 					/>
 				</svg>
+			{:else if paywallPose}
+				<!-- Same slot as the warning icon it replaces, and shorter than the
+				     banner's first line pair, so the button below never moves. -->
+				<LazyMochi pose={paywallPose} size={28} class="-my-0.5" />
 			{:else}
 				<svg class="mt-0.5 h-4 w-4 shrink-0 text-[#F57C00]" fill="currentColor" viewBox="0 0 20 20">
 					<path

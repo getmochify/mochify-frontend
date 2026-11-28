@@ -47,6 +47,15 @@ const POLAR_ORIGINS = ['https://polar.sh', 'https://sandbox.polar.sh'];
  * can reuse. Only DNS reliably carries over. Loading the frame itself ahead of
  * the click is what does (`createCheckoutFrame`, via `prewarmDayPass`).
  */
+// The mascot pose on the surface that is about to open checkout, if any, so
+// checkout_overlay_opened can be split by it (the `mascot-paywall` test). Set
+// by the surface while its paywall shows, cleared when it goes away; module
+// state, like the prewarmed frame, because the opener is shared.
+let mascotPose: string | null = null;
+export function setCheckoutMascotPose(pose: string | null): void {
+	mascotPose = pose;
+}
+
 export function warmCheckout(): void {
 	if (typeof document === 'undefined') return;
 	for (const href of ['https://polar.sh', 'https://js.stripe.com']) {
@@ -691,6 +700,7 @@ export async function openEmbeddedCheckout(
 			mode: 'embed',
 			// The dark-mode trial: dark against light conversion, per page.
 			theme: darkPage() ? 'dark' : 'light',
+			mascot_pose: mascotPose,
 			slow,
 			...timing()
 		});
@@ -750,6 +760,7 @@ export async function openEmbeddedCheckout(
 			trigger: opts.trigger,
 			mode: 'fallback',
 			theme: darkPage() ? 'dark' : 'light',
+			mascot_pose: mascotPose,
 			reason: stalled ? reason : String(err).slice(0, 120)
 		});
 		// The visitor has already chosen (the tab opened, or they cancelled).
