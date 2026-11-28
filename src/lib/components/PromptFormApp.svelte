@@ -3345,19 +3345,7 @@
 				: 'border-matcha-green/50 bg-[#F4FBF2]/90 text-[#2E5C31] shadow-green-500/10'}"
 		>
 			{#if statusMessage.type === 'error'}
-				<svg
-					class="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500"
-					fill="none"
-					stroke="currentColor"
-					viewBox="0 0 24 24"
-					stroke-width="2.5"
-				>
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-					/>
-				</svg>
+				<LazyMochi pose="dizzy" size={32} class="-my-0.5" />
 			{:else}
 				<svg
 					class="mt-0.5 h-5 w-5 flex-shrink-0 text-green-500"
@@ -3971,7 +3959,7 @@
 						role="status"
 						aria-live="polite"
 					>
-						<span class="animate-pulse">⚠️</span>
+						<LazyMochi pose="dizzy" size={24} />
 						Unstable connection. Pausing and retrying…
 					</div>
 				{/if}
@@ -4268,19 +4256,7 @@
 						><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg
 					>
 				{:else if agentOutcome === 'error'}
-					<svg
-						class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-amber-500"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2.5"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						><path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
-						/></svg
-					>
+					<LazyMochi pose="dizzy" size={32} class="-my-1" />
 				{:else}
 					<svg
 						class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-mochi-pink {isProcessing

@@ -3,6 +3,7 @@
     import Navigation from '$lib/components/Navigation.svelte';
     import Footer from '$lib/components/Footer.svelte';
     import Mochi from '$lib/components/Mochi.svelte';
+    import MochiArt from '$lib/components/mochi/MochiArt.svelte';
     import { MOCHI_THEME } from '$lib/seasonal';
 </script>
 
@@ -22,7 +23,13 @@
         <div class="bg-white p-12 md:p-16 rounded-[3rem] border border-pink-50 shadow-sm text-center max-w-2xl mx-auto animate-fade-in-up">
             
             <div class="mb-6 flex flex-col items-center">
-                <Mochi class="mb-4 w-36 md:w-44" theme={MOCHI_THEME} />
+                <!-- A 404 keeps the interactive, lost-looking mochi; anything else
+                     (a server error, a failed load) is the dizzy pose. -->
+                {#if $page.status === 404}
+                    <Mochi class="mb-4 w-36 md:w-44" theme={MOCHI_THEME} />
+                {:else}
+                    <MochiArt pose="dizzy" size={160} class="mb-6" />
+                {/if}
                 <span class="text-mochi-pink font-bold tracking-widest uppercase text-sm mb-2">Error {$page.status}</span>
                 <h1 class="text-3xl md:text-5xl font-extrabold text-cocoa-ink">
                     Oops! squished it.
