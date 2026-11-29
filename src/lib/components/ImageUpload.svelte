@@ -3316,7 +3316,9 @@
 			class="mx-4 mb-3 flex items-start gap-2 rounded-2xl border border-green-100 bg-matcha-cream px-4 py-3 sm:mx-6"
 		>
 			{#if resultPose}
-				<LazyMochi pose={resultPose} size={32} class="-my-0.5" />
+				<!-- Centred, unlike the check below it: the box is nearly always two
+				     lines, and a mochi as tall as both looks adrift on the first. -->
+				<LazyMochi pose={resultPose} size={32} class="self-center" />
 			{:else}
 				<svg
 					class="mt-0.5 h-4 w-4 flex-shrink-0 text-matcha-leaf"
