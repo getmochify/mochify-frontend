@@ -3,7 +3,7 @@
     import Navigation from '$lib/components/Navigation.svelte';
     import Footer from '$lib/components/Footer.svelte';
     import Mochi from '$lib/components/Mochi.svelte';
-    import MochiArt from '$lib/components/mochi/MochiArt.svelte';
+    import LazyMochi from '$lib/components/mochi/LazyMochi.svelte';
     import { MOCHI_THEME } from '$lib/seasonal';
 </script>
 
@@ -24,11 +24,13 @@
             
             <div class="mb-6 flex flex-col items-center">
                 <!-- A 404 keeps the interactive, lost-looking mochi; anything else
-                     (a server error, a failed load) is the dizzy pose. -->
+                     (a server error, a failed load) is the dizzy pose. Lazy:
+                     SvelteKit ships the root error page with every page, so a
+                     static import would put the pose kit on every page too. -->
                 {#if $page.status === 404}
                     <Mochi class="mb-4 w-36 md:w-44" theme={MOCHI_THEME} />
                 {:else}
-                    <MochiArt pose="dizzy" size={160} class="mb-6" />
+                    <LazyMochi pose="dizzy" size={160} class="mb-6" />
                 {/if}
                 <span class="text-mochi-pink font-bold tracking-widest uppercase text-sm mb-2">Error {$page.status}</span>
                 <h1 class="text-3xl md:text-5xl font-extrabold text-cocoa-ink">
