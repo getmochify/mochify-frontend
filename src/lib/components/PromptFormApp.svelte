@@ -4244,7 +4244,10 @@
 						: 'border-mochi-pink/20 border-l-mochi-pink bg-gradient-to-r from-mochi-rose to-mochi-bg shadow-pink-100/60'}"
 			>
 				{#if agentOutcome === 'success' && resultPose}
-					<LazyMochi pose={resultPose} size={32} class="-my-1" />
+					<!-- Centred: a success is nearly always label, plan, result, and the
+					     mochi beside the small label alone sat high. The error pose
+					     below stays at the top, since that box can grow long. -->
+					<LazyMochi pose={resultPose} size={32} class="self-center" />
 				{:else if agentOutcome === 'success'}
 					<svg
 						class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-matcha-leaf"
