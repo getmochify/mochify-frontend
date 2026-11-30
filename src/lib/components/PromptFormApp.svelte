@@ -1854,6 +1854,7 @@
 						files = [];
 						uploadMode = null;
 						if (fileInputEl) fileInputEl.value = '';
+						resultPose = 'done';
 						posthog.capture('imgpdf_flow_completed', {
 							images: totalImages,
 							files: totalImages,
@@ -1882,6 +1883,8 @@
 					uploadMode = null;
 					if (fileInputEl) fileInputEl.value = '';
 
+					// Same rule as image runs: a delivery fallback is still a full success.
+					resultPose = 'done';
 					posthog.capture('imgpdf_flow_completed', {
 						images: totalImages,
 						files: totalImages,
@@ -2222,6 +2225,8 @@
 					posthog.capture('pdf_flow_completed', { files: totalPdfFiles, all_failed: true });
 					showStatus('error', failedFiles[0]?.reason ?? 'PDF processing failed. Please try again.');
 				} else {
+					// As for images: the mochi only for a clean run, the check for a partial one.
+					resultPose = failedFiles.length > 0 ? null : 'done';
 					posthog.capture('pdf_flow_completed', {
 						files: totalPdfFiles,
 						failed: failedFiles.length
@@ -2454,6 +2459,7 @@
 						failedFiles[0]?.reason ?? 'Media processing failed. Please try again.'
 					);
 				} else {
+					resultPose = failedFiles.length > 0 ? null : 'done';
 					posthog.capture('video_flow_completed', {
 						files: totalVideoFiles,
 						failed: failedFiles.length,

@@ -7,6 +7,8 @@
     import { formatPrice, USD_PRICES } from '$lib/currency';
     import { clientQuery } from '$lib/apiClient';
     import { withRetry } from '$lib/uploadRetry';
+    import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
+    import type { MochiPose } from '$lib/components/mochi/pose';
 
     const API_URL = env.PUBLIC_API_URL || 'https://api.mochify.app';
 
@@ -53,6 +55,10 @@
     let uploadPercent = $state(0);
     let errorMessage = $state('');
     let successMessage = $state('');
+    // The mascot in the result boxes: done on success, sheepish on a limit,
+    // dizzy on a failure. null keeps the plain icon (validation messages).
+    let resultPose: MochiPose | null = $state(null);
+    let errorPose: MochiPose | null = $state(null);
     let fileInputEl: HTMLInputElement | null = $state(null);
 
     // A free visitor who hits the image cap or runs out of tokens is offered
@@ -99,6 +105,8 @@
     async function addFiles(list: FileList | File[]) {
         errorMessage = '';
         successMessage = '';
+        resultPose = null;
+        errorPose = null;
         const incoming = Array.from(list).filter(isImage);
         // After an offer, the visitor may have just bought a pass: ask again
         // rather than trust the cached free plan, so the wider cap applies.
@@ -117,12 +125,15 @@
         if (next.length > planLimit) {
             if (planLimit === FREE_MAX_FILES) {
                 errorMessage = `You can add up to ${planLimit} images per PDF on the free plan. A paid plan or a Day Pass takes ${maxFiles}.`;
+                errorPose = 'sheepish';
                 void showOffer('file_cap', !(await getSessionToken()));
             } else {
                 errorMessage = `You can add up to ${planLimit} images at once.`;
             }
         }
         files = next.slice(0, planLimit);
+        // Fetch the art while they arrange pages, so the result box never waits.
+        if (files.length > 0) void loadMochi();
     }
 
     function onDrop(e: DragEvent) {
@@ -147,6 +158,8 @@
         isProcessing = true;
         errorMessage = '';
         successMessage = '';
+        resultPose = null;
+        errorPose = null;
         phase = 'uploading';
         uploadPercent = 0;
 
@@ -228,6 +241,7 @@
                 format: formatLabel
             });
             successMessage = `PDF created from ${count} ${formatLabel}${count > 1 ? 's' : ''}! ✨`;
+            resultPose = 'done';
             files = [];
             if (fileInputEl) fileInputEl.value = '';
         } catch (e: any) {
@@ -235,10 +249,12 @@
                 errorMessage = jwt
                     ? "You're out of tokens for now. They refill, or upgrade for more."
                     : "You've hit the free limit. Sign up for a free account to get more.";
+                errorPose = 'sheepish';
                 // A subscriber out of tokens is not the Day Pass's buyer.
                 if (!jwt || (await getPlan()) === 'free') void showOffer('quota', !jwt);
             } else {
                 errorMessage = e instanceof Error ? e.message : 'PDF creation failed. Please try again.';
+                errorPose = 'dizzy';
             }
             posthog.capture('imgpdf_solution_failed', { images: files.length, status: e?.status ?? 0 });
         } finally {
@@ -336,9 +352,13 @@
 
     {#if errorMessage}
         <div class="mt-4 flex items-start gap-2 rounded-2xl border border-red-100 bg-red-50 px-4 py-3">
-            <svg class="mt-0.5 h-4 w-4 shrink-0 text-mochi-cherry" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-            </svg>
+            {#if errorPose}
+                <LazyMochi pose={errorPose} size={28} class="-my-0.5" />
+            {:else}
+                <svg class="mt-0.5 h-4 w-4 shrink-0 text-mochi-cherry" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                </svg>
+            {/if}
             <p class="text-xs font-bold text-red-700">{errorMessage}</p>
         </div>
     {/if}
@@ -360,9 +380,13 @@
     {/if}
     {#if successMessage}
         <div class="mt-4 flex items-center gap-2 rounded-2xl border border-green-100 bg-matcha-cream px-4 py-3">
-            <svg class="h-4 w-4 flex-shrink-0 text-matcha-leaf" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-            </svg>
+            {#if resultPose}
+                <LazyMochi pose={resultPose} size={32} class="-my-1" />
+            {:else}
+                <svg class="h-4 w-4 flex-shrink-0 text-matcha-leaf" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+            {/if}
             <p class="text-xs font-bold text-matcha-ink">{successMessage}</p>
         </div>
     {/if}

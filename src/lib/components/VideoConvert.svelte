@@ -5,6 +5,8 @@
 	import { isChunkLoadError, recoverFromStaleChunk } from '$lib/chunkRecovery';
 	import { convertInWorker, createVideoWorker, type ConvertError } from '$lib/videoWorker';
 	import type { AudioCodec, VideoCodec } from 'mediabunny';
+	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
+	import type { MochiPose } from '$lib/components/mochi/pose';
 
 	let {
 		output = 'mp4',
@@ -48,6 +50,10 @@
 	let percent = $state(0);
 	let errorMessage = $state('');
 	let successMessage = $state('');
+	// The mascot in the result boxes: done on a clean run, dizzy on a failure.
+	// null keeps the plain icon (partial runs, validation messages).
+	let resultPose: MochiPose | null = $state(null);
+	let errorPose: MochiPose | null = $state(null);
 	let fileInputEl: HTMLInputElement | null = $state(null);
 	let activeWorker: Worker | null = null;
 
@@ -69,6 +75,8 @@
 	function addFiles(list: FileList | File[]) {
 		errorMessage = '';
 		successMessage = '';
+		resultPose = null;
+		errorPose = null;
 		const incoming = Array.from(list).filter(isMedia);
 		if (incoming.length === 0) {
 			errorMessage = 'Please add video files.';
@@ -77,6 +85,8 @@
 		const next = [...files, ...incoming];
 		if (next.length > maxFiles) errorMessage = `You can add up to ${maxFiles} files at once.`;
 		files = next.slice(0, maxFiles);
+		// Fetch the art during the conversion, so the result box never waits.
+		if (files.length > 0) void loadMochi();
 	}
 
 	function onDrop(e: DragEvent) {
@@ -101,6 +111,8 @@
 		isProcessing = true;
 		errorMessage = '';
 		successMessage = '';
+		resultPose = null;
+		errorPose = null;
 
 		const worker = createVideoWorker();
 		activeWorker = worker;
@@ -154,6 +166,7 @@
 					isProcessing = false;
 					current = 0;
 					errorMessage = 'Could not load the converter. Please refresh and try again.';
+					errorPose = 'dizzy';
 					return;
 				}
 				failures.push(`${file.name}: ${message}`);
@@ -176,8 +189,10 @@
 
 		if (done === 0) {
 			errorMessage = failures[0] ?? 'Conversion failed. Please try again.';
+			errorPose = 'dizzy';
 		} else {
 			successMessage = `Converted ${done} file${done > 1 ? 's' : ''} to ${outLabel}!${failures.length ? ` (${failures.length} couldn't be converted)` : ''} ✨`;
+			resultPose = failures.length ? null : 'done';
 			if (kept.length) {
 				const names = kept.map((c) => (c === 'hevc' ? 'HEVC (H.265)' : c.toUpperCase()));
 				successMessage += ` This browser can't re-encode ${names.join(' or ')} video, so it was kept as it is inside the ${outLabel}. That plays on iPhone, Mac and most recent phones and PCs; for H.264, which plays everywhere, convert in Safari, or in Chrome or Edge on a newer computer.`;
@@ -281,13 +296,21 @@
 
 	{#if errorMessage}
 		<div class="mt-4 flex items-start gap-2 rounded-2xl border border-red-100 bg-red-50 px-4 py-3">
-			<svg class="mt-0.5 h-4 w-4 shrink-0 text-mochi-cherry" fill="currentColor" viewBox="0 0 20 20">
-				<path
-					fill-rule="evenodd"
-					d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-					clip-rule="evenodd"
-				/>
-			</svg>
+			{#if errorPose}
+				<LazyMochi pose={errorPose} size={28} class="-my-0.5" />
+			{:else}
+				<svg
+					class="mt-0.5 h-4 w-4 shrink-0 text-mochi-cherry"
+					fill="currentColor"
+					viewBox="0 0 20 20"
+				>
+					<path
+						fill-rule="evenodd"
+						d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+						clip-rule="evenodd"
+					/>
+				</svg>
+			{/if}
 			<p class="text-xs font-bold text-red-700">{errorMessage}</p>
 		</div>
 	{/if}
@@ -295,13 +318,17 @@
 		<div
 			class="mt-4 flex items-center gap-2 rounded-2xl border border-green-100 bg-matcha-cream px-4 py-3"
 		>
-			<svg class="h-4 w-4 flex-shrink-0 text-matcha-leaf" fill="currentColor" viewBox="0 0 20 20">
-				<path
-					fill-rule="evenodd"
-					d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-					clip-rule="evenodd"
-				/>
-			</svg>
+			{#if resultPose}
+				<LazyMochi pose={resultPose} size={32} class="-my-1" />
+			{:else}
+				<svg class="h-4 w-4 flex-shrink-0 text-matcha-leaf" fill="currentColor" viewBox="0 0 20 20">
+					<path
+						fill-rule="evenodd"
+						d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+						clip-rule="evenodd"
+					/>
+				</svg>
+			{/if}
 			<p class="text-xs font-bold text-matcha-ink">{successMessage}</p>
 		</div>
 	{/if}
