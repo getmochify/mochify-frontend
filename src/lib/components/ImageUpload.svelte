@@ -282,6 +282,28 @@
 	// offer Pro and cannot promise anything from signing up.
 	const BATCH_LIMIT_STANDARD = 3;
 	const BATCH_LIMIT_PAID = 25;
+
+	// ---- `free-batch-10` experiment -------------------------------------------
+	// Replays of guests who dropped 4-10 files (Dec 2026) showed them reading
+	// the batch-cap box and leaving: 3 of 9 does not do the job, and signing up
+	// bought nothing for the queue (still 3 a batch). The test arm gives free
+	// accounts batches of FREE_BATCH_TEST, and tells a guest whose drop fits
+	// that signing up converts the whole drop. Guests' own limits are unchanged.
+	//
+	// Read only where the arm changes what the visitor sees (a guest with a
+	// 4-10 file drop, a free account with more than 3), since reading records
+	// the exposure. The flag must have "persist across authentication" on, so
+	// a guest keeps their arm after signing up.
+	const FREE_BATCH_FLAG = 'free-batch-10';
+	const FREE_BATCH_TEST = 10;
+	let freeBatchVariant: string | null = $state(null);
+	let freeBatchRead: Promise<void> | null = null;
+	function readFreeBatchFlag(): Promise<void> {
+		return (freeBatchRead ??= posthog.getFeatureFlag(FREE_BATCH_FLAG).then((value) => {
+			freeBatchVariant = typeof value === 'string' ? value : null;
+		}));
+	}
+	const freeBatchTest = $derived(freeBatchVariant === 'test');
 	const FILE_SIZE_LIMIT_STANDARD = 20 * 1024 * 1024;
 	const FILE_SIZE_LIMIT_PAID = 75 * 1024 * 1024;
 	// Files past the batch cap are held in the queue rather than discarded, up
@@ -384,7 +406,18 @@
 	const isSubscriber = $derived(
 		limitTier === 'seller' || limitTier === 'pro' || limitTier === 'growth'
 	);
-	const batchLimit = $derived(userTier === 'pro' ? BATCH_LIMIT_PAID : BATCH_LIMIT_STANDARD);
+	// The batch a free account gets: FREE_BATCH_TEST in the test arm.
+	const freeBatchLimit = $derived(freeBatchTest ? FREE_BATCH_TEST : BATCH_LIMIT_STANDARD);
+	const batchLimit = $derived(
+		userTier === 'pro'
+			? BATCH_LIMIT_PAID
+			: userTier === 'free'
+				? freeBatchLimit
+				: BATCH_LIMIT_STANDARD
+	);
+	// A guest whose drop a free account would take in one batch (test arm only).
+	const signupFitsDrop = (n: number) =>
+		limitTier === 'guest' && freeBatchTest && n > BATCH_LIMIT_STANDARD && n <= FREE_BATCH_TEST;
 	const maxFileSize = $derived(
 		userTier === 'pro' ? FILE_SIZE_LIMIT_PAID : FILE_SIZE_LIMIT_STANDARD
 	);
@@ -949,6 +982,17 @@
 		);
 		const newFiles = allFiles.filter((f) => !existingFileKeys.has(`${f.name}-${f.size}`));
 
+		// The `free-batch-10` arm, before anything is sliced: it sets a free
+		// account's cap, and a guest's box copy. Only these drops enter the test.
+		{
+			const total = selectedFiles.length + queuedFiles.length + newFiles.length;
+			if (
+				(userTier === 'guest' && total > BATCH_LIMIT_STANDARD && total <= FREE_BATCH_TEST) ||
+				(userTier === 'free' && total > BATCH_LIMIT_STANDARD)
+			)
+				await readFreeBatchFlag();
+		}
+
 		// Everything that could be staged if there were no cap, then what the cap
 		// allows now. The rest is held in the queue, not dropped.
 		const eligibleFiles = [...selectedFiles, ...newFiles];
@@ -1292,7 +1336,8 @@
 		trigger: 'batch_cap_banner',
 		source: 'batch_cap_box',
 		files_dropped: n,
-		plan_offered: planOffered
+		plan_offered: planOffered,
+		...(freeBatchVariant ? { free_batch_variant: freeBatchVariant } : {})
 	});
 	// Change 4: shown once in this tab after a signup or a pass unlocks the queue.
 	let unlockNote = $state('');
@@ -2258,6 +2303,14 @@
 			// topped up with a pass stays 'pro' but is no longer blocked.
 			await checkTokenLimit();
 			const upgraded = userTier !== before && (before === 'guest' || userTier === 'pro');
+			// A guest who signed up with more than a batch waiting: the arm sets how
+			// much of it the refill below stages.
+			if (
+				upgraded &&
+				userTier === 'free' &&
+				stagedCount + queuedFiles.length > BATCH_LIMIT_STANDARD
+			)
+				await readFreeBatchFlag();
 			const sizeLifted = oversizedFiles.some((b) => b.size <= maxFileSize);
 			if (!upgraded && !(wasBlocked && !insufficientTokens) && !sizeLifted) return;
 			if (isLoading) return;
@@ -2271,11 +2324,19 @@
 			const files = `${here} file${here !== 1 ? 's' : ''}`;
 			if (limitTier === 'day' && !insufficientTokens)
 				unlockNote = `Day Pass active. Converting your ${files} now.`;
+			else if (
+				before === 'guest' &&
+				userTier === 'free' &&
+				freeBatchTest &&
+				here <= FREE_BATCH_TEST
+			)
+				unlockNote = `You're signed in: ${FREE_PLAN_QUOTA} uploads a month. All ${files} are in this batch, ready to convert.`;
 			else if (before === 'guest' && userTier === 'free')
 				unlockNote = `You're signed in: ${FREE_PLAN_QUOTA} uploads a month. Your ${files} ${here !== 1 ? 'are' : 'is'} still here.`;
 			posthog.capture('queue_unlocked', {
 				from: before,
 				to: userTier,
+				...(freeBatchVariant ? { free_batch_variant: freeBatchVariant } : {}),
 				staged: selectedFiles.length,
 				queued: queuedFiles.length,
 				released_oversize: released
@@ -3022,6 +3083,23 @@
 			</p>
 		{/if}
 		<div class="mt-1.5 flex flex-col items-start gap-1 sm:max-w-sm">
+			{#if signupFitsDrop(n)}
+				<!-- Test arm: for a drop a free account takes in one batch, the account
+				     is the route that finishes the job, so it leads. Still the register
+				     page (in a new tab, files kept), never a one-tap OAuth: the page is
+				     where the marketing refusal is offered (PECR soft opt-in). -->
+				<a
+					href={registerHref}
+					target={registerInNewTab ? '_blank' : undefined}
+					onclick={() => posthog.capture('signup_cta_clicked', capClick(n, 'signup'))}
+					class={primary}
+				>
+					Sign up free: convert all {n} at once{arrow}
+				</a>
+				<p class={facts}>
+					{FREE_PLAN_QUOTA} uploads a month, {FREE_BATCH_TEST} at a time. Your {n} files stay here.
+				</p>
+			{/if}
 			{#if route === 'pass_one_batch' || route === 'pass_batches' || route === 'pass_plus'}
 				{#if dayPassOffered}
 					{@const pass = passOffer(n)}
@@ -3065,7 +3143,7 @@
 						Upgrade from {cheapestPlanPrice}/mo for {BATCH_LIMIT_PAID} at a time{arrow}
 					</a>
 				{/if}
-				{#if limitTier === 'guest'}
+				{#if limitTier === 'guest' && !signupFitsDrop(n)}
 					<a
 						href={registerHref}
 						target={registerInNewTab ? '_blank' : undefined}
@@ -3457,12 +3535,14 @@
 							{k === 1 ? 'is' : 'are'} ready.
 						{:else}
 							{k} of your {n} files {k === 1 ? 'is' : 'are'} in this batch.
-							{#if limitTier === 'guest'}
+							{#if signupFitsDrop(n)}
+								Convert {k === 1 ? 'it' : 'these'} free now, or sign up free and convert all {n} at once.
+							{:else if limitTier === 'guest'}
 								Convert {k === 1 ? 'it' : 'these'} free now; the other {q} wait here for a free account
 								or a Day Pass.
 							{:else if limitTier === 'free'}
-								The next {BATCH_LIMIT_STANDARD} line up after each one{#if hasCheckedTokens}; you
-									have {monthlyUploadsRemaining} uploads left this month{/if}.
+								The next {freeBatchLimit} line up after each one{#if hasCheckedTokens}; you have {monthlyUploadsRemaining}
+									uploads left this month{/if}.
 							{:else}
 								The rest follow on their own, {BATCH_LIMIT_PAID} at a time.
 							{/if}
@@ -3531,11 +3611,16 @@
 								onclick={() =>
 									posthog.capture('signup_cta_clicked', {
 										trigger: 'token_wall_banner',
-										source: 'allowance_box'
+										source: 'allowance_box',
+										...(freeBatchVariant ? { free_batch_variant: freeBatchVariant } : {})
 									})}
 								class="text-xs font-bold text-mochi-pink underline underline-offset-2 hover:text-mochi-pink-hot"
 							>
-								Or sign up free: {FREE_PLAN_QUOTA} uploads a month, {BATCH_LIMIT_STANDARD} at a time
+								{#if limitTier === 'guest' && freeBatchTest && filesLeft <= FREE_BATCH_TEST}
+									Or sign up free and convert all {filesLeft} at once
+								{:else}
+									Or sign up free: {FREE_PLAN_QUOTA} uploads a month, {BATCH_LIMIT_STANDARD} at a time
+								{/if}
 							</a>
 							<p class="text-xs font-medium text-cocoa-deep/70">
 								Your {filesLeft} file{filesLeft !== 1 ? 's' : ''} stay here while you do either.
