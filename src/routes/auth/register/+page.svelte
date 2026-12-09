@@ -22,12 +22,36 @@
 	// collection as well as in every message. See docs/abandoned-cart-new50.md.
 	let marketingOptOut = $state(false);
 
-	async function handleGoogle() {
-		await authClient.signIn.social({ provider: 'google', callbackURL: next });
+	// The sign-in POST is a round trip to the worker (placed next to D1, far
+	// from most visitors) before the browser leaves for the provider, up to a
+	// second with nothing on screen. Show it, and stop repeat clicks from each
+	// starting their own OAuth state.
+	let socialPending = $state<'google' | 'microsoft' | null>(null);
+
+	async function startSocial(provider: 'google' | 'microsoft') {
+		if (socialPending) return;
+		socialPending = provider;
+		error = '';
+		try {
+			const res = await authClient.signIn.social({ provider, callbackURL: next });
+			// On success the browser is already navigating away; keep the state.
+			if (res?.error) {
+				socialPending = null;
+				error = res.error.message ?? 'Could not reach the sign-in provider. Please try again.';
+			}
+		} catch {
+			socialPending = null;
+			error = 'Could not reach the sign-in provider. Please try again.';
+		}
 	}
 
-	async function handleMicrosoft() {
-		await authClient.signIn.social({ provider: 'microsoft', callbackURL: next });
+	const handleGoogle = () => startSocial('google');
+	const handleMicrosoft = () => startSocial('microsoft');
+
+	// Back from the provider via the back button restores this page from
+	// bfcache with the buttons still disabled.
+	function onPageShow(e: PageTransitionEvent) {
+		if (e.persisted) socialPending = null;
 	}
 
 	// The four `d` strings, named once. Every panel draws from the same set, so
@@ -201,6 +225,8 @@
 	}
 </script>
 
+<svelte:window onpageshow={onPageShow} />
+
 <svelte:head>
 	<title>Create account — Mochify</title>
 	<meta name="robots" content="noindex" />
@@ -307,8 +333,8 @@
 								</svg>
 							</div>
 							<p class="text-sm text-cocoa-milk/80">
-								We sent a link to <strong class="break-all text-cocoa-deep">{email}</strong>. Open it
-								to finish setting up your account{planName
+								We sent a link to <strong class="break-all text-cocoa-deep">{email}</strong>. Open
+								it to finish setting up your account{planName
 									? ` and we'll take you straight to ${planName} checkout`
 									: ''}.
 							</p>
@@ -340,8 +366,10 @@
 
 						<button
 							type="button"
+							disabled={socialPending !== null}
+							aria-busy={socialPending === 'google'}
 							onclick={handleGoogle}
-							class="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-[#D1D5DB] bg-white py-3 text-sm font-bold text-cocoa-ink shadow-sm transition-all hover:border-[#9CA3AF] hover:shadow-md"
+							class="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-[#D1D5DB] bg-white py-3 text-sm font-bold text-cocoa-ink shadow-sm transition-all hover:border-[#9CA3AF] hover:shadow-md disabled:cursor-wait disabled:opacity-70"
 						>
 							<svg class="h-4 w-4" viewBox="0 0 24 24"
 								><path
@@ -358,22 +386,29 @@
 									d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
 								/></svg
 							>
-							Continue with Google
+							{socialPending === 'google' ? 'Redirecting to Google…' : 'Continue with Google'}
 						</button>
 
 						{#if data?.microsoft}
 							<button
 								type="button"
+								disabled={socialPending !== null}
+								aria-busy={socialPending === 'microsoft'}
 								onclick={handleMicrosoft}
-								class="mt-3 flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-[#D1D5DB] bg-white py-3 text-sm font-bold text-cocoa-ink shadow-sm transition-all hover:border-[#9CA3AF] hover:shadow-md"
+								class="mt-3 flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-[#D1D5DB] bg-white py-3 text-sm font-bold text-cocoa-ink shadow-sm transition-all hover:border-[#9CA3AF] hover:shadow-md disabled:cursor-wait disabled:opacity-70"
 							>
 								<svg class="h-4 w-4" viewBox="0 0 21 21" aria-hidden="true"
-									><path fill="#F25022" d="M1 1h9v9H1z" /><path fill="#7FBA00" d="M11 1h9v9h-9z" /><path
-										fill="#00A4EF"
-										d="M1 11h9v9H1z"
-									/><path fill="#FFB900" d="M11 11h9v9h-9z" /></svg
+									><path fill="#F25022" d="M1 1h9v9H1z" /><path
+										fill="#7FBA00"
+										d="M11 1h9v9h-9z"
+									/><path fill="#00A4EF" d="M1 11h9v9H1z" /><path
+										fill="#FFB900"
+										d="M11 11h9v9h-9z"
+									/></svg
 								>
-								Continue with Microsoft
+								{socialPending === 'microsoft'
+									? 'Redirecting to Microsoft…'
+									: 'Continue with Microsoft'}
 							</button>
 						{/if}
 
@@ -426,7 +461,9 @@
 								<label
 									for="use-case"
 									class="text-xs font-bold tracking-wide text-cocoa-deep uppercase"
-									>What will you mainly use Mochify for? <span class="font-medium normal-case opacity-60">(optional)</span></label
+									>What will you mainly use Mochify for? <span
+										class="font-medium normal-case opacity-60">(optional)</span
+									></label
 								>
 								<select
 									id="use-case"
@@ -452,7 +489,7 @@
 								<span
 									aria-hidden="true"
 									class="mt-px flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[7px] border transition-all duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-mochi-pink/40 peer-focus-visible:ring-offset-2 {marketingOptOut
-										? 'border-transparent deep-tile'
+										? 'deep-tile border-transparent'
 										: 'border-cocoa-milk/20 bg-white/80'}"
 								>
 									<svg

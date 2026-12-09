@@ -178,11 +178,13 @@ export const handle: Handle = async ({ event, resolve: baseResolve }) => {
 	}
 
 	let session = null;
-	if (sessionToken) {
-		const isAuthRoute = event.url.pathname.startsWith('/api/auth/');
-
-		// KV fast path — skip D1 for cached sessions on non-auth routes.
-		if (kv && !isAuthRoute) {
+	const isAuthRoute = event.url.pathname.startsWith('/api/auth/');
+	// Not on /api/auth/*: svelteKitHandler answers those from auth.handler()
+	// without reading event.locals (see above), so a lookup here was a D1
+	// round trip whose result nothing used, on the OAuth callback among others.
+	if (sessionToken && !isAuthRoute) {
+		// KV fast path — skip D1 for cached sessions.
+		if (kv) {
 			try {
 				const cached = (await kv.get(`sc:${sessionToken}`, 'json')) as typeof session;
 				if (cached) session = cached;
@@ -194,7 +196,7 @@ export const handle: Handle = async ({ event, resolve: baseResolve }) => {
 		if (!session) {
 			try {
 				session = await auth.api.getSession({ headers: event.request.headers });
-				if (session && kv && !isAuthRoute) {
+				if (session && kv) {
 					await kv
 						.put(`sc:${sessionToken}`, JSON.stringify(session), { expirationTtl: 300 })
 						.catch(() => {});

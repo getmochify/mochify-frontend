@@ -240,22 +240,61 @@ export function createAuth(db: D1Database, resendKey: string | undefined) {
                                 console.error("[auth] link-click capture failed:", e);
                             }
                         }
+                        // Everything below used to be four sequential D1 round
+                        // trips on every sign-in (clear deleted_at, backstop
+                        // check, user read, pending Day Pass read), awaited
+                        // inside the OAuth callback while a new signup looks at
+                        // a blank tab. One read answers all four; writes and
+                        // Resend calls only happen for the rare user who needs
+                        // them.
+                        //
+                        // pending_day_pass is keyed by JS toLowerCase(); SQLite
+                        // lower() is ASCII-only, so a non-ASCII address can miss
+                        // here. The user-create hook and afterEmailVerification
+                        // still claim for those, so only a Google link onto a
+                        // non-ASCII Day Pass account is left uncovered.
+                        let state: {
+                            email: string;
+                            email_verified: number | null;
+                            deleted_at: number | null;
+                            synced_at: number | null;
+                            pending: number;
+                        } | null = null;
                         try {
-                            const res = await kysely
-                                .updateTable("user")
-                                .set({ deleted_at: null })
-                                .where("id", "=", session.userId)
-                                .where("deleted_at", "is not", null)
-                                .execute();
-                            // Rows only change on the sign-in that cancels a
-                            // pending deletion, so this stays off the hot path of
-                            // ordinary logins. deleteAccount removed the Resend
-                            // contact; restore it at whatever consent D1 holds,
-                            // which may well be opted out.
-                            const reactivated = res.some((r) => (r.numUpdatedRows ?? 0n) > 0n);
-                            if (reactivated) await syncContactFromProfile(db, resendKey, session.userId);
+                            state = await db
+                                .prepare(
+                                    `SELECT u.email AS email,
+                                            u.emailVerified AS email_verified,
+                                            u.deleted_at AS deleted_at,
+                                            p.contact_synced_at AS synced_at,
+                                            EXISTS (SELECT 1 FROM pending_day_pass d
+                                                    WHERE d.email = lower(u.email)) AS pending
+                                     FROM user u LEFT JOIN profile p ON p.user_id = u.id
+                                     WHERE u.id = ? LIMIT 1`
+                                )
+                                .bind(session.userId)
+                                .first();
                         } catch (e) {
-                            console.error("[auth] clearing deleted_at failed:", e);
+                            console.error("[auth] sign-in state read failed:", e);
+                        }
+                        if (!state) return;
+
+                        // Cancel a pending account deletion. deleteAccount removed
+                        // the Resend contact; restore it at whatever consent D1
+                        // holds, which may well be opted out.
+                        let synced = false;
+                        if (state.deleted_at !== null) {
+                            try {
+                                await kysely
+                                    .updateTable("user")
+                                    .set({ deleted_at: null })
+                                    .where("id", "=", session.userId)
+                                    .execute();
+                                await syncContactFromProfile(db, resendKey, session.userId);
+                                synced = true;
+                            } catch (e) {
+                                console.error("[auth] clearing deleted_at failed:", e);
+                            }
                         }
 
                         // Backstop for the Resend contact mirror.
@@ -265,43 +304,29 @@ export function createAuth(db: D1Database, resendKey: string | undefined) {
                         // in resendContacts swallows its errors so a Resend
                         // outage cannot fail a signup. That made the sync a
                         // single un-retried attempt: one blip and the contact
-                        // was missing for good, silently.
-                        //
-                        // Signing in is the natural retry, because it is the one
-                        // thing a user who slipped through will do again. The
-                        // check is one D1 read and answers `false` for everyone
-                        // already stamped, so the common login costs no Resend
-                        // call at all; only an unconfirmed user makes one. In
-                        // its own try/catch because a mirror must never be able
-                        // to break a sign-in.
-                        try {
-                            if (resendKey && (await needsContactBackstop(db, session.userId))) {
+                        // was missing for good, silently. Signing in is the
+                        // natural retry, because it is the one thing a user who
+                        // slipped through will do again. In its own try/catch
+                        // because a mirror must never be able to break a sign-in.
+                        if (!synced && resendKey && state.email_verified && state.synced_at === null) {
+                            try {
                                 await syncContactFromProfile(db, resendKey, session.userId);
+                            } catch (e) {
+                                console.error("[auth] contact backstop failed:", e);
                             }
-                        } catch (e) {
-                            console.error("[auth] contact backstop failed:", e);
                         }
 
                         // A parked Day Pass for an address this sign-in has now
                         // proven. The create hook and afterEmailVerification cover
                         // the activation link and the password flow; this covers
                         // Google linked onto a Day Pass account, which Better Auth
-                        // marks verified without running either. One D1 read, and
+                        // marks verified without running either.
                         // claimPendingDayPass swallows its own errors.
-                        try {
-                            const row = await kysely
-                                .selectFrom("user")
-                                .select(["email", "emailVerified"])
-                                .where("id", "=", session.userId)
-                                .executeTakeFirst();
-                            if (row?.emailVerified) {
-                                await claimPendingDayPass(db, resendKey, {
-                                    id: session.userId,
-                                    email: row.email,
-                                });
-                            }
-                        } catch (e) {
-                            console.error("[auth] sign-in day pass claim failed:", e);
+                        if (state.pending && state.email_verified) {
+                            await claimPendingDayPass(db, resendKey, {
+                                id: session.userId,
+                                email: state.email,
+                            });
                         }
                     },
                 },

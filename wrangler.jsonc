@@ -3,13 +3,16 @@
   "compatibility_date": "2026-10-01",
   // Since 2024-09-23 this is the v2 Node layer that `nodejs_compat_v2` used to opt into.
   "compatibility_flags": ["nodejs_compat"],
-  // Runs the worker near D1, KV and Polar rather than near the visitor, once
-  // Cloudflare has measured that it is faster. Only the dynamic routes are
-  // affected (sessions, /pricing, the dashboard, checkout, webhooks): static
-  // and prerendered pages are served from assets without invoking the worker.
-  // Set here, not in the dashboard: every deploy resets dashboard settings to
-  // this file.
-  "placement": { "mode": "smart" },
+  // Pinned next to D1 (mochify-auth runs in WEUR), not Smart. Smart chose
+  // Dallas (2026-12-09, cf-placement: remote-DFW), likely for the Polar and
+  // Resend calls, which put every D1 query on a transatlantic round trip;
+  // auth chains several, so a Google sign-in paid it many times over. Here a
+  // far visitor pays one long hop per request instead of one per query.
+  // The cost: Polar/Resend calls now cross the Atlantic once each. Only
+  // dynamic routes run the worker; static and prerendered pages come from
+  // assets. Set here, not in the dashboard: every deploy resets dashboard
+  // settings to this file.
+  "placement": { "mode": "targeted", "region": "gcp:europe-west1" },
   // Logs and traces are off by default, so every console.error in a server
   // route is unretrievable without this.
   "observability": { "enabled": true, "head_sampling_rate": 1 },
