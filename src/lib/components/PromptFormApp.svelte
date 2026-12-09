@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GoogleSignupInline from '$lib/components/GoogleSignupInline.svelte';
 	import { tick, onMount, onDestroy } from 'svelte';
 	import { page } from '$app/state';
 	import { unzipSync } from 'fflate';
@@ -3665,6 +3666,7 @@
 									>
 										Sign up free: {FREE_PLAN_QUOTA} uploads a month, {MAX_FILES} per batch
 									</a>
+									<GoogleSignupInline next={page.url.pathname + page.url.search} newTab={files.length > 0} trigger="magic_flow_batch_cap" source="batch_cap_box" />
 								{:else if dayPassEnabled() && n > BATCH_LIMIT_PAID}
 									<a
 										href="/pricing"
@@ -4582,6 +4584,7 @@
 			>
 				Create free account
 			</a>
+			<div class="mb-3"><GoogleSignupInline next={page.url.pathname + page.url.search} newTab={files.length > 0} trigger="limit_reached_modal" source="limit_modal" block /></div>
 			<a
 				href="/pricing"
 				class="block w-full rounded-2xl border border-cocoa-milk/15 py-3 text-center font-bold text-cocoa-milk transition-all duration-200 hover:bg-cocoa-milk/5"

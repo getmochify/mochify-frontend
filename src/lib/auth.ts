@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { magicLink } from "better-auth/plugins";
-import { createEmailVerificationToken } from "better-auth/api";
+import { createEmailVerificationToken, getOAuthState } from "better-auth/api";
 import { kyselyAdapter } from "@better-auth/kysely-adapter";
 import { Kysely, sql } from "kysely";
 import { D1Dialect } from "kysely-d1";
@@ -144,7 +144,17 @@ export function createAuth(db: D1Database, resendKey: string | undefined) {
                         // Only written when they refused. Writing a 0 would create
                         // a profile row for every signup, and the rest of the code
                         // treats a missing row as an ordinary free user on purpose.
-                        if (ctx?.body?.marketingOptOut === true) {
+                        // A Google signup carries the same refusal through the
+                        // OAuth state instead (signIn.social's additionalData,
+                        // from the register page or the inline button on the
+                        // upload limit cards), since the callback has no body.
+                        let oauthOptOut = false;
+                        try {
+                            oauthOptOut = (await getOAuthState())?.marketingOptOut === true;
+                        } catch {
+                            // No OAuth state outside a callback; nothing to read.
+                        }
+                        if (ctx?.body?.marketingOptOut === true || oauthOptOut) {
                             try {
                                 await setMarketingPreference(db, user.id, true);
                             } catch (e) {

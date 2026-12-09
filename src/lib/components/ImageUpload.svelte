@@ -55,6 +55,7 @@
 	import { portal } from '$lib/portal';
 	import { formatPrice, USD_PRICES } from '$lib/currency';
 	import { getImagePreview, releaseImagePreview } from '$lib/imagePreview';
+	import GoogleSignupInline from '$lib/components/GoogleSignupInline.svelte';
 	import DayPassButton from '$lib/components/DayPassButton.svelte';
 	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
 	import type { MochiPose } from '$lib/components/mochi/pose';
@@ -3085,9 +3086,10 @@
 		<div class="mt-1.5 flex flex-col items-start gap-1 sm:max-w-sm">
 			{#if signupFitsDrop(n)}
 				<!-- Test arm: for a drop a free account takes in one batch, the account
-				     is the route that finishes the job, so it leads. Still the register
-				     page (in a new tab, files kept), never a one-tap OAuth: the page is
-				     where the marketing refusal is offered (PECR soft opt-in). -->
+				     is the route that finishes the job, so it leads. The register page
+				     (new tab, files kept) or one-tap Google beside it, which offers the
+				     marketing refusal itself (PECR soft opt-in) and keeps files the
+				     same way. -->
 				<a
 					href={registerHref}
 					target={registerInNewTab ? '_blank' : undefined}
@@ -3099,6 +3101,12 @@
 				<p class={facts}>
 					{FREE_PLAN_QUOTA} uploads a month, {FREE_BATCH_TEST} at a time. Your {n} files stay here.
 				</p>
+				<GoogleSignupInline
+					next={dayPassReturnTo}
+					newTab={registerInNewTab}
+					trigger="batch_cap_banner"
+					source="batch_cap_box"
+				/>
 			{/if}
 			{#if route === 'pass_one_batch' || route === 'pass_batches' || route === 'pass_plus'}
 				{#if dayPassOffered}
@@ -3152,6 +3160,12 @@
 					>
 						Or sign up free: {FREE_PLAN_QUOTA} uploads a month, {BATCH_LIMIT_STANDARD} at a time
 					</a>
+					<GoogleSignupInline
+						next={dayPassReturnTo}
+						newTab={registerInNewTab}
+						trigger="batch_cap_banner"
+						source="batch_cap_box"
+					/>
 				{/if}
 			{:else}
 				{@const offer =
@@ -3622,6 +3636,12 @@
 									Or sign up free: {FREE_PLAN_QUOTA} uploads a month, {BATCH_LIMIT_STANDARD} at a time
 								{/if}
 							</a>
+							<GoogleSignupInline
+								next={dayPassReturnTo}
+								newTab={registerInNewTab}
+								trigger="token_wall_banner"
+								source="allowance_box"
+							/>
 							<p class="text-xs font-medium text-cocoa-deep/70">
 								Your {filesLeft} file{filesLeft !== 1 ? 's' : ''} stay here while you do either.
 							</p>
@@ -3699,6 +3719,12 @@
 								>
 									Sign up free: {FREE_PLAN_QUOTA} uploads a month
 								</a>
+								<GoogleSignupInline
+									next={dayPassReturnTo}
+									newTab={registerInNewTab}
+									trigger="token_wall_banner"
+									source="allowance_box"
+								/>
 							{:else if limitTier !== 'growth'}
 								<a
 									href="/pricing"
@@ -4137,6 +4163,13 @@
 						>
 							Create free account for {FREE_PLAN_QUOTA}/mo
 						</a>
+						<GoogleSignupInline
+							next={dayPassReturnTo}
+							newTab={registerInNewTab}
+							trigger="limit_reached_modal"
+							source="limit_modal"
+							block
+						/>
 						<DayPassButton
 							prewarm
 							onPaid={handleDayPassPaid}
@@ -4159,6 +4192,13 @@
 						>
 							Create free account
 						</a>
+						<GoogleSignupInline
+							next={dayPassReturnTo}
+							newTab={registerInNewTab}
+							trigger="limit_reached_modal"
+							source="limit_modal"
+							block
+						/>
 						<a
 							href="/pricing"
 							class="block rounded-2xl border border-cocoa-milk/15 px-6 py-3 text-center text-sm font-bold text-cocoa-deep transition-all hover:border-mochi-pink/30 hover:bg-mochi-blush hover:text-mochi-pink"

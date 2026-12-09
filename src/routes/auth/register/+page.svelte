@@ -3,6 +3,8 @@
 	import { USE_CASES } from '$lib/useCases';
 	import Navigation from '$lib/components/Navigation.svelte';
 	import { posthog } from '$lib/analytics';
+	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 
 	let { data } = $props();
 
@@ -33,7 +35,13 @@
 		socialPending = provider;
 		error = '';
 		try {
-			const res = await authClient.signIn.social({ provider, callbackURL: next });
+			// The refusal rides through the provider as OAuth state: the
+			// callback has no request body for the create hook to read it from.
+			const res = await authClient.signIn.social({
+				provider,
+				callbackURL: next,
+				additionalData: { marketingOptOut }
+			});
 			// On success the browser is already navigating away; keep the state.
 			if (res?.error) {
 				socialPending = null;
@@ -53,6 +61,16 @@
 	function onPageShow(e: PageTransitionEvent) {
 		if (e.persisted) socialPending = null;
 	}
+
+	// The inline Google button on the upload limit cards opens this page in a
+	// new tab (so the files stay in the old one) with `google=1`, and the
+	// refusal its checkbox collected as `optout=1`. Carry on straight to Google.
+	onMount(() => {
+		const q = page.url.searchParams;
+		if (q.get('google') !== '1') return;
+		marketingOptOut = q.get('optout') === '1';
+		void startSocial('google');
+	});
 
 	// The four `d` strings, named once. Every panel draws from the same set, so
 	// inlining them per entry would mean three copies of each path.
@@ -412,6 +430,47 @@
 							</button>
 						{/if}
 
+						<!-- Between the provider buttons and the email form, outside the form,
+						     so the refusal is offered at collection for Google too (PECR soft
+						     opt-in), not only for email.
+						     Custom box rather than `accent-*`: the native control keeps its square
+						     corners and system tick, which reads as an OS widget in a card where
+						     everything else is rounded and soft. The input stays in the DOM as an
+						     sr-only peer, so it is still a real checkbox for keyboard and screen
+						     reader users and still drives the focus ring. -->
+						<label
+							class="flex cursor-pointer items-start gap-3 rounded-2xl bg-white/50 px-3.5 py-3 text-left transition-colors hover:bg-white/70"
+						>
+							<input type="checkbox" bind:checked={marketingOptOut} class="peer sr-only" />
+							<span
+								aria-hidden="true"
+								class="mt-px flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[7px] border transition-all duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-mochi-pink/40 peer-focus-visible:ring-offset-2 {marketingOptOut
+									? 'deep-tile border-transparent'
+									: 'border-cocoa-milk/20 bg-white/80'}"
+							>
+								<svg
+									class="h-2.5 w-2.5 text-white transition-transform duration-150 {marketingOptOut
+										? 'scale-100'
+										: 'scale-0'}"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="4"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								>
+									<path d="M5 13l4 4L19 7" />
+								</svg>
+							</span>
+							<span class="text-xs leading-relaxed font-medium text-cocoa-milk/80">
+								Don't email me offers or product news.
+								<span class="block text-cocoa-milk/50">
+									Account and security emails are sent either way. You can change this any time in
+									your dashboard.
+								</span>
+							</span>
+						</label>
+
 						<div class="my-1 flex items-center gap-3">
 							<div class="h-px flex-1 bg-cocoa-milk/10"></div>
 							<span class="text-xs font-medium text-cocoa-milk/40">or</span>
@@ -476,44 +535,6 @@
 									{/each}
 								</select>
 							</div>
-
-							<!-- Custom box rather than `accent-*`: the native control keeps its square
-							     corners and system tick, which reads as an OS widget in a card where
-							     everything else is rounded and soft. The input stays in the DOM as an
-							     sr-only peer, so it is still a real checkbox for keyboard and screen
-							     reader users and still drives the focus ring. -->
-							<label
-								class="flex cursor-pointer items-start gap-3 rounded-2xl bg-white/50 px-3.5 py-3 text-left transition-colors hover:bg-white/70"
-							>
-								<input type="checkbox" bind:checked={marketingOptOut} class="peer sr-only" />
-								<span
-									aria-hidden="true"
-									class="mt-px flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[7px] border transition-all duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-mochi-pink/40 peer-focus-visible:ring-offset-2 {marketingOptOut
-										? 'deep-tile border-transparent'
-										: 'border-cocoa-milk/20 bg-white/80'}"
-								>
-									<svg
-										class="h-2.5 w-2.5 text-white transition-transform duration-150 {marketingOptOut
-											? 'scale-100'
-											: 'scale-0'}"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="4"
-										stroke-linecap="round"
-										stroke-linejoin="round"
-									>
-										<path d="M5 13l4 4L19 7" />
-									</svg>
-								</span>
-								<span class="text-xs leading-relaxed font-medium text-cocoa-milk/80">
-									Don't email me offers or product news.
-									<span class="block text-cocoa-milk/50">
-										Account and security emails are sent either way. You can change this any time in
-										your dashboard.
-									</span>
-								</span>
-							</label>
 
 							<button
 								type="submit"
