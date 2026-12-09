@@ -3152,19 +3152,14 @@
 					</a>
 				{/if}
 				{#if limitTier === 'guest' && !signupFitsDrop(n)}
-					<a
-						href={registerHref}
-						target={registerInNewTab ? '_blank' : undefined}
-						onclick={() => posthog.capture('signup_cta_clicked', capClick(n, 'signup'))}
-						class={link}
-					>
-						Or sign up free: {FREE_PLAN_QUOTA} uploads a month, {BATCH_LIMIT_STANDARD} at a time
-					</a>
 					<GoogleSignupInline
 						next={dayPassReturnTo}
 						newTab={registerInNewTab}
 						trigger="batch_cap_banner"
 						source="batch_cap_box"
+						heading={`Or sign up free: ${FREE_PLAN_QUOTA} uploads a month, ${BATCH_LIMIT_STANDARD} at a time`}
+						emailHref={registerHref}
+						onEmailClick={() => posthog.capture('signup_cta_clicked', capClick(n, 'signup'))}
 					/>
 				{/if}
 			{:else}
@@ -3619,28 +3614,21 @@
 								No signup needed. {pass.ops} uploads today, {BATCH_LIMIT_PAID} at a time, files up to
 								{paidFileSizeMb}MB.
 							</p>
-							<a
-								href={registerHref}
-								target={registerInNewTab ? '_blank' : undefined}
-								onclick={() =>
-									posthog.capture('signup_cta_clicked', {
-										trigger: 'token_wall_banner',
-										source: 'allowance_box',
-										...(freeBatchVariant ? { free_batch_variant: freeBatchVariant } : {})
-									})}
-								class="text-xs font-bold text-mochi-pink underline underline-offset-2 hover:text-mochi-pink-hot"
-							>
-								{#if limitTier === 'guest' && freeBatchTest && filesLeft <= FREE_BATCH_TEST}
-									Or sign up free and convert all {filesLeft} at once
-								{:else}
-									Or sign up free: {FREE_PLAN_QUOTA} uploads a month, {BATCH_LIMIT_STANDARD} at a time
-								{/if}
-							</a>
 							<GoogleSignupInline
 								next={dayPassReturnTo}
 								newTab={registerInNewTab}
 								trigger="token_wall_banner"
 								source="allowance_box"
+								heading={limitTier === 'guest' && freeBatchTest && filesLeft <= FREE_BATCH_TEST
+									? `Or sign up free and convert all ${filesLeft} at once`
+									: `Or sign up free: ${FREE_PLAN_QUOTA} uploads a month, ${BATCH_LIMIT_STANDARD} at a time`}
+								emailHref={registerHref}
+								onEmailClick={() =>
+									posthog.capture('signup_cta_clicked', {
+										trigger: 'token_wall_banner',
+										source: 'allowance_box',
+										...(freeBatchVariant ? { free_batch_variant: freeBatchVariant } : {})
+									})}
 							/>
 							<p class="text-xs font-medium text-cocoa-deep/70">
 								Your {filesLeft} file{filesLeft !== 1 ? 's' : ''} stay here while you do either.
@@ -3707,23 +3695,18 @@
 								</DayPassButton>
 							{/if}
 							{#if limitTier === 'guest'}
-								<a
-									href={registerHref}
-									target={registerInNewTab ? '_blank' : undefined}
-									onclick={() =>
-										posthog.capture('signup_cta_clicked', {
-											trigger: 'token_wall_banner',
-											source: 'allowance_box'
-										})}
-									class="py-1.5 text-xs font-bold text-mochi-pink underline underline-offset-2 hover:text-mochi-pink-hot"
-								>
-									Sign up free: {FREE_PLAN_QUOTA} uploads a month
-								</a>
 								<GoogleSignupInline
 									next={dayPassReturnTo}
 									newTab={registerInNewTab}
 									trigger="token_wall_banner"
 									source="allowance_box"
+									heading={`Or sign up free: ${FREE_PLAN_QUOTA} uploads a month`}
+									emailHref={registerHref}
+									onEmailClick={() =>
+										posthog.capture('signup_cta_clicked', {
+											trigger: 'token_wall_banner',
+											source: 'allowance_box'
+										})}
 								/>
 							{:else if limitTier !== 'growth'}
 								<a

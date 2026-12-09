@@ -3655,18 +3655,19 @@
 									</a>
 								{/if}
 								{#if batchTier === 'guest'}
-									<a
-										href={registerHref}
-										onclick={() =>
+									<GoogleSignupInline
+										next={page.url.pathname + page.url.search}
+										newTab={files.length > 0}
+										trigger="magic_flow_batch_cap"
+										source="batch_cap_box"
+										heading={`Or sign up free: ${FREE_PLAN_QUOTA} uploads a month, ${MAX_FILES} per batch`}
+										emailHref={registerHref}
+										onEmailClick={() =>
 											posthog.capture('signup_cta_clicked', {
 												trigger: 'magic_flow_batch_cap',
 												source: 'batch_cap_box'
 											})}
-										class="py-1.5 text-xs font-bold text-mochi-pink underline underline-offset-2 hover:text-mochi-pink-hot"
-									>
-										Sign up free: {FREE_PLAN_QUOTA} uploads a month, {MAX_FILES} per batch
-									</a>
-									<GoogleSignupInline next={page.url.pathname + page.url.search} newTab={files.length > 0} trigger="magic_flow_batch_cap" source="batch_cap_box" />
+									/>
 								{:else if dayPassEnabled() && n > BATCH_LIMIT_PAID}
 									<a
 										href="/pricing"
