@@ -269,7 +269,9 @@
 			     Prerendered pages carry no session, so without it the nav painted
 			     "Sign in" and flipped once useSession() resolved. The live branch
 			     replaces it as soon as the session lands. -->
-			<span class="auth-in-hint items-center gap-2" aria-hidden="true">
+			<!-- gap-6 matches the desktop row's own gap, which spaces the live
+			     Launch app and avatar; anything else shifts them on hydration. -->
+			<span class="auth-in-hint items-center gap-6" aria-hidden="true">
 				{#if !hideLaunch}
 					<a
 						href="/flow"
