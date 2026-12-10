@@ -305,6 +305,30 @@
 		}));
 	}
 	const freeBatchTest = $derived(freeBatchVariant === 'test');
+
+	// ---- `convert-first` experiment -------------------------------------------
+	// Guests who drop more than FREE_BATCH_TEST files with their free batch
+	// available mostly leave without converting even that (7 days to 2026-12-10:
+	// 33% converted at 16-50 files, 29% at 51+), and 4 of 102 opened checkout,
+	// against 47% of guests who had already converted something. The box put six
+	// routes (Day Pass, Seller, Google, email, opt-out, why) between the count and
+	// the Convert button. The test arm keeps the count line and folds the routes
+	// into a closed <details>, so the free batch is the obvious next step; after
+	// that batch the full offer shows as before. Auto-starting the batch was ruled
+	// out because most pages show settings (Strip EXIF) that must be choosable.
+	//
+	// Drops of 4-10 belong to `free-batch-10`, so the two never share a visitor's
+	// box. Read only on a fresh guest's drop of more than 10 (reading records the
+	// exposure).
+	const CONVERT_FIRST_FLAG = 'convert-first';
+	let convertFirstVariant: string | null = $state(null);
+	let convertFirstRead: Promise<void> | null = null;
+	function readConvertFirstFlag(): Promise<void> {
+		return (convertFirstRead ??= posthog.getFeatureFlag(CONVERT_FIRST_FLAG).then((value) => {
+			convertFirstVariant = typeof value === 'string' ? value : null;
+		}));
+	}
+	const convertFirstTest = $derived(convertFirstVariant === 'test');
 	const FILE_SIZE_LIMIT_STANDARD = 20 * 1024 * 1024;
 	const FILE_SIZE_LIMIT_PAID = 75 * 1024 * 1024;
 	// Files past the batch cap are held in the queue rather than discarded, up
@@ -992,6 +1016,8 @@
 				(userTier === 'free' && total > BATCH_LIMIT_STANDARD)
 			)
 				await readFreeBatchFlag();
+			if (userTier === 'guest' && total > FREE_BATCH_TEST && doneThisVisit === 0)
+				await readConvertFirstFlag();
 		}
 
 		// Everything that could be staged if there were no cap, then what the cap
@@ -3557,7 +3583,33 @@
 							{/if}
 						{/if}
 					</p>
-					{#if limitTier === 'guest' || limitTier === 'free'}
+					{#if limitTier === 'guest' && convertFirstTest && !afterBatch}
+						<!-- `convert-first` test arm: the routes wait behind one line, so
+						     Convert is the next thing on screen. -->
+						<details
+							class="group mt-1"
+							ontoggle={(e) => {
+								if ((e.currentTarget as HTMLDetailsElement).open)
+									posthog.capture('convert_first_routes_opened', { files: n });
+							}}
+						>
+							<summary
+								class="cursor-pointer list-none text-xs font-bold text-mochi-pink underline underline-offset-2 hover:text-mochi-pink-hot [&::-webkit-details-marker]:hidden"
+							>
+								Convert all {n} at once
+								<span class="inline-block transition-transform group-open:rotate-90">›</span>
+							</summary>
+							<div class="mt-1.5 flex flex-col gap-1">
+								{@render capRouteBlock(n)}
+								<LimitsWhy
+									errorKey="batch_trimmed"
+									surface="batch_cap_banner"
+									label={`Why ${batchLimit} at a time?`}
+									class="mt-1.5 self-start text-cocoa-latte"
+								/>
+							</div>
+						</details>
+					{:else if limitTier === 'guest' || limitTier === 'free'}
 						{@render capRouteBlock(n)}
 					{:else if limitTier === 'day' && hasCheckedTokens && n > monthlyUploadsRemaining}
 						<p class="mt-1 text-xs font-medium text-cocoa-deep/70">
@@ -3574,12 +3626,14 @@
 							>
 						</p>
 					{/if}
-					<LimitsWhy
-						errorKey="batch_trimmed"
-						surface="batch_cap_banner"
-						label={`Why ${batchLimit} at a time?`}
-						class="mt-1.5 self-start text-cocoa-latte"
-					/>
+					{#if !(limitTier === 'guest' && convertFirstTest && !afterBatch)}
+						<LimitsWhy
+							errorKey="batch_trimmed"
+							surface="batch_cap_banner"
+							label={`Why ${batchLimit} at a time?`}
+							class="mt-1.5 self-start text-cocoa-latte"
+						/>
+					{/if}
 				{:else if activeBanner.kind === 'allowance'}
 					<!-- The monthly allowance (or the pass's 100) cannot cover what was
                          dropped. Same shape as the batch box. At zero nothing was
