@@ -1,4 +1,5 @@
 <script lang="ts">
+    import FlowCta from '$lib/components/FlowCta.svelte';
     import ImageUpload from '$lib/components/ImageUpload.svelte';
     import FaqAccordion from '$lib/components/FaqAccordion.svelte';
     import { faqSchema, type FaqItem } from '$lib/faq';
@@ -125,6 +126,8 @@
                 <li><strong class="text-cocoa-ink">Download the AVIF files</strong> and serve them with a fallback (see below).</li>
             </ol>
         </section>
+
+        <FlowCta heading="Need a WebP fallback too?" prompt="convert to AVIF and WebP at 1200px" />
 
         <section class="mt-16 max-w-4xl mx-auto space-y-4">
             <h2 class="text-2xl font-bold text-cocoa-ink">What the converter keeps and drops</h2>

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import FlowCta from '$lib/components/FlowCta.svelte';
     import ImageUpload from '$lib/components/ImageUpload.svelte';
     import FaqAccordion from '$lib/components/FaqAccordion.svelte';
     import { faqSchema, type FaqItem } from '$lib/faq';
@@ -153,6 +154,8 @@
             </ol>
             <p class="leading-relaxed text-cocoa-deep">The free plan converts up to 3 photos at a time, 20MB each.</p>
         </section>
+
+        <FlowCta heading="Want a JPG copy too?" prompt="convert to AVIF and JPG at 2400px" />
 
         <section class="mt-16 max-w-4xl mx-auto space-y-4">
             <h2 class="text-2xl font-bold text-cocoa-ink">What you get</h2>

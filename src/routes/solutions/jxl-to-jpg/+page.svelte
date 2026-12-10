@@ -1,4 +1,5 @@
 <script lang="ts">
+    import FlowCta from '$lib/components/FlowCta.svelte';
     import ImageUpload from '$lib/components/ImageUpload.svelte';
     import FaqAccordion from '$lib/components/FaqAccordion.svelte';
     import { faqSchema, type FaqItem } from '$lib/faq';
@@ -145,6 +146,8 @@
                 </li>
             </ol>
         </section>
+
+        <FlowCta heading="Need more than one size?" prompt="convert to JPG at 1600px and 800px" />
 
         <section class="mt-20 max-w-4xl mx-auto">
             <div class="grid md:grid-cols-2 gap-12 items-start">

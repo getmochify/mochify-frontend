@@ -1,4 +1,5 @@
 <script lang="ts">
+    import FlowCta from '$lib/components/FlowCta.svelte';
     import ImageUpload from '$lib/components/ImageUpload.svelte';
     import FaqAccordion from '$lib/components/FaqAccordion.svelte';
     import { faqSchema, type FaqItem } from '$lib/faq';
@@ -131,6 +132,8 @@
                 <li><strong class="text-cocoa-ink">Switch on Lossless for a pixel-exact file,</strong> then download your JXL files.</li>
             </ol>
         </section>
+
+        <FlowCta heading="Need a fallback for older browsers?" prompt="convert to JXL and PNG at 1024px" />
 
         <section class="mt-16 max-w-4xl mx-auto space-y-4">
             <h2 class="text-2xl font-bold text-cocoa-ink">Lossy or lossless</h2>

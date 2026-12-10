@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FlowCta from '$lib/components/FlowCta.svelte';
 	import ImageUpload from '$lib/components/ImageUpload.svelte';
 	import FaqAccordion from '$lib/components/FaqAccordion.svelte';
 	import KbSizeLinks from '$lib/components/KbSizeLinks.svelte';
@@ -118,6 +119,8 @@
 			<li>Check the size and the dimensions shown with the result, then download the JPG.</li>
 		</ol>
 	</section>
+
+	<FlowCta heading="Need a new size and format too?" prompt="resize to 1200px and convert to WebP" />
 
 	<section class="mx-auto mt-16 max-w-4xl space-y-4">
 		<h2 class="text-2xl font-bold text-cocoa-ink">What to expect at each size</h2>

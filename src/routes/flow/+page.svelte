@@ -4,6 +4,12 @@
     import Footer from '$lib/components/Footer.svelte';
     import LocaleBanner from '$lib/components/LocaleBanner.svelte';
     import Hreflang from '$lib/components/Hreflang.svelte';
+    import { page } from '$app/state';
+
+    // Solution pages link here with ?prompt= (FlowCta), so the visitor lands with
+    // the example request already typed. Read once: the box is theirs after that.
+    // Capped so a hand-made URL cannot stuff the compose bar.
+    const linkedPrompt = (page.url.searchParams.get('prompt') ?? '').trim().slice(0, 300);
 
     // Bound so the example rows below can load themselves into the compose bar
     // instead of just sitting there looking like buttons that do nothing.
@@ -93,7 +99,7 @@
             </p>
         </header>
 
-        <PromptFormApp bind:this={form} rememberPrompts />
+        <PromptFormApp bind:this={form} rememberPrompts initialPrompt={linkedPrompt} />
 
         <!-- Capability / trust strip -->
         <div class="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-sm text-cocoa-deep">

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import FlowCta from '$lib/components/FlowCta.svelte';
     import ImageUpload from '$lib/components/ImageUpload.svelte';
     import FaqAccordion from '$lib/components/FaqAccordion.svelte';
     import { faqSchema, type FaqItem } from '$lib/faq';
@@ -129,6 +130,8 @@
                 <li><strong class="text-cocoa-ink">Download your JPG files.</strong> Anything transparent in the SVG is filled white, which suits a logo on a white page, email or document.</li>
             </ol>
         </section>
+
+        <FlowCta heading="Need more than one size?" prompt="convert to JPG at 1200px and 600px" />
 
         <section class="mt-16 max-w-4xl mx-auto space-y-4">
             <h2 class="text-2xl font-bold text-cocoa-ink">Which size to pick</h2>

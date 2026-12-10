@@ -1,4 +1,5 @@
 <script lang="ts">
+    import FlowCta from '$lib/components/FlowCta.svelte';
     import ImageUpload from '$lib/components/ImageUpload.svelte';
     import FaqAccordion from '$lib/components/FaqAccordion.svelte';
     import { faqSchema, type FaqItem } from '$lib/faq';
@@ -200,6 +201,8 @@
             </li>
         </ol>
     </section>
+
+    <FlowCta heading="Need a smaller file as well?" prompt="convert to JPG and resize to 2048px" />
 
     <!-- Extension triage: the anti-duplication centrepiece. Routes visitors to the
          Apple and pro-camera pages rather than competing with them. -->

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import FlowCta from '$lib/components/FlowCta.svelte';
     import ImageUpload from '$lib/components/ImageUpload.svelte';
     import FaqAccordion from '$lib/components/FaqAccordion.svelte';
     import type { FaqItem } from '$lib/faq';
@@ -271,25 +272,7 @@
          brightness, clarity and background removal disqualify the HDR lane
          entirely (see `disqualifiers` above). Suggesting one of those here would
          send people down a path that silently returns a standard-range file. -->
-    <section class="mt-10 mb-20 max-w-2xl mx-auto">
-        <div class="liquid-glass rounded-[2rem] px-7 py-6 flex flex-col sm:flex-row items-center gap-5">
-            <div class="callout-badge flex-shrink-0 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFD6E5] to-mochi-pink/20">
-                <svg class="h-6 w-6 text-mochi-pink" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-                </svg>
-            </div>
-            <div class="flex-1 text-center sm:text-left">
-                <p class="font-black text-cocoa-ink text-base leading-snug">Need to resize too? Just say so.</p>
-                <p class="text-sm text-cocoa-deep/70 mt-1 leading-relaxed">Type something like <span class="font-semibold text-cocoa-deep">"add HDR and resize to 2000px"</span> and our prompt form handles the rest.</p>
-            </div>
-            <a
-                href="/auth/register"
-                class="flex-shrink-0 px-5 py-2.5 rounded-2xl text-sm font-black text-white bg-mochi-pink hover:bg-mochi-pink-hot shadow-sm hover:shadow-md transition-all active:scale-95 whitespace-nowrap"
-            >
-                Try it free
-            </a>
-        </div>
-    </section>
+    <FlowCta heading="Need to resize too? Just say so." prompt="add HDR and resize to 2000px" class="mt-10 mb-20" />
 
     <!-- Preserve vs generate. The distinction core is careful to report separately,
          so it gets the most prominent position on the page rather than a footnote. -->
@@ -453,33 +436,6 @@ grep X-Mochify-HDR headers.txt
 </div>
 
 <style>
-    /* Scoped per-page, matching /solutions/hif-to-jpg and /solutions/heif-to-jpg.
-       `.liquid-glass` is not a global utility: every file that uses it carries its
-       own copy, because Svelte scopes component styles. Using the class without
-       this block renders the card with no background, border or shadow. */
-    .liquid-glass {
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.1) 100%);
-        backdrop-filter: blur(24px);
-        -webkit-backdrop-filter: blur(24px);
-        border: 1px solid rgba(255, 255, 255, 0.4);
-        box-shadow:
-            0 8px 32px 0 rgba(240, 98, 146, 0.15),
-            inset 0 1px 0 0 rgba(255, 255, 255, 0.6),
-            inset 0 -1px 0 0 rgba(255, 255, 255, 0.1);
-    }
-
-    /* The dark-mode trial: white glass turns to grey haze on a dark page, so
-       the callout takes the step cards' warm surface and a rose hairline. */
-    :global(html[data-theme='dark'] .theme-root) .liquid-glass {
-        background: linear-gradient(135deg, #2a1e22, #211a1c);
-        border-color: rgba(244, 114, 155, 0.25);
-        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);
-    }
-    :global(html[data-theme='dark'] .theme-root) .callout-badge {
-        background-image: none;
-        background-color: rgba(244, 114, 155, 0.14);
-    }
-
     /* Tells Safari 26 not to clamp the HDR image to standard range if a
        site-wide rule ever sets dynamic-range-limit: standard up the tree. */
     .hdr-compare {

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import FlowCta from '$lib/components/FlowCta.svelte';
     import ImageUpload from '$lib/components/ImageUpload.svelte';
     import FaqAccordion from '$lib/components/FaqAccordion.svelte';
     import { faqSchema, type FaqItem } from '$lib/faq';
@@ -127,6 +128,8 @@
                 <li><strong class="text-cocoa-ink">Download your PNG files.</strong> Transparent areas stay transparent, so a logo sits cleanly on a light or a dark background.</li>
             </ol>
         </section>
+
+        <FlowCta heading="Need icon sizes in one go?" prompt="convert to PNG at 512px, 256px and 128px" />
 
         <section class="mt-16 max-w-4xl mx-auto space-y-4">
             <h2 class="text-2xl font-bold text-cocoa-ink">Which size to pick</h2>

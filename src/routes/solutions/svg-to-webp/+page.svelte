@@ -1,4 +1,5 @@
 <script lang="ts">
+    import FlowCta from '$lib/components/FlowCta.svelte';
     import ImageUpload from '$lib/components/ImageUpload.svelte';
     import FaqAccordion from '$lib/components/FaqAccordion.svelte';
     import { faqSchema, type FaqItem } from '$lib/faq';
@@ -123,6 +124,8 @@
                 <li><strong class="text-cocoa-ink">Switch on Lossless if you need pixel-exact output,</strong> then download your WebP files. Transparent areas stay transparent, so a logo sits cleanly on a light or a dark background.</li>
             </ol>
         </section>
+
+        <FlowCta heading="Need a fallback format too?" prompt="convert to WebP and PNG at 1024px" />
 
         <section class="mt-16 max-w-4xl mx-auto space-y-4">
             <h2 class="text-2xl font-bold text-cocoa-ink">Which size to pick</h2>
