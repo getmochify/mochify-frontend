@@ -167,8 +167,25 @@
 	// Core 400s a ceiling under 1,024 bytes; 2 KB is the smallest whole number
 	// of KB above that, and nothing real fits in less anyway.
 	const TARGET_MIN_BYTES = 2000;
-	let targetAmount: number | null = $state(100);
+	const TARGET_DEFAULT = { KB: 100, MB: 1 } as const;
+	let targetAmount: number | null = $state(TARGET_DEFAULT.KB);
 	let targetUnit = $state<'KB' | 'MB'>('KB');
+	// Switching unit keeps the target sensible rather than the bare number:
+	// "100" in MB is bigger than any file the uploader takes. An untouched
+	// default swaps to the other unit's default (100 KB <-> 1 MB); a typed
+	// value is converted so the size stays the same (2500 KB -> 2.5 MB).
+	function setTargetUnit(unit: 'KB' | 'MB') {
+		if (unit === targetUnit) return;
+		const from = targetUnit;
+		targetUnit = unit;
+		if (targetAmount == null || targetAmount <= 0) return;
+		if (targetAmount === TARGET_DEFAULT[from]) {
+			targetAmount = TARGET_DEFAULT[unit];
+			return;
+		}
+		const converted = unit === 'MB' ? targetAmount / 1000 : targetAmount * 1000;
+		targetAmount = Math.round(converted * 1000) / 1000;
+	}
 	const targetCeiling = $derived(
 		showTargetInput
 			? targetAmount && targetAmount > 0
@@ -2708,7 +2725,8 @@
 							type="radio"
 							name="target-unit-{uid}"
 							value={unit}
-							bind:group={targetUnit}
+							checked={targetUnit === unit}
+							onchange={() => setTargetUnit(unit as 'KB' | 'MB')}
 							disabled={isLoading}
 							class="peer sr-only"
 						/>
