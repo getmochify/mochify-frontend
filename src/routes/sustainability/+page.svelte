@@ -30,6 +30,6 @@
 
     <h2>What we do not claim</h2>
     <blockquote>
-        <p>We are a small operation, and we would rather be precise than impressive. Mochify is not "carbon neutral", and we have not purchased offsets for our own footprint. What we can stand behind is straightforward: an efficient product that reduces data transfer, a lean architecture that wastes little compute, and hosting that runs on renewable energy. If we ever measure or offset our own emissions, we will say so here, with evidence.</p>
+        <p>We are a small operation, and we would rather be precise than impressive. Mochify is not “carbon neutral”, and we have not purchased offsets for our own footprint. What we can stand behind is straightforward: an efficient product that reduces data transfer, a lean architecture that wastes little compute, and hosting that runs on renewable energy. If we ever measure or offset our own emissions, we will say so here, with evidence.</p>
     </blockquote>
 </ProseDocument>

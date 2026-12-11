@@ -205,8 +205,22 @@
         border-radius: 0 0.75rem 0.75rem 0;
         box-shadow: 0 2px 8px rgba(255, 179, 198, 0.1);
     }
+    :global(.prose-doc blockquote p:first-child) {
+        margin-top: 0;
+    }
     :global(.prose-doc blockquote p:last-child) {
         margin-bottom: 0;
+    }
+    /* Both uses (the Terms intro, the sustainability "what we do not claim")
+       are our own statements, not quotations, so drop the typography plugin's
+       curly quote marks and italics. They also clashed with straight quotes
+       inside the text. */
+    :global(.prose-doc blockquote) {
+        font-style: normal;
+    }
+    :global(.prose-doc blockquote p:first-of-type::before),
+    :global(.prose-doc blockquote p:last-of-type::after) {
+        content: none;
     }
 
     /* Links — brand pink with a soft underline and a strawberry hover pill. */
