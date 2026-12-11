@@ -1,5 +1,6 @@
 <script lang="ts">
     import ProseDocument from '$lib/components/ProseDocument.svelte';
+    import CodeCard from '$lib/components/guide-demo/CodeCard.svelte';
 </script>
 
 <svelte:head>
@@ -59,20 +60,22 @@
         the daemon's own configuration for it:
     </p>
 
-    <div class="not-prose my-6 overflow-x-auto rounded-2xl bg-[#282C34] p-5 shadow-sm">
-        <pre class="text-[12px] leading-relaxed text-[#E6E6E6] font-mono whitespace-pre">$ docker inspect mochify-core
+    <div class="not-prose">
+        <CodeCard filename="docker inspect">
+            <pre class="m-0 whitespace-pre font-[inherit] text-[13px]">$ docker inspect mochify-core
 
-<span class="text-[#9AA0A6]">"HostConfig": &#123;</span>
+<span class="text-[#f3e8e6]/45">"HostConfig": &#123;</span>
     "ReadonlyRootfs": <span class="text-matcha-green font-bold">true</span>,
     "Tmpfs": &#123; "/tmp": "size=1024M,mode=1777" &#125;,
     "CapDrop": [ <span class="text-matcha-green font-bold">"ALL"</span> ],
     "CapAdd": <span class="text-matcha-green font-bold">null</span>,
     "SecurityOpt": [ "no-new-privileges:true" ],
     "Privileged": <span class="text-matcha-green font-bold">false</span>
-<span class="text-[#9AA0A6]">&#125;,
+<span class="text-[#f3e8e6]/45">&#125;,
 "Mounts": [</span>
     &#123; "Destination": "/app/config.json", "RW": <span class="text-matcha-green font-bold">false</span> &#125;
-<span class="text-[#9AA0A6]">]</span></pre>
+<span class="text-[#f3e8e6]/45">]</span></pre>
+        </CodeCard>
     </div>
 
     <p>
@@ -103,9 +106,11 @@
         Here is the live container as reported by the Docker daemon on 5 August 2026:
     </p>
 
-    <div class="not-prose my-6 overflow-x-auto rounded-2xl bg-[#282C34] p-5 shadow-sm">
-        <pre class="text-[12px] leading-relaxed text-[#E6E6E6] font-mono whitespace-pre"><span class="text-[#9AA0A6]">CONTAINER ID   NAME            CPU %    MEM USAGE / LIMIT    MEM %    NET I/O            BLOCK I/O      PIDS</span>
+    <div class="not-prose">
+        <CodeCard filename="docker stats">
+            <pre class="m-0 whitespace-pre font-[inherit] text-[13px]"><span class="text-[#f3e8e6]/45">CONTAINER ID   NAME            CPU %    MEM USAGE / LIMIT    MEM %    NET I/O            BLOCK I/O      PIDS</span>
 06b59c402968   mochify-core    3.94%    480.6MiB / 15.62GiB  3.00%    14.8kB / 8.22kB    304MB / <span class="text-matcha-green font-bold">0B</span>     22</pre>
+        </CodeCard>
     </div>
 
     <p>
