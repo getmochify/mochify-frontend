@@ -586,6 +586,91 @@ export function showNotice(
 	document.body.appendChild(card);
 }
 
+/**
+ * One tap on why a buyer closed a loaded checkout without paying. 94% of
+ * Day Pass checkouts that open close unpaid (Dec 2026) and nothing recorded
+ * why. Asked at most once a day per browser, so a buyer who opens and closes
+ * a few times is not nagged. `checkout_exit_asked` against
+ * `checkout_exit_reason` is the response rate; × answers nothing.
+ */
+const EXIT_ASKED_KEY = 'mochi-checkout-exit-asked';
+const EXIT_ASK_EVERY_MS = 24 * 60 * 60 * 1000;
+const EXIT_REASONS: [string, string][] = [
+	['too_expensive', 'Too expensive'],
+	['few_files', 'I only needed a few files'],
+	['checkout_problem', 'The checkout had a problem'],
+	['just_looking', 'Just looking'],
+	['other', 'Something else']
+];
+
+function askCheckoutExit(context: { plan: string; trigger: string; open_ms: number }): void {
+	try {
+		const last = Number(localStorage.getItem(EXIT_ASKED_KEY));
+		if (last && Date.now() - last < EXIT_ASK_EVERY_MS) return;
+		localStorage.setItem(EXIT_ASKED_KEY, String(Date.now()));
+	} catch {
+		// Storage blocked: ask anyway; the once-a-day limit is a courtesy.
+	}
+	// The Day Pass "slow" or "fallback" card would sit under this one.
+	document.getElementById('mochi-day-pass-notice')?.remove();
+	document.getElementById('mochi-checkout-exit')?.remove();
+
+	const dark = darkPage();
+	const card = document.createElement('div');
+	card.id = 'mochi-checkout-exit';
+	card.setAttribute('role', 'dialog');
+	card.setAttribute('aria-labelledby', 'mochi-exit-title');
+	card.style.cssText =
+		'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483646;' +
+		'width:min(420px,calc(100vw - 32px));box-sizing:border-box;padding:14px 40px 14px 16px;' +
+		'border-radius:16px;font:14px/1.4 Nunito,system-ui,sans-serif;' +
+		(dark
+			? 'background:#2A2124;border:1px solid rgba(240,98,146,0.3);box-shadow:0 8px 24px rgba(0,0,0,0.5);color:#F7EFEA'
+			: 'background:#FFF5F7;border:1px solid rgba(240,98,146,0.25);box-shadow:0 8px 24px rgba(108,63,49,0.15);color:#4A2C2C');
+
+	const title = document.createElement('p');
+	title.id = 'mochi-exit-title';
+	title.style.cssText = 'margin:0;font-weight:900';
+	title.textContent = 'Quick question: what stopped you?';
+	const body = document.createElement('p');
+	body.style.cssText = `margin:2px 0 0;font-size:12px;color:${dark ? 'rgba(230,218,213,0.8)' : 'rgba(108,63,49,0.75)'}`;
+	body.textContent = 'One tap. Your files are still here.';
+
+	const options = document.createElement('div');
+	options.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:10px';
+	for (const [value, label] of EXIT_REASONS) {
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.textContent = label;
+		button.style.cssText =
+			'padding:6px 10px;border-radius:999px;cursor:pointer;font:inherit;font-size:12px;font-weight:800;' +
+			(dark
+				? 'border:1px solid rgba(240,98,146,0.35);background:#35252B;color:#F7EFEA'
+				: 'border:1px solid rgba(240,98,146,0.3);background:#fff;color:#6C3F31');
+		button.addEventListener('click', () => {
+			posthog.capture('checkout_exit_reason', { ...context, reason: value });
+			title.textContent = 'Thanks, that helps.';
+			body.remove();
+			options.remove();
+			setTimeout(() => card.remove(), 2500);
+		});
+		options.appendChild(button);
+	}
+
+	const close = document.createElement('button');
+	close.type = 'button';
+	close.setAttribute('aria-label', 'Dismiss');
+	close.textContent = '×';
+	close.style.cssText =
+		'position:absolute;top:8px;right:10px;border:0;background:none;cursor:pointer;' +
+		`font-size:20px;line-height:1;color:${dark ? 'rgba(184,168,165,0.7)' : 'rgba(135,95,66,0.5)'}`;
+	close.addEventListener('click', () => card.remove());
+
+	for (const el of [title, body, options, close]) card.appendChild(el);
+	document.body.appendChild(card);
+	posthog.capture('checkout_exit_asked', context);
+}
+
 async function mountCelebrate(target: HTMLElement): Promise<void> {
 	try {
 		const [{ mount }, { loadMochi }] = await Promise.all([
@@ -765,7 +850,15 @@ export async function openEmbeddedCheckout(
 			});
 			opts.onPaid(checkoutUrl);
 		});
-		checkout.on('close', () => reportClose('user_dismissed'));
+		checkout.on('close', () => {
+			if (closed) return;
+			reportClose('user_dismissed');
+			askCheckoutExit({
+				plan: opts.plan,
+				trigger: opts.trigger,
+				open_ms: Math.round(performance.now() - openedAt)
+			});
+		});
 	} catch (err) {
 		timers.forEach(clearTimeout);
 		frame?.remove();

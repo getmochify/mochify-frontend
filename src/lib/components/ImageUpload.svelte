@@ -3206,7 +3206,7 @@
 						newTab={registerInNewTab}
 						trigger="batch_cap_banner"
 						source="batch_cap_box"
-						heading={`Or sign up free: ${FREE_PLAN_QUOTA} uploads a month, ${BATCH_LIMIT_STANDARD} at a time`}
+						heading={`Or sign up free: ${FREE_PLAN_QUOTA} uploads a month, ${freeBatchLimit} at a time`}
 						emailHref={registerHref}
 						onEmailClick={() => posthog.capture('signup_cta_clicked', capClick(n, 'signup'))}
 					/>
@@ -3699,7 +3699,7 @@
 								source="allowance_box"
 								heading={limitTier === 'guest' && freeBatchTest && filesLeft <= FREE_BATCH_TEST
 									? `Or sign up free and convert all ${filesLeft} at once`
-									: `Or sign up free: ${FREE_PLAN_QUOTA} uploads a month, ${BATCH_LIMIT_STANDARD} at a time`}
+									: `Or sign up free: ${FREE_PLAN_QUOTA} uploads a month, ${freeBatchLimit} at a time`}
 								emailHref={registerHref}
 								onEmailClick={() =>
 									posthog.capture('signup_cta_clicked', {
