@@ -36,8 +36,8 @@ function setSecurityHeaders(response: Response): Response {
 type Auth = ReturnType<typeof createAuth>;
 let _auth: Auth | undefined;
 
-function getAuth(db: D1Database, resendKey: string | undefined): Auth {
-	if (!_auth) _auth = createAuth(db, resendKey);
+function getAuth(db: D1Database, resendKey: string | undefined, kv?: KVNamespace): Auth {
+	if (!_auth) _auth = createAuth(db, resendKey, kv);
 	return _auth;
 }
 
@@ -114,7 +114,7 @@ export const handle: Handle = async ({ event, resolve: baseResolve }) => {
 		return setSecurityHeaders(await resolve(event));
 	}
 
-	const auth = getAuth(db, event.platform?.env?.RESEND_API_KEY);
+	const auth = getAuth(db, event.platform?.env?.RESEND_API_KEY, event.platform?.env?.USAGE_KV);
 
 	const cookieHeader = event.request.headers.get('cookie') ?? '';
 	const tokenMatch = cookieHeader.match(/better-auth\.session_token=([^;]+)/);
@@ -153,9 +153,10 @@ export const handle: Handle = async ({ event, resolve: baseResolve }) => {
 	// Sign-out clears the cookie, so the (cookie-less) next request can't replay a
 	// stale hit. A session revoked from another device (or via better-auth's own
 	// revoke-session/revoke-other-sessions, which only touch D1) can still read as
-	// valid here for up to the 5-minute TTL — deleteAccount is the one path that
-	// proactively purges `sc:<token>` (see dashboard/+page.server.ts). No new risk
-	// introduced; this route now just shares the risk every other page accepts.
+	// valid here for up to the 5-minute TTL. The paths where that matters purge
+	// `sc:<token>` first: deleteAccount (dashboard/+page.server.ts), and a
+	// password reset or change, which also end every other session
+	// (purgeSessionCache in $lib/auth.ts).
 	const isGetSessionRoute =
 		event.request.method === 'GET' && event.url.pathname === '/api/auth/get-session';
 	if (sessionToken && kv && isGetSessionRoute) {

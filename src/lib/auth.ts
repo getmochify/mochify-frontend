@@ -1,6 +1,11 @@
 import { betterAuth } from "better-auth";
 import { magicLink } from "better-auth/plugins";
-import { createEmailVerificationToken, getOAuthState } from "better-auth/api";
+import {
+    createAuthMiddleware,
+    createEmailVerificationToken,
+    getOAuthState,
+    getSessionFromCtx,
+} from "better-auth/api";
 import { kyselyAdapter } from "@better-auth/kysely-adapter";
 import { Kysely, sql } from "kysely";
 import { D1Dialect } from "kysely-d1";
@@ -39,7 +44,7 @@ export function microsoftLoginEnabled(): boolean {
     return !!(env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET);
 }
 
-export function createAuth(db: D1Database, resendKey: string | undefined) {
+export function createAuth(db: D1Database, resendKey: string | undefined, sessionKv?: KVNamespace) {
     if (!resendKey) console.warn("[auth] RESEND_API_KEY is not set — emails will not be sent");
     const resend = resendKey ? new Resend(resendKey) : null;
 
@@ -76,6 +81,24 @@ export function createAuth(db: D1Database, resendKey: string | undefined) {
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const kysely = new Kysely<any>({ dialect: new D1Dialect({ database: db }) });
+
+    // hooks.server.ts caches each session under `sc:<token>` in KV for five
+    // minutes, so deleting session rows in D1 is not enough on its own: a
+    // revoked session would keep loading pages until its entry lapsed. Called
+    // BEFORE the rows go, since the tokens are only knowable while they exist.
+    async function purgeSessionCache(userId: string) {
+        if (!sessionKv) return;
+        try {
+            const rows = await kysely
+                .selectFrom("session")
+                .select("token")
+                .where("userId", "=", userId)
+                .execute();
+            await Promise.all(rows.map((r) => sessionKv.delete(`sc:${r.token}`).catch(() => {})));
+        } catch (e) {
+            console.error("[auth] session cache purge failed:", e);
+        }
+    }
 
     return betterAuth({
         baseURL: PUBLIC_APP_URL,
@@ -393,6 +416,14 @@ export function createAuth(db: D1Database, resendKey: string | undefined) {
         emailAndPassword: {
             enabled: true,
             requireEmailVerification: true,
+            // A reset ends every session. Without it, someone who reset their
+            // password because the account was compromised left the intruder
+            // signed in (security report 2026-12-11). onPasswordReset runs just
+            // before Better Auth deletes the rows (api/routes/password.mjs).
+            revokeSessionsOnPasswordReset: true,
+            onPasswordReset: async ({ user }) => {
+                await purgeSessionCache(user.id);
+            },
             // requireEmailVerification makes sign-up answer a repeat address
             // with the same "check your email" as a new one (so the form cannot
             // be used to test which addresses have accounts), and by default
@@ -510,6 +541,18 @@ export function createAuth(db: D1Database, resendKey: string | undefined) {
                       },
                   }
                 : {}),
+        },
+        hooks: {
+            // There is no change-password UI, but Better Auth serves the route,
+            // and it only signs out other devices when the caller asks to
+            // (revokeOtherSessions). A password change always does here, for the
+            // same reason a reset does.
+            before: createAuthMiddleware(async (ctx) => {
+                if (ctx.path !== "/change-password") return;
+                const current = await getSessionFromCtx(ctx).catch(() => null);
+                if (current) await purgeSessionCache(current.user.id);
+                return { context: { body: { ...ctx.body, revokeOtherSessions: true } } };
+            }),
         },
         plugins: [
             dayPassActivation(db, resendKey),
