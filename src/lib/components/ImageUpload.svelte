@@ -1274,6 +1274,11 @@
 	}
 
 	const hasOversized = $derived(oversizedFiles.length > 0);
+	// Whether the Convert/CTA block renders under the banner slot. With it, the
+	// banner keeps a small gap above the button; without it (after a run, when
+	// the tray is empty) the banner is the card's last thing and takes the
+	// card's own inset, or it sat 12px off the bottom edge with 24px sides.
+	const showSubmitBlock = $derived(stagedCount > 0 || hasOversized || insufficientTokens);
 	// Over this tier's limit but within 75MB: a Day Pass or a paid plan takes
 	// these. Only a guest or free account can have any.
 	const inBandFiles = $derived(oversizedFiles.filter((b) => !b.overMax));
@@ -3503,8 +3508,9 @@
          notice, not a failure, so only 'error' gets the red treatment. -->
 	{#if activeBanner}
 		<div
-			class="mx-4 mb-3 flex items-start gap-2 rounded-2xl border px-4 py-3 sm:mx-6 {activeBanner.kind ===
-			'error'
+			class="mx-4 flex items-start gap-2 rounded-2xl border px-4 py-3 sm:mx-6 {showSubmitBlock
+				? 'mb-3'
+				: 'mb-4 sm:mb-6'} {activeBanner.kind === 'error'
 				? 'border-red-100 bg-red-50'
 				: activeBanner.kind === 'limits-ok'
 					? 'border-green-100 bg-matcha-cream'
@@ -3856,7 +3862,7 @@
 	<!-- Also mounts on a tray of nothing-but-blocked files: that is precisely the
          state whose only way forward is the size upsell, and gating this block on
          selectedFiles alone used to make blockedByFileSize unreachable. -->
-	{#if stagedCount > 0 || hasOversized || insufficientTokens}
+	{#if showSubmitBlock}
 		<!-- Submit / CTA button. Absent when the tray holds only files over 75MB:
              no plan takes them, so there is no action to offer. -->
 		<div class="px-4 pb-4 sm:px-6" class:hidden={blockedByFileSize && inBandFiles.length === 0}>
