@@ -64,6 +64,7 @@
 	import { withoutMacMetadata, MAC_METADATA_ONLY_MESSAGE } from '$lib/macMetadata';
 	import {
 		DAY_PASS_ACTION,
+		DAY_PASS_MAX_OPS,
 		DAY_PASS_OPS,
 		DAY_PASS_PLUS_OPS,
 		dayPassEnabled,
@@ -76,7 +77,8 @@
 		retryPaidCheckout,
 		dayPassOwed,
 		startDayPassCheckout,
-		type DayPassActivation
+		type DayPassActivation,
+		type PassTier
 	} from '$lib/dayPass';
 
 	const API_URL = env.PUBLIC_API_URL || 'https://api.mochify.app';
@@ -360,7 +362,8 @@
 	// Named because the pass has to be explained wherever it is offered: "Day
 	// Pass" tells a first-time visitor nothing, "100 conversions in 24 hours"
 	// tells them whether it solves the problem in front of them. Day Pass+ is
-	// offered instead wherever the files on the page outnumber a Day Pass.
+	// offered instead wherever the files on the page outnumber a Day Pass, and
+	// Day Pass Max (DAY_PASS_MAX_OPS) wherever they outnumber Day Pass+.
 	// Seller's monthly allowance, quoted on the batch-cap box for drops too big
 	// for a Day Pass. Keep in step with /pricing.
 	const SELLER_OPS = 300;
@@ -375,6 +378,7 @@
 	// hydration (see /api/prices).
 	const DAY_PASS_USD = USD_PRICES.dayPass;
 	const DAY_PASS_PLUS_USD = USD_PRICES.dayPassPlus;
+	const DAY_PASS_MAX_USD = USD_PRICES.dayPassMax;
 	const CHEAPEST_PAID_MONTHLY_USD = 799;
 
 	type LocalPrices = { currency: string; prices: Record<string, number> };
@@ -388,11 +392,19 @@
 	const dayPassPlusPrice = $derived(
 		formatPrice(localPrices?.prices?.dayPassPlus ?? DAY_PASS_PLUS_USD, priceCurrency)
 	);
+	const dayPassMaxPrice = $derived(
+		formatPrice(localPrices?.prices?.dayPassMax ?? DAY_PASS_MAX_USD, priceCurrency)
+	);
+	const passPrice = (tier: PassTier) =>
+		tier === 'max' ? dayPassMaxPrice : tier === 'plus' ? dayPassPlusPrice : dayPassPrice;
 	/** Name, price and allowance of the pass that covers a drop of `n` files. */
 	const passOffer = (n: number) => {
 		const pass = passForDrop(n);
-		return { ...pass, price: pass.plus ? dayPassPlusPrice : dayPassPrice };
+		return { ...pass, price: passPrice(pass.tier) };
 	};
+	/** `plan_offered` for a pass, as the batch-cap box's clicks record it. */
+	const passPlanOffered = (tier: PassTier) =>
+		tier === 'max' ? 'day_pass_max' : tier === 'plus' ? 'day_pass_plus' : 'day_pass';
 	const cheapestPlanPrice = $derived(
 		formatPrice(localPrices?.prices?.sellerMonthly ?? CHEAPEST_PAID_MONTHLY_USD, priceCurrency)
 	);
@@ -1365,8 +1377,18 @@
 	//
 	// Past a Day Pass's 100 the route is Day Pass+ (300 for $5) where the page
 	// offers passes: drops over 100 are common on hif-to-jpg, and a buyer who
-	// wants today's files done is not looking for a subscription.
-	type CapRoute = 'pass_one_batch' | 'pass_batches' | 'pass_plus' | 'seller' | 'pro' | 'growth';
+	// wants today's files done is not looking for a subscription. Past 300 it
+	// is Day Pass Max (1,000): drops of 300+ converted best of any band
+	// (3.7%, Oct-Dec 2026) while the biggest pass could not finish them, and a
+	// monthly plan sold for one camera card is a cancellation waiting to happen.
+	type CapRoute =
+		| 'pass_one_batch'
+		| 'pass_batches'
+		| 'pass_plus'
+		| 'pass_max'
+		| 'seller'
+		| 'pro'
+		| 'growth';
 	const capRoute = (n: number): CapRoute =>
 		n <= BATCH_LIMIT_PAID
 			? 'pass_one_batch'
@@ -1374,11 +1396,13 @@
 				? 'pass_batches'
 				: n <= DAY_PASS_PLUS_OPS && dayPassOffered
 					? 'pass_plus'
-					: n <= SELLER_OPS
-						? 'seller'
-						: n <= PRO_OPS
-							? 'pro'
-							: 'growth';
+					: n <= DAY_PASS_MAX_OPS && dayPassOffered
+						? 'pass_max'
+						: n <= SELLER_OPS
+							? 'seller'
+							: n <= PRO_OPS
+								? 'pro'
+								: 'growth';
 	// The box's clicks carry the drop size and what was offered, so the click
 	// rate per band reads straight off the click.
 	const capClick = (n: number, planOffered: string) => ({
@@ -1477,14 +1501,16 @@
 	const buttonSellsDayPass = $derived(
 		(blockedByFileSize && sizeRouteOffered) || (insufficientTokens && allowanceDayPass)
 	);
-	const buttonSellsPlus = $derived(
-		!blockedByFileSize && guestWallWithQueue && passForDrop(filesLeft).plus
+	// Which pass that is: the guest wall's label quotes the pass covering
+	// everything left; every other state sells the Day Pass.
+	const buttonSellsTier = $derived<PassTier>(
+		!blockedByFileSize && guestWallWithQueue ? passForDrop(filesLeft).tier : 'day'
 	);
 	$effect(() => {
-		if (buttonSellsDayPass) prewarmDayPass({ next: dayPassReturnTo, plus: buttonSellsPlus });
+		if (buttonSellsDayPass) prewarmDayPass({ next: dayPassReturnTo, tier: buttonSellsTier });
 	});
 	function warmIfSelling() {
-		if (buttonSellsDayPass) prewarmDayPass({ next: dayPassReturnTo, plus: buttonSellsPlus });
+		if (buttonSellsDayPass) prewarmDayPass({ next: dayPassReturnTo, tier: buttonSellsTier });
 	}
 
 	function handleButtonClick() {
@@ -1537,18 +1563,18 @@
 			// Mirrors the allowance box's primary route (see allowanceButtonLabel).
 			if (allowanceDayPass) {
 				// The guest wall's button sells whichever pass its label quotes.
-				const plus = guestWallWithQueue && passForDrop(filesLeft).plus;
+				const tier: PassTier = guestWallWithQueue ? passForDrop(filesLeft).tier : 'day';
 				posthog.capture('day_pass_cta_clicked', {
 					trigger: 'button_click_no_tokens',
 					source: 'allowance_box',
-					pass: plus ? 'plus' : 'day'
+					pass: tier
 				});
 				void startDayPassCheckout({
 					next: dayPassReturnTo,
 					trigger: 'button_click_no_tokens',
-					plus,
-					// The hidden form posts the Day Pass, so it is no fallback for Day Pass+.
-					fallbackForm: plus ? null : dayPassDirectForm,
+					tier,
+					// The hidden form posts the Day Pass, so it is no fallback for a bigger pass.
+					fallbackForm: tier === 'day' ? dayPassDirectForm : null,
 					onPaid: handleDayPassPaid
 				});
 			} else if (!isAuthed) {
@@ -3114,6 +3140,11 @@
 				Your {n} files fit in a Day Pass+: {DAY_PASS_PLUS_OPS} uploads today, {BATCH_LIMIT_PAID} at a
 				time.
 			</p>
+		{:else if route === 'pass_max'}
+			<p class="mt-1 text-xs font-bold text-cocoa-deep">
+				Your {n} files fit in a Day Pass Max: {DAY_PASS_MAX_OPS.toLocaleString('en-US')} uploads today,
+				{BATCH_LIMIT_PAID} at a time.
+			</p>
 		{:else if route === 'seller'}
 			<p class="mt-1 text-xs font-bold text-cocoa-deep">
 				{n} files is more than a Day Pass covers ({DAY_PASS_OPS} in 24 hours). Seller converts {SELLER_OPS}
@@ -3157,7 +3188,7 @@
 					source="batch_cap_box"
 				/>
 			{/if}
-			{#if route === 'pass_one_batch' || route === 'pass_batches' || route === 'pass_plus'}
+			{#if route === 'pass_one_batch' || route === 'pass_batches' || route === 'pass_plus' || route === 'pass_max'}
 				{#if dayPassOffered}
 					{@const pass = passOffer(n)}
 					<DayPassButton
@@ -3165,10 +3196,10 @@
 						onPaid={handleDayPassPaid}
 						trigger="batch_cap_banner"
 						source="batch_cap_box"
-						plus={pass.plus}
+						tier={pass.tier}
 						properties={{
 							files_dropped: n,
-							plan_offered: pass.plus ? 'day_pass_plus' : 'day_pass'
+							plan_offered: passPlanOffered(pass.tier)
 						}}
 						class={primary}
 					>
@@ -3189,6 +3220,16 @@
 						>
 							Converting this many every month? Seller is {SELLER_OPS} a month, {BATCH_LIMIT_PAID} at
 							a time.
+						</a>
+					{:else if route === 'pass_max'}
+						<!-- Past Seller's month, so the monthly alternative is Pro. -->
+						<a
+							href="/pricing"
+							onclick={() => posthog.capture('upgrade_cta_clicked', capClick(n, 'pro'))}
+							class={link}
+						>
+							Converting this many every month? Pro is {PRO_OPS.toLocaleString('en-US')} a month,
+							{BATCH_LIMIT_PAID} at a time.
 						</a>
 					{/if}
 				{:else}
@@ -3226,20 +3267,20 @@
 					{offer.name} ({offer.price}/mo): {offer.ops.toLocaleString('en-US')} a month{arrow}
 				</a>
 				<p class={facts}>Files up to {paidFileSizeMb}MB.</p>
-				<!-- Only Pro and Growth drops reach here with passes on offer (up to
-				     300 is pass_plus), so the pass that covers the most of them. -->
+				<!-- Only drops past 1,000 reach here with passes on offer (up to 1,000
+				     is a pass route), so the pass that covers the most of them. -->
 				{#if dayPassOffered}
 					<DayPassButton
 						prewarm
 						onPaid={handleDayPassPaid}
 						trigger="batch_cap_banner"
 						source="batch_cap_box"
-						plus
-						properties={{ files_dropped: n, plan_offered: 'day_pass_plus' }}
+						tier="max"
+						properties={{ files_dropped: n, plan_offered: 'day_pass_max' }}
 						class={link}
 					>
-						Or a Day Pass+ ({dayPassPlusPrice}) for {DAY_PASS_PLUS_OPS} of them today, {BATCH_LIMIT_PAID}
-						at a time
+						Or a Day Pass Max ({dayPassMaxPrice}) for {DAY_PASS_MAX_OPS.toLocaleString('en-US')} of them
+						today, {BATCH_LIMIT_PAID} at a time
 					</DayPassButton>
 				{/if}
 			{/if}
@@ -3683,7 +3724,7 @@
 								onPaid={handleDayPassPaid}
 								trigger="token_wall_banner"
 								source="allowance_box"
-								plus={pass.plus}
+								tier={pass.tier}
 								class="rounded-full bg-gradient-to-br from-mochi-pink-light to-mochi-pink px-3.5 py-1.5 text-xs font-black text-white shadow-[0_2px_8px_rgba(240,98,146,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(240,98,146,0.5)]"
 							>
 								Convert {passCovers(filesLeft)} now: {pass.name} ({pass.price})

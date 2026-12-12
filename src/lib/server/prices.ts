@@ -20,7 +20,8 @@ export const PLAN_PRODUCT_IDS = (): Record<string, string> => ({
 	growthMonthly: env.POLAR_PRODUCT_ID_GROWTH_MONTHLY ?? '',
 	growthYearly: env.POLAR_PRODUCT_ID_GROWTH_YEARLY ?? '',
 	dayPass: env.POLAR_PRODUCT_ID_DAY_PASS,
-	dayPassPlus: env.POLAR_PRODUCT_ID_DAY_PASS_PLUS ?? ''
+	dayPassPlus: env.POLAR_PRODUCT_ID_DAY_PASS_PLUS ?? '',
+	dayPassMax: env.POLAR_PRODUCT_ID_DAY_PASS_MAX ?? ''
 });
 
 /**

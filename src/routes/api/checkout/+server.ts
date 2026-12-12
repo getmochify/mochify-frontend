@@ -86,13 +86,15 @@ async function createCheckout(
 
 /**
  * The Polar product for a Day Pass `plan` param: `day` (100 uploads) or
- * `dayplus` (Day Pass+, 300), both bought through the POST handler below.
+ * `dayplus` (Day Pass+, 300) or `daymax` (Day Pass Max, 1,000), all bought
+ * through the POST handler below.
  * `undefined` for any other plan, which is a subscription; `''` for a pass
  * this deployment has no product id for.
  */
 function dayPassProduct(plan: string | null): string | undefined {
 	if (plan === 'day') return env.POLAR_PRODUCT_ID_DAY_PASS ?? '';
 	if (plan === 'dayplus') return env.POLAR_PRODUCT_ID_DAY_PASS_PLUS ?? '';
+	if (plan === 'daymax') return env.POLAR_PRODUCT_ID_DAY_PASS_MAX ?? '';
 	return undefined;
 }
 
@@ -427,7 +429,8 @@ async function dayPassPrice(
 ): Promise<string | undefined> {
 	const target = currency ?? 'usd';
 	if (target === 'usd') {
-		const cents = USD_PRICES[plan === 'dayplus' ? 'dayPassPlus' : 'dayPass'];
+		const cents =
+			USD_PRICES[plan === 'daymax' ? 'dayPassMax' : plan === 'dayplus' ? 'dayPassPlus' : 'dayPass'];
 		return cents === undefined ? undefined : formatPrice(cents, 'usd');
 	}
 	const amount = (await getPriceTable(polar, kv).catch(() => null))?.[productId]?.[target];

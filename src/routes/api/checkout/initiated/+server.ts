@@ -23,7 +23,7 @@ export const POST: RequestHandler = async (event) => {
 	} | null;
 	const plan = body?.plan;
 	if (
-		(plan !== 'day' && plan !== 'dayplus') ||
+		(plan !== 'day' && plan !== 'dayplus' && plan !== 'daymax') ||
 		typeof body?.url !== 'string' ||
 		!POLAR_CHECKOUT.test(body.url)
 	) {

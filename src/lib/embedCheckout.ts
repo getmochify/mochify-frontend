@@ -699,7 +699,9 @@ export function listPriceUsd(plan: string, billing?: 'monthly' | 'yearly'): numb
 			? 'dayPass'
 			: plan === 'dayplus'
 				? 'dayPassPlus'
-				: `${plan}${billing === 'yearly' ? 'Yearly' : 'Monthly'}`;
+				: plan === 'daymax'
+					? 'dayPassMax'
+					: `${plan}${billing === 'yearly' ? 'Yearly' : 'Monthly'}`;
 	const cents = USD_PRICES[key];
 	return cents === undefined ? undefined : cents / 100;
 }
@@ -721,7 +723,7 @@ export type PrewarmStage = 'none' | 'session' | 'loading' | 'ready';
 export async function openEmbeddedCheckout(
 	checkoutUrl: string,
 	opts: {
-		/** `day`, `dayplus`, `seller`, `pro` or `growth`, for analytics. */
+		/** `day`, `dayplus`, `daymax`, `seller`, `pro` or `growth`, for analytics. */
 		plan: string;
 		/** Subscription billing period; absent for the passes. */
 		billing?: 'monthly' | 'yearly';

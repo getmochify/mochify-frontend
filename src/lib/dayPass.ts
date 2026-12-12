@@ -30,11 +30,68 @@ export const DAY_PASS_PLUS_ACTION = '/api/checkout?plan=dayplus';
 export const DAY_PASS_OPS = 100;
 export const DAY_PASS_PLUS_OPS = 300;
 
-/** The pass to offer for a drop of `n` files: the Day Pass while it covers them. */
-export function passForDrop(n: number): { plus: boolean; name: string; ops: number } {
-	return n > DAY_PASS_OPS
-		? { plus: true, name: 'Day Pass+', ops: DAY_PASS_PLUS_OPS }
-		: { plus: false, name: 'Day Pass', ops: DAY_PASS_OPS };
+/**
+ * Day Pass Max: the same pass again with 1,000 uploads, offered only where a
+ * drop runs past Day Pass+'s 300. Drops of 300+ files converted at 3.7% from
+ * October to December 2026 against 0.6% for drops of 25 or fewer, yet the
+ * biggest pass on offer could not finish their job (a 381-file HIF drop closed
+ * the Day Pass+ checkout in six seconds). Never on /pricing, like Day Pass+.
+ */
+export const DAY_PASS_MAX_ACTION = '/api/checkout?plan=daymax';
+export const DAY_PASS_MAX_OPS = 1000;
+
+/** Which pass: they differ only in uploads, price and Polar product. */
+export type PassTier = 'day' | 'plus' | 'max';
+
+export const PASSES: Record<
+	PassTier,
+	{
+		name: string;
+		ops: number;
+		/** The checkout `plan` param, also what analytics records. */
+		plan: 'day' | 'dayplus' | 'daymax';
+		/** Key into USD_PRICES and the localised price table. */
+		priceKey: 'dayPass' | 'dayPassPlus' | 'dayPassMax';
+		action: string;
+	}
+> = {
+	day: {
+		name: 'Day Pass',
+		ops: DAY_PASS_OPS,
+		plan: 'day',
+		priceKey: 'dayPass',
+		action: DAY_PASS_ACTION
+	},
+	plus: {
+		name: 'Day Pass+',
+		ops: DAY_PASS_PLUS_OPS,
+		plan: 'dayplus',
+		priceKey: 'dayPassPlus',
+		action: DAY_PASS_PLUS_ACTION
+	},
+	max: {
+		name: 'Day Pass Max',
+		ops: DAY_PASS_MAX_OPS,
+		plan: 'daymax',
+		priceKey: 'dayPassMax',
+		action: DAY_PASS_MAX_ACTION
+	}
+};
+
+/**
+ * The pass to offer for a drop of `n` files: the smallest that covers them,
+ * and Day Pass Max for anything bigger (it is still the largest one-off; past
+ * 1,000 the uploader leads with Pro).
+ */
+export function passForDrop(n: number): { tier: PassTier; name: string; ops: number } {
+	const tier: PassTier = n <= DAY_PASS_OPS ? 'day' : n <= DAY_PASS_PLUS_OPS ? 'plus' : 'max';
+	return { tier, name: PASSES[tier].name, ops: PASSES[tier].ops };
+}
+
+/** A tier from anything: an older saved checkout or a stray value reads as the Day Pass. */
+function asTier(value: unknown, legacyPlus?: unknown): PassTier {
+	if (value === 'day' || value === 'plus' || value === 'max') return value;
+	return legacyPlus === true ? 'plus' : 'day';
 }
 
 /**
@@ -97,8 +154,8 @@ export function dayPassNext(url: URL): string {
 export async function startDayPassCheckout(opts: {
 	next: string;
 	trigger: string;
-	/** Day Pass+ (300 uploads) rather than the Day Pass. */
-	plus?: boolean;
+	/** Which pass; the Day Pass when absent. */
+	tier?: PassTier;
 	/** Native POST form to fall back to when the fetch itself fails. */
 	fallbackForm?: HTMLFormElement | null;
 	/**
@@ -115,11 +172,9 @@ export async function startDayPassCheckout(opts: {
 	const owed = paidCheckout();
 	if (owed) {
 		posthog.capture('day_pass_rebuy_redirected', { trigger: opts.trigger });
-		const owedPass = owed.plus
-			? { name: 'Day Pass+', ops: DAY_PASS_PLUS_OPS }
-			: { name: 'Day Pass', ops: DAY_PASS_OPS };
+		const owedPass = PASSES[owed.tier];
 		const result = await settleDayPass(owed.url, {
-			plus: owed.plus,
+			tier: owed.tier,
 			trigger: owed.trigger,
 			via: 'retry',
 			attempts: 2
@@ -130,12 +185,10 @@ export async function startDayPassCheckout(opts: {
 	}
 
 	const clickedAt = performance.now();
-	const plus = !!opts.plus;
-	const plan = plus ? 'dayplus' : 'day';
-	const pass = plus
-		? { name: 'Day Pass+', ops: DAY_PASS_PLUS_OPS }
-		: { name: 'Day Pass', ops: DAY_PASS_OPS };
-	const warm = takePrewarm(plus, opts.next);
+	const tier = opts.tier ?? 'day';
+	const pass = PASSES[tier];
+	const plan = pass.plan;
+	const warm = takePrewarm(tier, opts.next);
 	const prewarm: PrewarmStage = !warm
 		? 'none'
 		: !warm.frame
@@ -147,7 +200,7 @@ export async function startDayPassCheckout(opts: {
 		{
 			name: pass.name,
 			detail: `${pass.ops} image ops for 24 hours`,
-			price: warm?.ready?.price ?? lastPrice.get(plus)
+			price: warm?.ready?.price ?? lastPrice.get(tier)
 		},
 		{ plan, trigger: opts.trigger }
 	);
@@ -169,7 +222,7 @@ export async function startDayPassCheckout(opts: {
 		}).catch(() => {});
 	} else {
 		try {
-			session = await requestSession({ next: opts.next, trigger: opts.trigger, plus });
+			session = await requestSession({ next: opts.next, trigger: opts.trigger, tier });
 		} catch (err) {
 			card.remove();
 			if (err instanceof PolarUnavailable) {
@@ -182,8 +235,8 @@ export async function startDayPassCheckout(opts: {
 			return;
 		}
 	}
-	card.setPrice(session.price ?? lastPrice.get(plus));
-	rememberCheckout({ url: session.url, plus, trigger: opts.trigger });
+	card.setPrice(session.price ?? lastPrice.get(tier));
+	rememberCheckout({ url: session.url, tier, trigger: opts.trigger });
 
 	await openEmbeddedCheckout(session.url, {
 		plan,
@@ -200,7 +253,7 @@ export async function startDayPassCheckout(opts: {
 			// activation, with the checkout already forgotten).
 			markCheckoutPaid();
 			const result = await settleDayPass(url, {
-				plus,
+				tier,
 				trigger: opts.trigger,
 				via: 'overlay'
 			});
@@ -262,7 +315,7 @@ function announcePaid(
 async function settleDayPass(
 	checkoutUrl: string,
 	opts: {
-		plus: boolean;
+		tier: PassTier;
 		trigger: string;
 		via: 'overlay' | 'redirect' | 'revisit' | 'retry';
 		attempts?: number;
@@ -278,7 +331,7 @@ async function settleDayPass(
 		paid: result.paid,
 		...(result.failure ? { failure: result.failure } : {}),
 		trigger: opts.trigger,
-		pass: opts.plus ? 'plus' : 'day',
+		pass: opts.tier,
 		via: opts.via
 	});
 	if (result.activation === 'signed_in') {
@@ -301,7 +354,7 @@ async function settleDayPass(
  */
 type RememberedCheckout = {
 	url: string;
-	plus: boolean;
+	tier: PassTier;
 	trigger: string;
 	at: number;
 	/** The overlay saw it paid, but activation has not answered yet. */
@@ -314,7 +367,9 @@ const RETURN_MAX_AGE_MS = 60 * 60_000;
 const PAID_MAX_AGE_MS = 24 * 60 * 60_000;
 
 function readCheckout(): RememberedCheckout | null {
-	let saved: Partial<RememberedCheckout> | null = null;
+	// `plus` is how checkouts saved before Day Pass Max recorded Day Pass+.
+	let saved:
+		(Partial<Omit<RememberedCheckout, 'tier'>> & { tier?: unknown; plus?: unknown }) | null = null;
 	try {
 		saved = JSON.parse(localStorage.getItem(RETURN_KEY) ?? 'null');
 	} catch {
@@ -332,7 +387,7 @@ function readCheckout(): RememberedCheckout | null {
 	}
 	return {
 		url: saved.url,
-		plus: saved.plus === true,
+		tier: asTier(saved.tier, saved.plus),
 		trigger: typeof saved.trigger === 'string' ? saved.trigger : 'unknown',
 		at: saved.at,
 		paid: saved.paid === true
@@ -373,7 +428,7 @@ export async function retryPaidCheckout(): Promise<{
 	const owed = paidCheckout();
 	if (!owed) return null;
 	const result = await settleDayPass(owed.url, {
-		plus: owed.plus,
+		tier: owed.tier,
 		trigger: owed.trigger,
 		via: 'retry',
 		attempts: 2
@@ -413,12 +468,12 @@ export async function resumeDayPassReturn(returned: boolean): Promise<{
 } | null> {
 	const saved = readCheckout();
 	if (!saved) return null;
-	const { plus, trigger } = saved;
+	const { tier, trigger } = saved;
 	// A paid one is the overlay's own payment whose activation failed; anything
 	// else is a payment the overlay never saw.
 	const via = saved.paid ? 'retry' : returned ? 'redirect' : 'revisit';
 	const { activation, paid } = await settleDayPass(saved.url, {
-		plus,
+		tier,
 		trigger,
 		via,
 		attempts: returned || saved.paid ? undefined : 1
@@ -430,7 +485,7 @@ export async function resumeDayPassReturn(returned: boolean): Promise<{
 	// Already reported when the overlay saw it paid.
 	if (saved.paid) return { checkoutUrl: saved.url, activation };
 	// The overlay never saw this payment, so it never reported it.
-	const plan = plus ? 'dayplus' : 'day';
+	const plan = PASSES[tier].plan;
 	posthog.capture('checkout_overlay_paid', {
 		plan,
 		trigger,
@@ -446,7 +501,7 @@ type DayPassSession = { url: string; price?: string; currency?: string };
 class PolarUnavailable extends Error {}
 
 /** The last price the server quoted for each pass, for the next card. */
-const lastPrice = new Map<boolean, string>();
+const lastPrice = new Map<PassTier, string>();
 
 /**
  * Create a Day Pass checkout for the overlay. Sent as JSON, not as the form:
@@ -455,10 +510,10 @@ const lastPrice = new Map<boolean, string>();
 async function requestSession(body: {
 	next: string;
 	trigger?: string;
-	plus: boolean;
+	tier: PassTier;
 	prewarm?: boolean;
 }): Promise<DayPassSession> {
-	const res = await fetch(body.plus ? DAY_PASS_PLUS_ACTION : DAY_PASS_ACTION, {
+	const res = await fetch(PASSES[body.tier].action, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json', accept: 'application/json' },
 		body: JSON.stringify({
@@ -471,7 +526,7 @@ async function requestSession(body: {
 	if (res.status === 502) throw new PolarUnavailable();
 	const data = res.ok ? ((await res.json()) as Partial<DayPassSession>) : undefined;
 	if (!data?.url) throw new Error(`day pass checkout failed: ${res.status}`);
-	if (data.price) lastPrice.set(body.plus, data.price);
+	if (data.price) lastPrice.set(body.tier, data.price);
 	return { url: data.url, price: data.price, currency: data.currency };
 }
 
@@ -482,7 +537,7 @@ async function requestSession(body: {
  * 5.1s in India, 3.1s elsewhere, against ~1s to create the session).
  */
 type Prewarm = {
-	plus: boolean;
+	tier: PassTier;
 	next: string;
 	createdAt: number;
 	session: Promise<DayPassSession | null>;
@@ -492,7 +547,7 @@ type Prewarm = {
 	discarded: boolean;
 };
 
-const prewarms = new Map<boolean, Prewarm>();
+const prewarms = new Map<PassTier, Prewarm>();
 /** Polar holds an open checkout for an hour; leave margin for the purchase. */
 const PREWARM_MAX_AGE_MS = 30 * 60_000;
 /**
@@ -500,7 +555,7 @@ const PREWARM_MAX_AGE_MS = 30 * 60_000;
  * buyer cancelling and coming back, must not turn into a stream of sessions.
  */
 const PREWARM_BUDGET = 3;
-const prewarmsMade = new Map<boolean, number>();
+const prewarmsMade = new Map<PassTier, number>();
 
 /**
  * Create the pass's checkout and load Polar's frame now, so the click only
@@ -511,11 +566,11 @@ const prewarmsMade = new Map<boolean, number>();
  *
  * Idempotent: a fresh checkout for this pass and return path is kept.
  */
-export function prewarmDayPass(opts: { next: string; plus?: boolean }): void {
+export function prewarmDayPass(opts: { next: string; tier?: PassTier }): void {
 	if (typeof window === 'undefined') return;
 	warmCheckout();
-	const plus = !!opts.plus;
-	const current = prewarms.get(plus);
+	const tier = opts.tier ?? 'day';
+	const current = prewarms.get(tier);
 	if (
 		current &&
 		current.next === opts.next &&
@@ -523,19 +578,19 @@ export function prewarmDayPass(opts: { next: string; plus?: boolean }): void {
 	) {
 		return;
 	}
-	const made = prewarmsMade.get(plus) ?? 0;
+	const made = prewarmsMade.get(tier) ?? 0;
 	if (made >= PREWARM_BUDGET) return;
-	prewarmsMade.set(plus, made + 1);
+	prewarmsMade.set(tier, made + 1);
 	if (current) discard(current);
 
 	const entry: Prewarm = {
-		plus,
+		tier,
 		next: opts.next,
 		createdAt: performance.now(),
 		session: Promise.resolve(null),
 		discarded: false
 	};
-	entry.session = requestSession({ next: opts.next, plus, prewarm: true }).then(
+	entry.session = requestSession({ next: opts.next, tier, prewarm: true }).then(
 		(session) => {
 			if (entry.discarded) return null;
 			entry.ready = session;
@@ -544,27 +599,27 @@ export function prewarmDayPass(opts: { next: string; plus?: boolean }): void {
 		},
 		() => {
 			// Nothing to clean up; the next show or hover may try again.
-			if (prewarms.get(plus) === entry) prewarms.delete(plus);
+			if (prewarms.get(tier) === entry) prewarms.delete(tier);
 			return null;
 		}
 	);
-	prewarms.set(plus, entry);
+	prewarms.set(tier, entry);
 }
 
 function discard(entry: Prewarm): void {
 	entry.discarded = true;
 	entry.frame?.remove();
-	if (prewarms.get(entry.plus) === entry) prewarms.delete(entry.plus);
+	if (prewarms.get(entry.tier) === entry) prewarms.delete(entry.tier);
 }
 
 /**
  * Hand the click this pass's early checkout, if it has a usable one. Taken off
  * the shelf either way: an overlay owns its frame, and a stale one is dropped.
  */
-function takePrewarm(plus: boolean, next: string): Prewarm | undefined {
-	const entry = prewarms.get(plus);
+function takePrewarm(tier: PassTier, next: string): Prewarm | undefined {
+	const entry = prewarms.get(tier);
 	if (!entry) return undefined;
-	prewarms.delete(plus);
+	prewarms.delete(tier);
 	if (entry.next !== next || performance.now() - entry.createdAt >= PREWARM_MAX_AGE_MS) {
 		discard(entry);
 		return undefined;

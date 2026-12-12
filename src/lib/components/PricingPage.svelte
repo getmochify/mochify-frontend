@@ -602,7 +602,7 @@
                          day_pass_success toast (magic-link instructions) is shown. -->
 						<DayPassButton
 							trigger="pricing_page"
-							plus={dayPassPlus}
+							tier={dayPassPlus ? 'plus' : 'day'}
 							next="/"
 							class="block rounded-2xl bg-gradient-to-br from-mochi-pink-light to-mochi-pink px-6 py-3 text-center text-sm font-black text-white shadow-[0_4px_16px_rgba(240,98,146,0.3)] transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_24px_rgba(240,98,146,0.45)]"
 						>

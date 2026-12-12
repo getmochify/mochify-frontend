@@ -18,7 +18,7 @@ import { syncContactFromProfile, needsContactBackstop } from "$lib/server/resend
 import { setUseCase } from "$lib/server/useCase";
 import { isUseCase } from "$lib/useCases";
 import { startOnboarding } from "$lib/server/emails/onboarding";
-import { claimPendingDayPass, DAY_PASS_OPS, DAY_PASS_PLUS_OPS } from "$lib/server/dayPassGrant";
+import { claimPendingDayPass, DAY_PASS_MAX_OPS, DAY_PASS_OPS, DAY_PASS_PLUS_OPS } from "$lib/server/dayPassGrant";
 import { dayPassActivation } from "$lib/server/dayPassActivation";
 import { setMarketingPreference } from "$lib/server/unsubscribe";
 
@@ -583,11 +583,13 @@ export function createAuth(db: D1Database, resendKey: string | undefined, sessio
                                   .where("profile.plan", "=", "day")
                                   .where(sql`lower(user.email)`, "=", email.toLowerCase())
                                   .executeTakeFirst();
-                        if ((parked ?? granted)?.ops_limit === DAY_PASS_PLUS_OPS) ops = DAY_PASS_PLUS_OPS;
+                        const bought = (parked ?? granted)?.ops_limit;
+                        if (bought === DAY_PASS_PLUS_OPS || bought === DAY_PASS_MAX_OPS) ops = bought;
                     } catch (e) {
                         console.error("[auth] magic link pass lookup failed:", e);
                     }
-                    const passName = ops === DAY_PASS_PLUS_OPS ? "Day Pass+" : "Day Pass";
+                    const passName =
+                        ops === DAY_PASS_MAX_OPS ? "Day Pass Max" : ops === DAY_PASS_PLUS_OPS ? "Day Pass+" : "Day Pass";
                     try {
                         await resend.emails.send({
                             from: "Mochify <hello@mochify.app>",

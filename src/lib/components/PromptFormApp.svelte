@@ -494,6 +494,9 @@
 	const dayPassPlusPrice = $derived(
 		formatPrice(localPrices?.prices?.dayPassPlus ?? USD_PRICES.dayPassPlus, priceCurrency)
 	);
+	const dayPassMaxPrice = $derived(
+		formatPrice(localPrices?.prices?.dayPassMax ?? USD_PRICES.dayPassMax, priceCurrency)
+	);
 	const cheapestPlanPrice = $derived(
 		formatPrice(localPrices?.prices?.sellerMonthly ?? 799, priceCurrency)
 	);
@@ -3621,18 +3624,22 @@
 							<div class="mt-1 flex flex-wrap items-start gap-x-3 gap-y-2">
 								{#if dayPassEnabled()}
 									<!-- Day Pass+ (300) once the drop outnumbers a Day Pass's 100,
-									     matching ImageUpload's batch box. -->
+									     Day Pass Max (1,000) past 300, matching ImageUpload's batch box. -->
 									{@const pass = passForDrop(n)}
 									<div class="flex flex-col items-start gap-1 sm:max-w-xs">
 										<DayPassButton
 											prewarm
 											trigger="magic_flow_batch_cap"
 											source="batch_cap_box"
-											plus={pass.plus}
+											tier={pass.tier}
 											properties={{ files_dropped: n }}
 											class="rounded-full bg-gradient-to-br from-mochi-pink-light to-mochi-pink px-3.5 py-1.5 text-xs font-black text-white shadow-[0_2px_8px_rgba(240,98,146,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(240,98,146,0.5)]"
 										>
-											{pass.name} ({pass.plus ? dayPassPlusPrice : dayPassPrice}): {BATCH_LIMIT_PAID}
+											{pass.name} ({pass.tier === 'max'
+												? dayPassMaxPrice
+												: pass.tier === 'plus'
+													? dayPassPlusPrice
+													: dayPassPrice}): {BATCH_LIMIT_PAID}
 											per batch, {pass.ops} uploads today
 										</DayPassButton>
 										<p class="text-xs font-medium text-cocoa-deep/70">

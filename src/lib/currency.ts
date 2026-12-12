@@ -56,7 +56,11 @@ export const USD_PRICES: Record<string, number> = {
 	// so price was not what held the pass back. Polar holds the other
 	// currencies; this is the USD display and the fallback.
 	dayPass: 299,
-	dayPassPlus: 500
+	dayPassPlus: 500,
+	// Day Pass Max: 1,000 uploads, offered only for a drop past Day Pass+'s
+	// 300. Kept well under Pro's $24.99 month so a one-off job never reads as
+	// a reason to subscribe (and cancel). Added 2026-12-12.
+	dayPassMax: 999
 };
 
 /**

@@ -10,6 +10,7 @@ import { scheduleDayPassUpsell } from '$lib/server/dayPassUpsell';
 // in the uploaders (ImageUpload, PromptFormApp) and the copy on /pricing.
 export const DAY_PASS_OPS = 100;
 export const DAY_PASS_PLUS_OPS = 300;
+export const DAY_PASS_MAX_OPS = 1000;
 const DAY_PASS_MS = 24 * 60 * 60 * 1000;
 
 /**
@@ -25,6 +26,7 @@ export function dayPassOpsForProduct(productId: string | null | undefined): numb
 	if (productId === env.POLAR_PRODUCT_ID_DAY_PASS) return DAY_PASS_OPS;
 	// `?? ''` like the Growth ids: unset is a product this deployment does not sell.
 	if (productId === (env.POLAR_PRODUCT_ID_DAY_PASS_PLUS ?? '')) return DAY_PASS_PLUS_OPS;
+	if (productId === (env.POLAR_PRODUCT_ID_DAY_PASS_MAX ?? '')) return DAY_PASS_MAX_OPS;
 	return null;
 }
 
