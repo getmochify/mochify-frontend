@@ -16,6 +16,11 @@ import { env } from "$env/dynamic/private";
 import { getPostHogClient } from "$lib/server/posthog";
 import { syncContactFromProfile, needsContactBackstop } from "$lib/server/resendContacts";
 import { setUseCase } from "$lib/server/useCase";
+import {
+    deviceIdFromCookies,
+    limitExtraDeviceAccount,
+    recordDevice,
+} from "$lib/server/deviceAccounts";
 import { isUseCase } from "$lib/useCases";
 import { startOnboarding } from "$lib/server/emails/onboarding";
 import { claimPendingDayPass, DAY_PASS_MAX_OPS, DAY_PASS_OPS, DAY_PASS_PLUS_OPS } from "$lib/server/dayPassGrant";
@@ -124,6 +129,22 @@ export function createAuth(db: D1Database, resendKey: string | undefined, sessio
                     // +layout.svelte and the auth pages, so the signup lands on the
                     // same person as the rest of that user's client-side funnel.
                     after: async (user, ctx) => {
+                        // One free allowance per browser (see deviceAccounts.ts).
+                        // First, so the Day Pass claim further down can still
+                        // replace the zeroed allowance with the one they bought.
+                        let extraDeviceAccount = false;
+                        const deviceId = deviceIdFromCookies(
+                            ctx?.headers?.get("cookie") ?? ctx?.request?.headers.get("cookie")
+                        );
+                        if (deviceId) {
+                            try {
+                                extraDeviceAccount = await limitExtraDeviceAccount(db, deviceId, user.id);
+                            } catch (e) {
+                                // A missing table or a D1 blip must never cost a signup.
+                                console.error("[auth] device allowance check failed:", e);
+                            }
+                        }
+
                         try {
                             const posthog = getPostHogClient();
                             posthog.capture({
@@ -131,6 +152,7 @@ export function createAuth(db: D1Database, resendKey: string | undefined, sessio
                                 event: "user_signed_up",
                                 properties: {
                                     method: signupMethod(ctx?.path, ctx?.params),
+                                    extra_device_account: extraDeviceAccount,
                                     // $set, not a plain property: the answer is a
                                     // fact about the person, so cohorts can filter
                                     // on it long after this event. Left off entirely
@@ -250,6 +272,19 @@ export function createAuth(db: D1Database, resendKey: string | undefined, sessio
                     // cancels a pending account deletion — the account keeps
                     // its userId, so usage counters carry over untouched.
                     after: async (session, ctx) => {
+                        // Link the account to this browser, so accounts made
+                        // before the device check shipped still count as the
+                        // browser's first. One idempotent write.
+                        const deviceId = deviceIdFromCookies(
+                            ctx?.headers?.get("cookie") ?? ctx?.request?.headers.get("cookie")
+                        );
+                        if (deviceId) {
+                            try {
+                                await recordDevice(db, deviceId, session.userId);
+                            } catch (e) {
+                                console.error("[auth] device record failed:", e);
+                            }
+                        }
                         // Magic links are only ever sent for the Day Pass (see the
                         // plugin's sendMagicLink below), so a magic-link sign-in is
                         // a clicked activation link. distinctId is the email, like

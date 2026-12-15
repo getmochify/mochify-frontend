@@ -4,6 +4,7 @@ import { building } from '$app/environment';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 import { createAuth } from '$lib/auth';
 import { getPostHogClient } from '$lib/server/posthog';
+import { DEVICE_COOKIE, deviceIdFromCookies } from '$lib/server/deviceAccounts';
 
 // Prerendered routes (/, /docs, etc.) are served as static assets and never hit this
 // hook, so the root _headers file duplicates this Link value — keep the two in sync.
@@ -117,6 +118,20 @@ export const handle: Handle = async ({ event, resolve: baseResolve }) => {
 	const auth = getAuth(db, event.platform?.env?.RESEND_API_KEY, event.platform?.env?.USAGE_KV);
 
 	const cookieHeader = event.request.headers.get('cookie') ?? '';
+
+	// The browser id behind "one free allowance per browser" (deviceAccounts.ts).
+	// Set here because the auth hooks only read it: by the time someone signs
+	// up they have loaded a dynamic page or called /api/usage, both of which
+	// pass through this handle. Prerendered pages never reach the worker, so
+	// they are never served with a Set-Cookie that could spoil their caching.
+	if (!deviceIdFromCookies(cookieHeader)) {
+		event.cookies.set(DEVICE_COOKIE, crypto.randomUUID(), {
+			path: '/',
+			httpOnly: true,
+			sameSite: 'lax',
+			maxAge: 400 * 24 * 60 * 60
+		});
+	}
 	const tokenMatch = cookieHeader.match(/better-auth\.session_token=([^;]+)/);
 	const sessionToken = tokenMatch?.[1];
 	const kv = event.platform?.env?.USAGE_KV;
