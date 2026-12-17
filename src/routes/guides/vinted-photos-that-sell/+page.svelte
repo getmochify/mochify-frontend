@@ -3,6 +3,7 @@
     import GuideTOC from '$lib/components/guide-demo/GuideTOC.svelte';
     import AccentTitle from '$lib/components/guide-demo/AccentTitle.svelte';
     import GlassCTA from '$lib/components/guide-demo/GlassCTA.svelte';
+    import GuideFlowPrompt from '$lib/components/guide-demo/GuideFlowPrompt.svelte';
     import GlassFAQs from '$lib/components/guide-demo/GlassFAQs.svelte';
     import GlassInfoBox from '$lib/components/guide-demo/GlassInfoBox.svelte';
     import GuideTable from '$lib/components/guide-demo/GuideTable.svelte';
@@ -183,6 +184,19 @@
             <p>When a buyer searches for a jacket, they see a wall of near-identical thumbnails. The listings that get opened share three traits: the item fills the frame, the light is bright and natural, and the background does not fight the product. None of that requires a camera upgrade. It requires knowing what the feed does to your photo (it crops it, hard - more on that below) and spending an extra minute per item.</p>
             <p>There is a second, less obvious reason photos matter: trust. Vinted's marketplace runs on buyer confidence in second-hand goods, and a listing with clear, honest, multi-angle photos reads as a seller who will actually post the item. Blurry single-photo listings attract lowball offers because the photo itself signals risk.</p>
         </section>
+
+        <GuideFlowPrompt
+            from="vinted-photos-that-sell"
+            heading="Get your photos Vinted-ready"
+            prompt="crop these to 3:4 portrait, center the item, resize to 1440px tall, convert to JPEG, and strip all metadata"
+            note="Removes the location your phone saves in each photo, too."
+            others={[
+                {
+                    label: 'White background, as an extra photo',
+                    prompt: 'remove the background and make it white, crop to 3:4 portrait, convert to JPEG, strip metadata'
+                }
+            ]}
+        />
 
         <section id="vinted-rules" class="scroll-mt-24">
             <SectionHeading>The Rules Vinted Actually Sets</SectionHeading>

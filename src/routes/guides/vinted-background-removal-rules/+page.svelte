@@ -3,6 +3,7 @@
 	import SectionHeading from '$lib/components/SectionHeading.svelte';
 	import GlassFAQs from '$lib/components/guide-demo/GlassFAQs.svelte';
 	import GlassCTA from '$lib/components/guide-demo/GlassCTA.svelte';
+	import GuideFlowPrompt from '$lib/components/guide-demo/GuideFlowPrompt.svelte';
 	import GuideTable from '$lib/components/guide-demo/GuideTable.svelte';
 	import GlassPanel from '$lib/components/guide-demo/GlassPanel.svelte';
 	import GuideTOC from '$lib/components/guide-demo/GuideTOC.svelte';
@@ -224,6 +225,25 @@
 				evidence for where each set goes.
 			</p>
 		</section>
+
+		<!-- Ours, not part of the handoff copy. Prompts are the guide's own. -->
+		<GuideFlowPrompt
+			from="vinted-background-removal-rules"
+			heading="Try it on your own photos"
+			prompt="remove the background and make it white, crop to 3:4 portrait, convert to JPEG, strip metadata"
+			note="On Vinted, add this as an extra photo after a real, unedited first one."
+			others={[
+				{
+					label: 'Vinted first photo: crop only',
+					prompt: 'crop to 3:4 portrait, convert to JPEG, strip all metadata'
+				},
+				{
+					label: 'eBay: square on white',
+					prompt:
+						'remove the background and make it white, crop to square, convert to JPEG, strip metadata'
+				}
+			]}
+		/>
 
 		<section id="vinted-rules" class="scroll-mt-24">
 			<SectionHeading>What Vinted's rules actually say</SectionHeading>
