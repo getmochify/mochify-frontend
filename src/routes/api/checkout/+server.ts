@@ -1,6 +1,5 @@
 import type { Polar } from '@polar-sh/sdk';
 import { createPolarClient } from '$lib/server/discounts';
-import { AddressInputCountryAlpha2Input } from '@polar-sh/sdk/models/components/addressinput.js';
 import { env } from '$env/dynamic/private';
 import { json, redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
@@ -18,20 +17,14 @@ function polarClient(): Polar {
 	return createPolarClient();
 }
 
-const BILLING_COUNTRIES = new Set<string>(Object.values(AddressInputCountryAlpha2Input));
-
 /**
- * The visitor's country as a billing-address prefill, or null when Polar would
- * not accept it. Cloudflare sends `XX` for an unplaceable IP and `T1` for Tor,
- * and the SDK rejects anything outside its country enum before the request is
- * even sent, which would fail the whole checkout over a convenience.
+ * Create a checkout, capped so a slow Polar can't hold the request open.
+ *
+ * Never preset `customerBillingAddress`, not even the country: Polar then
+ * requires the whole address (`requireBillingAddress` in the SDK). It was
+ * prefilled from 2026-10-23 to 2026-12-17, so the card form, which is the one
+ * the checkout opens on, asked everyone for street, city and postcode.
  */
-function billingCountry(country: string | null): AddressInputCountryAlpha2Input | null {
-	const code = country?.toUpperCase() ?? '';
-	return BILLING_COUNTRIES.has(code) ? (code as AddressInputCountryAlpha2Input) : null;
-}
-
-/** Create a checkout, capped so a slow Polar can't hold the request open. */
 async function createCheckout(
 	polar: Polar,
 	params: {
@@ -44,41 +37,24 @@ async function createCheckout(
 		metadata?: Record<string, string>;
 		/** Origin allowed to host the checkout in an iframe (Polar's embedded checkout). */
 		embedOrigin?: string;
-		/** Prefills the billing country; the buyer can still change it. */
-		country?: string | null;
 	}
 ): Promise<string> {
-	const country = billingCountry(params.country ?? null);
-	const create = (withCountry: boolean) => {
-		const timeout = new Promise<never>((_, reject) =>
-			setTimeout(() => reject(new Error('Polar API timeout')), POLAR_TIMEOUT_MS)
-		);
-		return Promise.race([
-			polar.checkouts.create({
-				products: [params.productId],
-				successUrl: params.successUrl,
-				...(params.userId ? { externalCustomerId: params.userId } : {}),
-				...(params.email ? { customerEmail: params.email } : {}),
-				...(params.currency ? { currency: params.currency } : {}),
-				...(params.discountId ? { discountId: params.discountId } : {}),
-				...(params.metadata ? { metadata: params.metadata } : {}),
-				...(params.embedOrigin ? { embedOrigin: params.embedOrigin } : {}),
-				...(withCountry && country ? { customerBillingAddress: { country } } : {})
-			}),
-			timeout
-		]);
-	};
-	let checkout;
-	try {
-		checkout = await create(true);
-	} catch (err) {
-		// A timeout is not a refusal, and Polar may still create that checkout.
-		if (!country || (err instanceof Error && err.message === 'Polar API timeout')) throw err;
-		// A prefill must never cost the sale: if Polar refuses the country (a
-		// market it does not sell to), offer the checkout without it.
-		console.error(`[checkout] retrying without billing country ${country}:`, err);
-		checkout = await create(false);
-	}
+	const timeout = new Promise<never>((_, reject) =>
+		setTimeout(() => reject(new Error('Polar API timeout')), POLAR_TIMEOUT_MS)
+	);
+	const checkout = await Promise.race([
+		polar.checkouts.create({
+			products: [params.productId],
+			successUrl: params.successUrl,
+			...(params.userId ? { externalCustomerId: params.userId } : {}),
+			...(params.email ? { customerEmail: params.email } : {}),
+			...(params.currency ? { currency: params.currency } : {}),
+			...(params.discountId ? { discountId: params.discountId } : {}),
+			...(params.metadata ? { metadata: params.metadata } : {}),
+			...(params.embedOrigin ? { embedOrigin: params.embedOrigin } : {})
+		}),
+		timeout
+	]);
 	return checkout.url;
 }
 
@@ -228,7 +204,6 @@ async function subscriptionCheckout(
 			productId,
 			successUrl,
 			currency,
-			country: countryFromRequest(request, platform),
 			userId: user.id,
 			email: user.email ?? undefined,
 			discountId,
@@ -379,7 +354,6 @@ export const POST: RequestHandler = async (event) => {
 			productId,
 			successUrl,
 			currency,
-			country: countryFromRequest(request, platform),
 			userId: user?.id,
 			email: user?.email ?? undefined,
 			metadata: { ...dayPassReturnPath(successUrl), ...(prewarm ? { prewarm: '1' } : {}) },

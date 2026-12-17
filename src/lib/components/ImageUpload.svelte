@@ -395,6 +395,10 @@
 	const dayPassMaxPrice = $derived(
 		formatPrice(localPrices?.prices?.dayPassMax ?? DAY_PASS_MAX_USD, priceCurrency)
 	);
+	// Said wherever the pass is sold, because most Indian buyers look for UPI and
+	// nothing before Polar's form mentioned it. Keyed on the currency, not the
+	// country: Polar shows UPI on checkouts priced in INR.
+	const upiOffered = $derived(priceCurrency === 'inr');
 	const passPrice = (tier: PassTier) =>
 		tier === 'max' ? dayPassMaxPrice : tier === 'plus' ? dayPassPlusPrice : dayPassPrice;
 	/** Name, price and allowance of the pass that covers a drop of `n` files. */
@@ -3211,6 +3215,7 @@
 						{route === 'pass_one_batch'
 							? `${noSignup}${DAY_PASS_OPS} uploads today, ${BATCH_LIMIT_PAID} at a time, files up to ${paidFileSizeMb}MB.${freshFree}`
 							: `${noSignup}Lasts 24 hours; files up to ${paidFileSizeMb}MB.${freshFree}`}
+						{#if upiOffered}Pay by UPI or card.{/if}
 					</p>
 					{#if route === 'pass_batches' || route === 'pass_plus'}
 						<a
@@ -4001,6 +4006,11 @@
 					<span>{convertLabel}</span>
 				{/if}
 			</button>
+			{#if buttonSellsDayPass && upiOffered && !isLoading}
+				<p class="mt-2 text-center text-xs font-bold text-cocoa-deep/70">
+					Pay by UPI or card. One-time payment, no subscription.
+				</p>
+			{/if}
 		</div>
 
 		<!-- Footer tray -->
