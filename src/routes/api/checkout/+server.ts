@@ -1,4 +1,5 @@
-import { Polar } from '@polar-sh/sdk';
+import type { Polar } from '@polar-sh/sdk';
+import { createPolarClient } from '$lib/server/discounts';
 import { AddressInputCountryAlpha2Input } from '@polar-sh/sdk/models/components/addressinput.js';
 import { env } from '$env/dynamic/private';
 import { json, redirect } from '@sveltejs/kit';
@@ -14,10 +15,7 @@ import { USD_PRICES, formatPrice } from '$lib/currency';
 const POLAR_TIMEOUT_MS = 8000;
 
 function polarClient(): Polar {
-	return new Polar({
-		accessToken: env.POLAR_ACCESS_TOKEN,
-		...(env.POLAR_SANDBOX === 'true' ? { server: 'sandbox' } : {})
-	});
+	return createPolarClient();
 }
 
 const BILLING_COUNTRIES = new Set<string>(Object.values(AddressInputCountryAlpha2Input));

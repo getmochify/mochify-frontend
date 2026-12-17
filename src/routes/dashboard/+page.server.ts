@@ -1,7 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { syncContactFromProfile } from '$lib/server/resendContacts';
 import { isUseCase } from '$lib/useCases';
-import { Polar } from '@polar-sh/sdk';
 import { env } from '$env/dynamic/private';
 import { Kysely } from 'kysely';
 import { D1Dialect } from 'kysely-d1';
@@ -535,10 +534,7 @@ export const actions = {
 	deleteAccount: async ({ locals, platform }) => {
 		if (!locals.user) return fail(401, { error: 'Not authenticated' });
 
-		const polar = new Polar({
-			accessToken: env.POLAR_ACCESS_TOKEN,
-			...(env.POLAR_SANDBOX === 'true' ? { server: 'sandbox' } : {})
-		});
+		const polar = createPolarClient();
 
 		// Billing stops at the moment of the delete click, not at purge time.
 		try {

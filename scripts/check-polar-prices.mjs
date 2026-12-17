@@ -58,7 +58,7 @@ for (const [plan, varName] of Object.entries(PLANS)) {
 		continue;
 	}
 	const res = await fetch(`${api}/v1/products/${id}`, {
-		headers: { Authorization: `Bearer ${token}` }
+		headers: { Authorization: `Bearer ${token}`, 'Polar-Version': '2026-10' }
 	});
 	if (!res.ok) {
 		console.log(`${plan.padEnd(14)} HTTP ${res.status} ${await res.text()}`);

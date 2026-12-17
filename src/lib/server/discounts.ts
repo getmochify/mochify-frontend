@@ -1,4 +1,5 @@
 import { Polar } from '@polar-sh/sdk';
+import { HTTPClient } from '@polar-sh/sdk/lib/http.js';
 import { env } from '$env/dynamic/private';
 
 const POLAR_TIMEOUT_MS = 8000;
@@ -22,9 +23,22 @@ export function mintCode(prefix = 'NEW50'): string {
 	return `${prefix}${suffix}`;
 }
 
+/**
+ * The Polar API version every server call is pinned to. Polar moves
+ * unversioned requests to the newest version on its own schedule (2026-10 to
+ * 2027-01 on 2027-01-11), and the SDK sends no `Polar-Version` header itself.
+ * Bump this deliberately, after testing the new version in sandbox.
+ */
+export const POLAR_API_VERSION = '2026-10';
+
+/** The one way to make a Polar SDK client: token, sandbox switch and version pin. */
 export function createPolarClient(): Polar {
+	const httpClient = new HTTPClient().addHook('beforeRequest', (req) => {
+		req.headers.set('Polar-Version', POLAR_API_VERSION);
+	});
 	return new Polar({
 		accessToken: env.POLAR_ACCESS_TOKEN,
+		httpClient,
 		...(env.POLAR_SANDBOX === 'true' ? { server: 'sandbox' } : {})
 	});
 }

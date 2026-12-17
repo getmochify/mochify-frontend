@@ -1,5 +1,4 @@
-import { Polar } from '@polar-sh/sdk';
-import { env } from '$env/dynamic/private';
+import { createPolarClient } from '$lib/server/discounts';
 import type { RequestEvent } from '@sveltejs/kit';
 import { dayPassOpsForProduct } from '$lib/server/dayPassGrant';
 import { getPostHogClient, posthogDistinctId } from '$lib/server/posthog';
@@ -31,10 +30,7 @@ export async function paidDayPassCheckout(
 	)?.[1];
 	if (!secret) return 'invalid';
 
-	const polar = new Polar({
-		accessToken: env.POLAR_ACCESS_TOKEN,
-		...(env.POLAR_SANDBOX === 'true' ? { server: 'sandbox' } : {})
-	});
+	const polar = createPolarClient();
 
 	let checkout;
 	try {
