@@ -1,6 +1,7 @@
 import { posthog } from '$lib/analytics';
 import { USD_PRICES } from '$lib/currency';
 import { darkPage } from '$lib/theme';
+import { FREE_PLAN_QUOTA, getSessionToken } from '$lib/user';
 
 // Polar's embedded checkout, shared by the Day Pass (`$lib/dayPass`) and the
 // subscription plans (`startPlanCheckout` below). The overlay keeps the page
@@ -612,6 +613,7 @@ const EXIT_ASK_EVERY_MS = 24 * 60 * 60 * 1000;
 const EXIT_REASONS: [string, string][] = [
 	['too_expensive', 'Too expensive'],
 	['few_files', 'I only needed a few files'],
+	['payment_method', "My payment method wasn't there"],
 	['checkout_problem', 'The checkout had a problem'],
 	['just_looking', 'Just looking'],
 	['other', 'Something else']
@@ -666,7 +668,20 @@ function askCheckoutExit(context: { plan: string; trigger: string; open_ms: numb
 			title.textContent = 'Thanks, that helps.';
 			body.remove();
 			options.remove();
-			setTimeout(() => card.remove(), 2500);
+			const dismiss = () => setTimeout(() => card.remove(), 2500);
+			if (value !== 'few_files') {
+				dismiss();
+				return;
+			}
+			// A small job is what the free account is for. Guests only: anyone
+			// signed in already has it, or has used it up.
+			void getSessionToken().then(
+				(token) => {
+					if (token) dismiss();
+					else if (card.isConnected) offerFreeAccount(card, title, dark);
+				},
+				() => dismiss()
+			);
 		});
 		options.appendChild(button);
 	}
@@ -683,6 +698,35 @@ function askCheckoutExit(context: { plan: string; trigger: string; open_ms: numb
 	for (const el of [title, body, options, close]) card.appendChild(el);
 	document.body.appendChild(card);
 	posthog.capture('checkout_exit_asked', context);
+}
+
+/**
+ * The exit question's answer to "I only needed a few files". Stays up until it
+ * is used or dismissed, unlike the plain thank-you.
+ */
+function offerFreeAccount(card: HTMLElement, title: HTMLElement, dark: boolean): void {
+	const context = { trigger: 'checkout_exit', source: 'exit_few_files' };
+	title.textContent = 'A free account may be all you need';
+	const text = document.createElement('p');
+	text.style.cssText = `margin:2px 0 0;font-size:12px;color:${dark ? 'rgba(230,218,213,0.8)' : 'rgba(108,63,49,0.75)'}`;
+	text.textContent = `It converts ${FREE_PLAN_QUOTA} images a month, no card needed. Your files stay on this page.`;
+	const link = document.createElement('a');
+	const next = window.location.pathname + window.location.search;
+	link.href = `/auth/register?next=${encodeURIComponent(next)}`;
+	// A new tab: the page underneath may hold the visitor's files.
+	link.target = '_blank';
+	link.rel = 'noopener';
+	link.textContent = 'Sign up free';
+	link.style.cssText =
+		'display:block;margin-top:10px;padding:10px 14px;border-radius:12px;' +
+		'background:#F06292;color:#fff;font-weight:800;text-align:center;text-decoration:none';
+	link.addEventListener('click', () => {
+		posthog.capture('signup_cta_clicked', context);
+		card.remove();
+	});
+	card.appendChild(text);
+	card.appendChild(link);
+	posthog.capture('signup_cta_shown', context);
 }
 
 async function mountCelebrate(target: HTMLElement): Promise<void> {
