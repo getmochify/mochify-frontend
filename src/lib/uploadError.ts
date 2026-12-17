@@ -23,6 +23,7 @@ import { truncationVerdictOf } from '$lib/truncationCheck';
 // 429 and relabels the file `rate_limited` when ops are still left.
 export type UploadErrorKey =
 	| 'incomplete_image'
+	| 'damaged_file'
 	| 'network_error'
 	| 'nlp_unreachable'
 	| 'unsupported_format'
@@ -47,6 +48,9 @@ const UPLOAD_HELP_GUIDE = '/guides/why-did-my-upload-fail';
 // silently degrades every failure surface to a mid-page scroll.
 const HELP_ANCHORS: Record<UploadErrorKey, string> = {
 	incomplete_image: '#incomplete-image',
+	// No section of its own yet: the incomplete-image advice (download it
+	// from the cloud) is wrong for a file that is blank on the card itself.
+	damaged_file: '#still-stuck',
 	network_error: '#network-error',
 	nlp_unreachable: '#nlp-unreachable',
 	unsupported_format: '#unsupported-format',
@@ -109,6 +113,25 @@ export function uploadErrorMessage(
 	// On-Demand and Google Drive's streaming mode produce the identical partial
 	// file, and 71% of these messages are on Windows, where the iCloud-only
 	// wording named the one service the reader was not using.
+	// A body blank from its first byte in 0xFF: erased flash, so a file
+	// damaged on the card or phone it came from. Core files it under
+	// corrupt-image too, but the cloud-download advice below cannot help, and
+	// a separate key keeps it out of that section's counts. Matched on core's
+	// wording (ImageValidator::rejectionFor), the only thing that tells them
+	// apart; if that sentence changes, this falls back to the generic advice.
+	if (
+		(rejectLabel === 'corrupt-image' || status === 422) &&
+		!!text &&
+		/memory card/i.test(text)
+	) {
+		return {
+			message:
+				'This file is blank from the first byte, so it was probably damaged on the camera, ' +
+				'phone or memory card it came from. Copy it from the original source again and retry.',
+			key: 'damaged_file'
+		};
+	}
+
 	const isCorrupt =
 		rejectLabel === 'corrupt-image' ||
 		(status === 422 && !!text && /corrupt or truncated/i.test(text));
