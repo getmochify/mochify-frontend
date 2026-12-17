@@ -113,6 +113,15 @@ export type CheckoutFrame = {
 	remove(): void;
 };
 
+/**
+ * Safari, and every iOS browser (all WebKit). Chromium also says "AppleWebKit"
+ * but always with "Chrome" or "Android"; Chrome on iOS says "CriOS" instead.
+ */
+function isWebKit(): boolean {
+	const ua = navigator.userAgent;
+	return /AppleWebKit/.test(ua) && !/Chrome|Chromium|Android/.test(ua);
+}
+
 export function createCheckoutFrame(checkoutUrl: string): CheckoutFrame {
 	const src = new URL(checkoutUrl);
 	src.searchParams.set('embed', 'true');
@@ -127,14 +136,19 @@ export function createCheckoutFrame(checkoutUrl: string): CheckoutFrame {
 	// which would leave a warmed checkout half loaded. `inert` keeps it out of
 	// the tab order and the accessibility tree until it is shown.
 	//
-	// And 1px square until shown, not full-viewport: Safari hit-tests wheel
-	// scrolling against a cross-origin frame without honouring its
-	// `pointer-events:none`, so a hidden full-screen frame swallowed trackpad
-	// scrolls (the page froze mid-gesture until the next one) for as long as a
-	// warmed checkout sat in the tab. 1px is still on screen and non-zero, so
-	// Chrome does not throttle it; Polar relays out to full size on show.
+	// Full-viewport while hidden, so Polar and Stripe lay the payment form out
+	// at the size the buyer will see. From 2026-11-26 every browser warmed it at
+	// 1px; paid checkouts from India fell after that, and a form first laid out
+	// at 1px is the suspect (not proven).
+	//
+	// WebKit still gets 1px until shown: Safari hit-tests wheel scrolling
+	// against a cross-origin frame without honouring its `pointer-events:none`,
+	// so a hidden full-screen frame swallowed trackpad scrolls (the page froze
+	// mid-gesture until the next one) for as long as a warmed checkout sat in
+	// the tab. `show()` grows it to full size.
+	const hiddenSize = isWebKit() ? '1px' : '100%';
 	iframe.style.cssText =
-		'position:fixed;top:0;left:0;width:1px;height:1px;border:none;' +
+		`position:fixed;top:0;left:0;width:${hiddenSize};height:${hiddenSize};border:none;` +
 		'z-index:2147483647;background-color:rgba(0,0,0,0.5);color-scheme:light;' +
 		'opacity:0;pointer-events:none';
 	iframe.setAttribute('inert', '');
