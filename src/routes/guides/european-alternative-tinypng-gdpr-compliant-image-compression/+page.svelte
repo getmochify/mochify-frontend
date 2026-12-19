@@ -284,7 +284,7 @@
             </li>
             <li class="flex gap-3">
                 <span class="text-mochi-pink font-bold">·</span>
-                <span><strong>Natural language features:</strong> Where Mochify uses an LLM (for example, in guided workflows or format recommendations), it uses Mistral AI, a French provider built around European data protection principles.</span>
+                <span><strong>Natural language features:</strong> Where Mochify uses an LLM (for example, in guided workflows or format recommendations), it receives only your typed instruction and basic file details (format and dimensions). Your image, its metadata and its filename are never sent to it.</span>
             </li>
         </ul>
 

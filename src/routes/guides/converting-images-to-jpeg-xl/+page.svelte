@@ -385,7 +385,7 @@
                     {
                         n: '2',
                         title: 'Mochify converts the files.',
-                        body: 'Magic Flow (powered by Mistral Small 4) parses the prompt, resolves the appropriate format settings, and the C++ engine executes the conversion. Batches of up to 25 files on paid plans, 3 on Free.'
+                        body: 'Magic Flow uses a language model to parse the prompt and resolve the appropriate format settings, then the C++ engine executes the conversion. Batches of up to 25 files on paid plans, 3 on Free.'
                     },
                     {
                         n: '3',

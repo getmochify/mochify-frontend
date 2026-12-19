@@ -549,8 +549,8 @@
 			</GlassPanel>
 
 			<p class="mt-6 mb-4">
-				Under the hood Magic Flow is a two-step pipeline: a language model (currently Mistral Small
-				4) parses what you asked for, then our C++ image engine executes it. It is the same Magic
+				Under the hood Magic Flow is a two-step pipeline: a language model
+				parses what you asked for, then our C++ image engine executes it. It is the same Magic
 				Flow that runs in the web app, in the CLI with <code>-p</code>, and on both MCP servers, so
 				the phrasing you learn in one place works in the others. There is more on how the
 				natural-language layer works in our guide to

@@ -354,7 +354,7 @@
                 </ol>
 
                 <div class="mt-6 pt-5 border-t border-pink-100 space-y-3 text-base text-cocoa-deep">
-                    <p>Magic Flow uses a two-step pipeline: a language model (currently Mistral Small) parses your instruction, then Mochify's C++ encoder executes using jpegli for JPEG output. You get a universally compatible JPEG that holds significantly more quality per byte than a conventionally encoded file.</p>
+                    <p>Magic Flow uses a two-step pipeline: a language model parses your instruction, then Mochify's C++ encoder executes using jpegli for JPEG output. You get a universally compatible JPEG that holds significantly more quality per byte than a conventionally encoded file.</p>
                     <p><strong>For larger shoots:</strong> a Seller or Pro subscription lifts the batch limit to 25 files and the file size ceiling to 75 MB, useful for high-resolution 10-bit HIF files from full-frame bodies. If you're hitting rejections elsewhere first, see <a href="/guides/photo-file-too-large-to-upload">the file-size limits that reject pro-camera photos</a>.</p>
                 </div>
 

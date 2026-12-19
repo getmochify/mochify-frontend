@@ -56,7 +56,7 @@
 		},
 		{
 			title: 'Use anything Magic Flow can do',
-			html: `<p>Convert, resize, crop, rotate, remove the background, make the background white, adjust brightness and clarity, strip metadata, and work with HDR all work here. There's no settings panel and no quality slider, because the prompt replaces both. Under the hood, a language model (currently Mistral Small 4) reads your request and our C++ engine carries it out. It's the same Magic Flow as the <a href="/flow">Magic Flow web tool</a>, and our <a href="/guides/ai-image-compression-natural-language-2026">guide to natural-language image compression</a> covers how it interprets prompts.</p>`
+			html: `<p>Convert, resize, crop, rotate, remove the background, make the background white, adjust brightness and clarity, strip metadata, and work with HDR all work here. There's no settings panel and no quality slider, because the prompt replaces both. Under the hood, a language model reads your request and our C++ engine carries it out. It's the same Magic Flow as the <a href="/flow">Magic Flow web tool</a>, and our <a href="/guides/ai-image-compression-natural-language-2026">guide to natural-language image compression</a> covers how it interprets prompts.</p>`
 		},
 		{
 			title: "Send results to Google Drive, if you'd rather",
