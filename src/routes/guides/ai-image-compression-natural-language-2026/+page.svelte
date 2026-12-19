@@ -9,7 +9,7 @@
 
     const metadata = {
         title: "AI Image Compression with Natural Language - Mochify 2026",
-        description: "Describe your image goal in plain English and Mochify's AI picks the format, size and encoding. Powered by GPT-6 Luna. No technical knowledge needed.",
+        description: "Describe your image goal in plain English and Mochify's AI picks the format, size and encoding. Powered by Claude Haiku 5.5. No technical knowledge needed.",
         category: "AI & Automation",
         readTime: "8 min read",
         date: "March 8, 2026",
@@ -40,7 +40,7 @@
         "@context": "https://schema.org",
         "@type": ["TechArticle", "HowTo"],
         "headline": "AI-Powered Image Compression: How Mochify's Natural Language Feature Works (2026)",
-        "description": "Describe your image goal in plain English and Mochify's AI picks the format, size and encoding. Powered by GPT-6 Luna. No technical knowledge needed.",
+        "description": "Describe your image goal in plain English and Mochify's AI picks the format, size and encoding. Powered by Claude Haiku 5.5. No technical knowledge needed.",
         "url": "https://mochify.app/guides/ai-image-compression-natural-language-2026",
         "inLanguage": "en",
         "isPartOf": {
@@ -56,7 +56,7 @@
         "about": [
             "AI image compression",
             "natural language image optimization",
-            "GPT-6 Luna",
+            "Claude Haiku 5.5",
             "WebP AVIF JPEG XL format selection",
             "EXIF stripping automation"
         ],
@@ -102,7 +102,7 @@
                 "name": "What AI model does Mochify use for natural language compression?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "We use GPT-6 Luna, a model from OpenAI. It parses your prompt and determines the appropriate compression flags before passing instructions to the squish engine."
+                    "text": "We use Claude Haiku 5.5, a model from Anthropic. It parses your prompt and determines the appropriate compression flags before passing instructions to the squish engine."
                 }
             },
             {
@@ -185,7 +185,7 @@
 		</p>
 
         <p class="article-intro mt-8 mb-0 text-xl leading-relaxed text-cocoa-deep opacity-90">
-            Type "Instagram-ready WebP, strip location data" and Mochify handles the rest. <a href="https://developers.openai.com/api/docs/models/gpt-6-luna" target="_blank" rel="noopener noreferrer">GPT-6 Luna</a> parses your intent and passes the right flags to our compression engine - no dropdowns, no format knowledge required.
+            Type "Instagram-ready WebP, strip location data" and Mochify handles the rest. <a href="https://platform.claude.com/docs/en/models/haiku-5-5/overview" target="_blank" rel="noopener noreferrer">Claude Haiku 5.5</a> parses your intent and passes the right flags to our compression engine - no dropdowns, no format knowledge required.
         </p>
 
         <div class="mt-8 rounded-2xl border border-pink-100 bg-mochi-blush/70 p-6">
@@ -203,18 +203,18 @@
 
         <section class="my-8 bg-mochi-blush rounded-3xl p-6 md:p-8 border border-pink-100">
             <h2 class="text-xl font-extrabold text-cocoa-ink mb-3">30-second summary</h2>
-            <p>You type something like "Instagram-ready WebP, strip location data" into the Mochify tool. GPT-6 Luna parses that, chooses the right flags (format: webp, resize to 1080x1080, EXIF strip: on), and passes them to our squish engine. Your image comes back optimized exactly as described - without you touching a single dropdown.</p>
+            <p>You type something like "Instagram-ready WebP, strip location data" into the Mochify tool. Claude Haiku 5.5 parses that, chooses the right flags (format: webp, resize to 1080x1080, EXIF strip: on), and passes them to our squish engine. Your image comes back optimized exactly as described - without you touching a single dropdown.</p>
         </section>
 
         <section id="what-is" class="scroll-mt-24">
             <h2 class="text-[1.75rem] font-extrabold text-cocoa-ink mb-4">What is Mochify's natural language compression feature?</h2>
-            <p class="mb-4">Instead of manually selecting formats and settings, you describe what you want and Mochify figures out the technical details for you. We've connected an LLM - specifically GPT-6 Luna - directly into the compression pipeline on the main tool at <a href="https://mochify.app">mochify.app</a>. It reads your intent and translates it into the right squish flags before processing your image.</p>
+            <p class="mb-4">Instead of manually selecting formats and settings, you describe what you want and Mochify figures out the technical details for you. We've connected an LLM - specifically Claude Haiku 5.5 - directly into the compression pipeline on the main tool at <a href="https://mochify.app">mochify.app</a>. It reads your intent and translates it into the right squish flags before processing your image.</p>
             <p class="mb-4">This sits inside the existing tool interface. No separate mode to switch to, no new account needed. Type your description, upload your image, and the AI handles the settings layer.</p>
         </section>
 
         <section id="how-it-works" class="scroll-mt-24">
             <h2 class="text-[1.75rem] font-extrabold text-cocoa-ink mb-4">How the AI picks your compression settings</h2>
-            <p class="mb-4">The core idea is simple: your plain-English description becomes a set of compression flags. GPT-6 Luna parses the prompt, identifies what you need - format, dimensions, metadata handling - and calls our squish engine with those exact parameters.</p>
+            <p class="mb-4">The core idea is simple: your plain-English description becomes a set of compression flags. Claude Haiku 5.5 parses the prompt, identifies what you need - format, dimensions, metadata handling - and calls our squish engine with those exact parameters.</p>
             <p class="mb-4">Here's what that looks like in practice. "Best for the web" might produce <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">--format webp --quality 82</code>. "Tiny for mobile" could produce <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">--format avif --quality 65 --resize 800</code>. "Blog-post-ready, clean upload" might add <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">--strip-exif</code> on top of a balanced WebP output. The LLM doesn't guess randomly - it maps your language to a defined set of flags the squish engine understands.</p>
 
             <GlassInfoBox type="tip" title="Pro tip">
@@ -304,7 +304,7 @@
             <div class="space-y-6">
                 <div class="faq-item bg-mochi-blush rounded-2xl p-5 border border-pink-100">
                     <h3 class="text-lg font-bold text-cocoa-ink mb-2">What AI model does Mochify use for natural language compression?</h3>
-                    <p>We use GPT-6 Luna, a model from OpenAI. It parses your prompt and determines the appropriate compression flags before passing instructions to the squish engine.</p>
+                    <p>We use Claude Haiku 5.5, a model from Anthropic. It parses your prompt and determines the appropriate compression flags before passing instructions to the squish engine.</p>
                 </div>
 
                 <div class="faq-item bg-mochi-blush rounded-2xl p-5 border border-pink-100">

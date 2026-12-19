@@ -1069,7 +1069,7 @@ export const privacyModel = [
 
 export const magicFlow = {
 	summary:
-		'Magic Flow is the natural-language interface: a language model parses the prompt, then the C++ engine executes it. Current model: GPT-6 Luna (gpt-6-luna).',
+		'Magic Flow is the natural-language interface: a language model parses the prompt, then the C++ engine executes it. Current model: Claude Haiku 5.5 (claude-haiku-5-5).',
 	surfaces:
 		'Available in the web app, the CLI (-p), both MCP surfaces, and the PDF tools. It is not exposed as a publicly documented REST endpoint, and the fixed-purpose converter pages under /solutions do not have a prompt.'
 };
