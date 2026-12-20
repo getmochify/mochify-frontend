@@ -179,6 +179,22 @@
 	// this one: one photo is uploaded once however many outputs it makes.
 	// 0 where a path never sets it, and the label then falls back to totalFiles.
 	let inputCount: number = $state(0);
+	// The count only appears once something has finished. Four files run at once
+	// and often land together, and one photo's versions arrive in a single
+	// response, so "0/4" would sit still for the whole run and look stuck.
+	const processingLabel = $derived.by(() => {
+		if (totalFiles <= 1) return 'Processing…';
+		if (completedFiles > 0) return `Processing ${completedFiles}/${totalFiles}`;
+		const noun =
+			uploadMode === 'pdf'
+				? 'PDFs'
+				: uploadMode === 'video'
+					? 'files'
+					: inputCount > 0 && totalFiles > inputCount
+						? 'versions'
+						: 'images';
+		return `Processing ${totalFiles} ${noun}…`;
+	});
 	// For the finished-batch notification (see batchNotify): when the run began,
 	// and what it ended on, as told to showStatus. Null until a run has an outcome.
 	let runStartedAt = 0;
@@ -4125,7 +4141,7 @@
 											: '…'}
 								{:else}
 									<span class="flex-shrink-0 animate-pulse text-matcha-leaf">⬡</span>
-									Processing{totalFiles > 1 ? ` ${completedFiles}/${totalFiles}` : '…'}
+									{processingLabel}
 								{/if}
 							{:else if displayPhase === 'packing'}
 								Packing your zip file…
