@@ -117,6 +117,7 @@
         <li>Users must not use automated scripts, bots or scraping tools to access or interact with the Software without the Provider's prior written permission;</li>
         <li>Users must not attempt to reverse engineer, decompile, disassemble or otherwise access the source code of the Software except to the extent expressly permitted by applicable law;</li>
         <li>Users must not use the Software to provide a competing service or to resell, rent or sub-license access to the Software to any third party;</li>
+        <li>Users must not use the Software's AI features to remove or replace a person's clothing, to alter a person's face or body, to create sexual content, or to create an image of a real person that is intended to mislead;</li>
         <li>Input information into the Software or use the Software in a manner that breaches any applicable laws, regulations, or other rules;</li>
         <li>Input information into the Software or use the Software in a manner that is defamatory, unlawful, immoral, tortuous, fraudulent, harmful, or deceptive; or</li>
     </ol>

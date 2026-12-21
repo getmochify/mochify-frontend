@@ -91,7 +91,7 @@ export const ES_PRICING: PricingStrings = {
 	flowHref: '/es/flow',
 	privacyLead: 'Privacidad por diseño.',
 	privacyBody:
-		'Tus imágenes se procesan en memoria, nunca se guardan y nunca se usan para entrenar una IA.',
+		'Tus imágenes se procesan en memoria, nunca se guardan y nunca se usan para entrenar una IA. Los fondos integrados y las ediciones con IA envían la foto a Google, solo si lo permites.',
 	privacyHref: '/privacy',
 	learnMore: 'Más información →',
 	orNoSubscription: 'O, sin suscripción',
@@ -106,7 +106,7 @@ export const ES_PRICING: PricingStrings = {
 	tblBackgroundRemoval: 'Quitar el fondo',
 	tblMagicFlow: 'Magic Flow (instrucciones con tus propias palabras)',
 	tblEraseRecolor: 'Borrar y recolorear objetos (beta)',
-	tblAiBackgrounds: 'Imágenes y fondos con IA',
+	tblAiBackgrounds: 'Imágenes, fondos y ediciones con IA',
 	tblMcpApi: 'Acceso a MCP y API',
 	tblBatchUpload: 'Subida por lotes',
 	tblQueue: 'Cola de procesamiento',
@@ -127,7 +127,7 @@ export const ES_PRICING: PricingStrings = {
 	faqs: (dayPassPrice) => [
 		{
 			q: '¿Qué cuenta como una imagen?',
-			a: 'Cada imagen que te devolvemos descuenta una de tu cuota mensual. Comprimir, convertir, redimensionar, o cualquier combinación de esas operaciones sobre un mismo archivo, cuenta como una imagen. Pedir varios formatos o varios tamaños del mismo archivo devuelve varias imágenes, y cada una cuenta: WebP y AVIF en dos anchos son cuatro. Las subidas por lotes cuentan una por archivo. La IA es la excepción: una imagen nueva o un fondo creado con IA usa 5 más, es decir, 6 por un archivo.'
+			a: 'Cada imagen que te devolvemos descuenta una de tu cuota mensual. Comprimir, convertir, redimensionar, o cualquier combinación de esas operaciones sobre un mismo archivo, cuenta como una imagen. Pedir varios formatos o varios tamaños del mismo archivo devuelve varias imágenes, y cada una cuenta: WebP y AVIF en dos anchos son cuatro. Las subidas por lotes cuentan una por archivo. La IA es la excepción: una imagen nueva, un fondo o una edición con IA usa 5 más, es decir, 6 por un archivo.'
 		},
 		{
 			q: '¿Las imágenes que no uso se acumulan para el mes siguiente?',

@@ -90,7 +90,7 @@ export const JA_PRICING: PricingStrings = {
 	flowHref: '/ja/flow',
 	privacyLead: '設計としてのプライバシー。',
 	privacyBody:
-		'画像はメモリ上で処理され、保存されることも、AIの学習に使われることもありません。',
+		'画像はメモリ上で処理され、保存されることも、AIの学習に使われることもありません。AIによる背景合成と編集では、許可した場合に限り、その写真をGoogleに送信します。',
 	privacyHref: '/privacy',
 	learnMore: '詳しく見る →',
 	orNoSubscription: '契約なしで使うなら',
@@ -105,7 +105,7 @@ export const JA_PRICING: PricingStrings = {
 	tblBackgroundRemoval: '背景の削除',
 	tblMagicFlow: 'Magic Flow（普段の言葉で指示）',
 	tblEraseRecolor: 'オブジェクトの消去・色変更（ベータ）',
-	tblAiBackgrounds: 'AIによる画像と背景',
+	tblAiBackgrounds: 'AIによる画像・背景・編集',
 	tblMcpApi: 'MCP・APIの利用',
 	tblBatchUpload: 'まとめてアップロード',
 	tblQueue: '処理キュー',
@@ -126,7 +126,7 @@ export const JA_PRICING: PricingStrings = {
 	faqs: (dayPassPrice) => [
 		{
 			q: '1枚としてカウントされるのはどの操作ですか？',
-			a: 'お返しした画像1枚につき、1か月の枚数から1枚分が使われます。1つのファイルを圧縮、変換、リサイズしても、それらを組み合わせても、1枚です。同じファイルから複数の形式や複数のサイズを指定した場合は、書き出される画像の数だけカウントされます。WebPとAVIFを2つの幅で指定すれば4枚です。まとめてアップロードした場合は、1ファイルにつき1枚です。ただしAIは例外です。AIによる新しい画像や背景は5枚分多く使うため、1ファイルで6枚分になります。'
+			a: 'お返しした画像1枚につき、1か月の枚数から1枚分が使われます。1つのファイルを圧縮、変換、リサイズしても、それらを組み合わせても、1枚です。同じファイルから複数の形式や複数のサイズを指定した場合は、書き出される画像の数だけカウントされます。WebPとAVIFを2つの幅で指定すれば4枚です。まとめてアップロードした場合は、1ファイルにつき1枚です。ただしAIは例外です。AIによる新しい画像・背景・編集は5枚分多く使うため、1ファイルで6枚分になります。'
 		},
 		{
 			q: '使わなかった枚数は翌月に繰り越せますか？',

@@ -91,7 +91,7 @@ export const PT_BR_PRICING: PricingStrings = {
 	flowHref: '/pt-br/flow',
 	privacyLead: 'Privacidade desde o projeto.',
 	privacyBody:
-		'Suas imagens são processadas na memória, nunca são armazenadas e nunca são usadas para treinar IA.',
+		'Suas imagens são processadas na memória, nunca são armazenadas e nunca são usadas para treinar IA. Fundos integrados e edições com IA enviam a foto ao Google, só se você permitir.',
 	privacyHref: '/privacy',
 	learnMore: 'Saiba mais →',
 	orNoSubscription: 'Ou, sem assinatura',
@@ -106,7 +106,7 @@ export const PT_BR_PRICING: PricingStrings = {
 	tblBackgroundRemoval: 'Remoção de fundo',
 	tblMagicFlow: 'Magic Flow (pedidos com suas palavras)',
 	tblEraseRecolor: 'Apagar e recolorir objetos (beta)',
-	tblAiBackgrounds: 'Imagens e fundos com IA',
+	tblAiBackgrounds: 'Imagens, fundos e edições com IA',
 	tblMcpApi: 'Acesso a MCP e API',
 	tblBatchUpload: 'Envio em lote',
 	tblQueue: 'Fila de processamento',
@@ -127,7 +127,7 @@ export const PT_BR_PRICING: PricingStrings = {
 	faqs: (dayPassPrice) => [
 		{
 			q: 'O que conta como uma imagem?',
-			a: 'Cada imagem que devolvemos usa uma da sua cota mensal. Comprimir, converter, redimensionar, ou qualquer combinação dessas operações no mesmo arquivo, conta como uma imagem. Pedir vários formatos ou vários tamanhos do mesmo arquivo devolve várias imagens, e cada uma conta: WebP e AVIF em duas larguras são quatro. Envios em lote contam uma por arquivo. A IA é a exceção: uma imagem nova ou um fundo criado com IA usa 5 a mais, ou seja, 6 por arquivo.'
+			a: 'Cada imagem que devolvemos usa uma da sua cota mensal. Comprimir, converter, redimensionar, ou qualquer combinação dessas operações no mesmo arquivo, conta como uma imagem. Pedir vários formatos ou vários tamanhos do mesmo arquivo devolve várias imagens, e cada uma conta: WebP e AVIF em duas larguras são quatro. Envios em lote contam uma por arquivo. A IA é a exceção: uma imagem nova, um fundo ou uma edição com IA usa 5 a mais, ou seja, 6 por arquivo.'
 		},
 		{
 			q: 'As imagens que eu não usar acumulam para o mês seguinte?',

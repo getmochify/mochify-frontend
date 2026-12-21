@@ -207,5 +207,5 @@
 
     <hr />
 
-    <p>This Privacy Policy was created on 03 February 2026 and last updated on 15 October 2026.</p>
+    <p>This Privacy Policy was created on 03 February 2026 and last updated on 21 December 2026.</p>
 </ProseDocument>

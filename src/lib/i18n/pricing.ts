@@ -191,7 +191,7 @@ export const EN_PRICING: PricingStrings = {
 	noSignupLink: '3 images, no sign-up',
 	flowHref: '/flow',
 	privacyLead: 'Private by design.',
-	privacyBody: 'Your images are processed in memory and never stored, or used to train AI.',
+	privacyBody: 'Your images are processed in memory and never stored, or used to train AI. AI blends and edits send that photo to Google, only if you allow it.',
 	privacyHref: '/privacy',
 	learnMore: 'Learn more →',
 	orNoSubscription: 'Or, no subscription',
@@ -206,7 +206,7 @@ export const EN_PRICING: PricingStrings = {
 	tblBackgroundRemoval: 'Background removal',
 	tblMagicFlow: 'Magic Flow (plain-English prompts)',
 	tblEraseRecolor: 'Erase & recolor objects (beta)',
-	tblAiBackgrounds: 'AI images & backgrounds',
+	tblAiBackgrounds: 'AI images, backgrounds & edits',
 	tblMcpApi: 'MCP & API access',
 	tblBatchUpload: 'Batch upload',
 	tblQueue: 'Processing queue',
@@ -231,7 +231,7 @@ export const EN_PRICING: PricingStrings = {
 	faqs: (dayPassPrice) => [
 		{
 			q: 'What counts as one image?',
-			a: 'Each image we hand back uses one from your monthly allowance. Compressing, converting, resizing, or any combination of those on a single file is one image. Asking for several formats or sizes of the same file returns several images, so each one counts: WebP and AVIF at two widths is four. Batch uploads count one per file. AI is the exception: a new AI image or an AI background uses 5 extra, so 6 for one file.'
+			a: 'Each image we hand back uses one from your monthly allowance. Compressing, converting, resizing, or any combination of those on a single file is one image. Asking for several formats or sizes of the same file returns several images, so each one counts: WebP and AVIF at two widths is four. Batch uploads count one per file. AI is the exception: a new AI image, an AI background or an AI edit uses 5 extra, so 6 for one file.'
 		},
 		{
 			q: 'Do unused images roll over?',

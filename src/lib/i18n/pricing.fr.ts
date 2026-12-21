@@ -94,7 +94,7 @@ export const FR_PRICING: PricingStrings = {
 	flowHref: '/fr/flow',
 	privacyLead: 'Confidentiel par conception.',
 	privacyBody:
-		'Vos images sont traitées en mémoire, jamais conservées, jamais utilisées pour entraîner une IA.',
+		'Vos images sont traitées en mémoire, jamais conservées, jamais utilisées pour entraîner une IA. Les fonds fondus et retouches par IA envoient la photo à Google, uniquement si vous l’autorisez.',
 	privacyHref: '/privacy',
 	learnMore: 'En savoir plus →',
 	orNoSubscription: 'Ou, sans abonnement',
@@ -109,7 +109,7 @@ export const FR_PRICING: PricingStrings = {
 	tblBackgroundRemoval: 'Détourage du fond',
 	tblMagicFlow: 'Magic Flow (instructions en langage courant)',
 	tblEraseRecolor: 'Effacer et recolorer des objets (bêta)',
-	tblAiBackgrounds: 'Images et fonds par IA',
+	tblAiBackgrounds: 'Images, fonds et retouches par IA',
 	tblMcpApi: 'Accès MCP et API',
 	tblBatchUpload: 'Envoi par lot',
 	tblQueue: "File d'attente",
@@ -130,7 +130,7 @@ export const FR_PRICING: PricingStrings = {
 	faqs: (dayPassPrice) => [
 		{
 			q: "Qu'est-ce qui compte pour une image ?",
-			a: 'Chaque image que nous vous renvoyons est décomptée de votre quota mensuel. Compresser, convertir, redimensionner, ou toute combinaison de ces opérations sur un même fichier, compte pour une image. Demander plusieurs formats ou plusieurs tailles du même fichier renvoie plusieurs images, et chacune compte : WebP et AVIF en deux largeurs font quatre. Les envois par lot comptent une image par fichier. L’IA fait exception : une nouvelle image ou un fond créé par IA en utilise 5 de plus, soit 6 pour un fichier.'
+			a: 'Chaque image que nous vous renvoyons est décomptée de votre quota mensuel. Compresser, convertir, redimensionner, ou toute combinaison de ces opérations sur un même fichier, compte pour une image. Demander plusieurs formats ou plusieurs tailles du même fichier renvoie plusieurs images, et chacune compte : WebP et AVIF en deux largeurs font quatre. Les envois par lot comptent une image par fichier. L’IA fait exception : une nouvelle image, un fond ou une retouche par IA en utilise 5 de plus, soit 6 pour un fichier.'
 		},
 		{
 			q: 'Les images non utilisées sont-elles reportées ?',

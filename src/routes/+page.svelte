@@ -1114,7 +1114,8 @@
 						<strong class="text-white">Zero retention, by design.</strong> Originals are streamed
 						into the encoder in RAM and discarded immediately: no disk writes of the source, no logs
 						containing image data. The local binary writes compressed results straight to your disk;
-						nothing is held server-side. For a fully on-machine engine, self-host via the
+						nothing is held server-side. AI blends and edits are the one exception: they send that
+						photo to Google, only if you allow it. For a fully on-machine engine, self-host via the
 						<a
 							href="/guides/self-hosting-image-optimization-docker"
 							class="text-mochi-pink underline underline-offset-2 hover:text-[#F8A5C2]"

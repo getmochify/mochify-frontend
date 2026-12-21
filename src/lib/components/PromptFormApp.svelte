@@ -699,6 +699,26 @@
 	// which needs an account whatever is left.
 	let signupCtaMode: 'quota' | 'ai' = $state('quota');
 
+	// After a guest's first clean image result: what a free account adds. After,
+	// not before, because interest in more follows a first result. Once a visit,
+	// and English pages only, as there is no translated copy for it.
+	const AI_NUDGE_KEY = 'mochify:aiNudgeSeen';
+	const AI_NUDGE_PROMPT = 'put it on a marble counter in soft morning light';
+	const aiNudgeNext = `/flow?prompt=${encodeURIComponent(AI_NUDGE_PROMPT)}`;
+	let showAiNudge = $state(false);
+	function maybeShowAiNudge() {
+		if (locale || !hasCheckedTokens || isAuthenticated || (userPlan ?? 'free') !== 'free') return;
+		try {
+			if (sessionStorage.getItem(AI_NUDGE_KEY)) return;
+			sessionStorage.setItem(AI_NUDGE_KEY, '1');
+		} catch {
+			// Without storage "once a visit" can't be kept, so don't start.
+			return;
+		}
+		showAiNudge = true;
+		posthog.capture('ai_signup_nudge_shown');
+	}
+
 	// What an AI image (a new image, or a generated background) adds to the one
 	// credit per file returned. Mirrors kAiCredits in core's helpers/GenImage.h.
 	const AI_CREDITS = 5;
@@ -1640,6 +1660,7 @@
 		sizeNote = '';
 		aiCostOffer = null;
 		aiPhotoAsk = null;
+		showAiNudge = false;
 		signupCtaMode = 'quota';
 		failedFiles = [];
 		clearGenerated();
@@ -3531,6 +3552,7 @@
 				);
 			} else {
 				resultPose = failedFiles.length > 0 ? null : 'done';
+				if (failedFiles.length === 0) maybeShowAiNudge();
 				posthog.capture('magic_flow_completed', {
 					files: totalFiles,
 					failed: failedFiles.length,
@@ -4703,6 +4725,44 @@
 		</div>
 	{/if}
 
+	{#if showAiNudge && !isProcessing}
+		<div class="animate-fade-in mt-3 px-1" data-testid="ai-nudge">
+			<div
+				class="relative rounded-2xl border border-mochi-pink/20 bg-white/70 py-3.5 pr-12 pl-4 shadow-sm"
+			>
+				<GoogleSignupInline
+					next={aiNudgeNext}
+					newTab={files.length > 0}
+					trigger="ai_nudge"
+					source="flow_result"
+					heading="Next: put it on a new background with AI. A free account includes up to 4 AI images a month."
+					emailHref={`/auth/register?next=${encodeURIComponent(aiNudgeNext)}`}
+					onEmailClick={() =>
+						posthog.capture('signup_cta_clicked', { trigger: 'ai_nudge', source: 'flow_result' })}
+				/>
+				<button
+					type="button"
+					onclick={() => {
+						showAiNudge = false;
+						posthog.capture('ai_signup_nudge_dismissed');
+					}}
+					class="absolute top-2.5 right-2.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-cocoa-milk/60 transition-all hover:bg-cocoa-milk/10 hover:text-cocoa-milk"
+					aria-label="Dismiss"
+				>
+					<svg
+						class="h-3.5 w-3.5"
+						fill="none"
+						stroke="currentColor"
+						viewBox="0 0 24 24"
+						stroke-width="2.5"
+						aria-hidden="true"
+						><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg
+					>
+				</button>
+			</div>
+		</div>
+	{/if}
+
 	{#if failedFiles.length > 0}
 		<div class="animate-fade-in mt-3 px-1">
 			<div
@@ -4957,8 +5017,8 @@
 			{#if signupCtaMode === 'ai'}
 				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">Try AI images free</h3>
 				<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
-					Create a free account to make up to 4 AI images or backgrounds a month, from the same 25
-					free credits you compress with.
+					Create a free account for up to 4 AI images, backgrounds or edits a month, from the same
+					25 free credits you compress with.
 				</p>
 			{:else}
 				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">You've hit the free limit</h3>
@@ -4969,6 +5029,7 @@
 			{/if}
 			<a
 				href={registerHref}
+				target={files.length > 0 ? '_blank' : undefined}
 				class="mb-3 block w-full rounded-2xl bg-gradient-to-br from-mochi-pink-light to-mochi-pink py-3 text-center font-black text-white shadow-lg shadow-pink-200/50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-pink-300/60"
 			>
 				Create free account
