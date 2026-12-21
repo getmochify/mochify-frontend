@@ -1465,7 +1465,7 @@
 		savingAiOptin = false;
 		if (!saved) {
 			agentOutcome = 'error';
-			agentOutcomeText = "That setting couldn't be saved. Nothing was sent or charged. Try again.";
+			agentOutcomeText = "That setting couldn't be saved. Nothing went to Google and nothing was charged. Try again.";
 			return;
 		}
 		posthog.capture('ai_thirdparty_optin_changed', { optin: true, source: 'flow', kind });
@@ -1483,8 +1483,9 @@
 			setAiStyle('exact');
 			submit();
 		} else {
-			agentOutcome = 'success';
-			agentOutcomeText = 'Your photo was not sent, and nothing was charged.';
+			agentOutcome = null;
+			agentOutcomeText = '';
+			agentMessage = 'OK, I left it alone. Your photo was not sent to Google and nothing was charged.';
 		}
 	}
 
@@ -1935,9 +1936,13 @@
 			// This would send the photo to Google and the account has not allowed that.
 			// Nothing has been uploaded to anyone else or charged at this point.
 			if (parsedData.aiPhotoAsk) {
-				agentOutcome = 'success';
-				agentOutcomeText = 'Nothing has been sent or charged yet.';
+				// The plan's own message ("Changing the dress to red") and the green tick
+				// read as if it had already run, so this stays neutral and asks instead.
 				aiPhotoAsk = parsedData.aiPhotoAsk;
+				agentMessage =
+					aiPhotoAsk === 'blend'
+						? 'Before I make this background, one question.'
+						: 'Before I make this edit, I need your OK.';
 				posthog.capture('ai_photo_asked', { kind: aiPhotoAsk, plan: userPlan });
 				return;
 			}
@@ -4639,7 +4644,9 @@
 					{#if aiPhotoAsk && !isProcessing}
 						<div class="animate-fade-in mt-2" data-testid="ai-photo-ask">
 							<p class="text-xs leading-relaxed font-bold text-cocoa-ink">
-								This sends your photo to Google
+								{aiPhotoAsk === 'blend'
+									? 'Can we send your photo to Google?'
+									: 'This needs to send your photo to Google'}
 							</p>
 							<p class="mt-1 text-xs leading-relaxed text-cocoa-ink/80">
 								{aiPhotoAsk === 'blend'
@@ -4649,6 +4656,9 @@
 								in your
 								<a href="/dashboard" target="_blank" class="font-bold text-mochi-pink underline">dashboard</a>.
 								<a href="/privacy" target="_blank" class="font-bold text-mochi-pink underline">Privacy policy</a>
+							</p>
+							<p class="mt-1 text-xs font-bold text-cocoa-ink">
+								Paused: nothing has gone to Google and nothing has been charged.
 							</p>
 							<div class="mt-2 flex flex-wrap gap-2">
 								<button
