@@ -2,7 +2,8 @@
 	import GoogleSignupInline from '$lib/components/GoogleSignupInline.svelte';
 	import { tick, onMount, onDestroy } from 'svelte';
 	import { page } from '$app/state';
-	import { unzipSync } from 'fflate';
+	import { unzipSync, zipSync } from 'fflate';
+	import { generatedNames, subjectSlug } from '$lib/generatedNames';
 	import { zipBlobs } from '$lib/zipWorker';
 	import { saveBlob } from '$lib/saveBlob';
 	import { getImagePreview, releaseImagePreview } from '$lib/imagePreview';
@@ -1222,7 +1223,18 @@
 	async function buildGalleryFromZip(zipBlob: Blob) {
 		const entries = unzipSync(new Uint8Array(await zipBlob.arrayBuffer()));
 		clearGenerated();
-		generatedZipBlob = zipBlob;
+		const names = generatedNames(Object.keys(entries), createParams?.prompt ?? '');
+		// Re-packed under the same names the single downloads get. Stored, not
+		// deflated: these are already-compressed images.
+		generatedZipBlob = new Blob(
+			[
+				zipSync(
+					Object.fromEntries(Object.entries(entries).map(([n, bytes]) => [names[n], bytes])),
+					{ level: 0 }
+				) as Uint8Array<ArrayBuffer>
+			],
+			{ type: 'application/zip' }
+		);
 		const imgs: GenImage[] = [];
 		for (const [name, bytes] of Object.entries(entries)) {
 			const ext = name.split('.').pop()?.toLowerCase() ?? '';
@@ -1234,7 +1246,7 @@
 			const label = isOriginal
 				? `Original · ${ext.toUpperCase()}`
 				: `${ext.toUpperCase()} · ${dims.w || (widthToken ? widthToken[1] : '?')}w`;
-			imgs.push({ name, label, url, blob, width: dims.w, height: dims.h, isOriginal });
+			imgs.push({ name: names[name], label, url, blob, width: dims.w, height: dims.h, isOriginal });
 		}
 		imgs.sort((a, b) =>
 			a.isOriginal === b.isOriginal ? a.width - b.width : a.isOriginal ? -1 : 1
@@ -1253,7 +1265,7 @@
 
 	function downloadAllGen() {
 		if (!generatedZipBlob) return;
-		saveBlob(generatedZipBlob, 'mochify_generated.zip');
+		saveBlob(generatedZipBlob, `${subjectSlug(createParams?.prompt ?? '')}.zip`);
 	}
 
 	// Re-run the same create job (another N tokens) without re-parsing the prompt.
