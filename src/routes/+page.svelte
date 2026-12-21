@@ -177,7 +177,7 @@
 			kind: 'Images',
 			icon: 'M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25z',
 			formats: ['AVIF', 'JPEG XL', 'WebP', 'Jpegli', 'PNG'],
-			body: 'Smart-crop, EXIF strip, HDR gain-map, and background removal. Streamed into the engine in RAM and discarded on the way out.',
+			body: 'Smart-crop, EXIF strip, HDR gain-map, 2x upscaling, background removal and AI backgrounds. Streamed into the engine in RAM and discarded on the way out.',
 			where: 'In RAM, never on disk',
 			local: false
 		},
@@ -341,6 +341,8 @@
 						"Natural-language Magic Flow: describe the output instead of choosing settings",
 						"AVIF, WebP, JPEG XL, Jpegli JPEG and PNG output; JPEG, PNG, WebP, AVIF, HEIC/HEIF and JPEG XL input",
 						"Resize, rotate, saliency-guided smart crop and background removal",
+						"AI upscaling of small images, up to 2x",
+						"AI backgrounds for product photos and new images from a text prompt",
 						"EXIF stripping",
 						"PDF tools: recompress embedded images, rasterize pages, split documents",
 						"In-browser video and audio conversion (MP4, WebM, MKV, MOV, MP3, WAV, FLAC) with no upload",

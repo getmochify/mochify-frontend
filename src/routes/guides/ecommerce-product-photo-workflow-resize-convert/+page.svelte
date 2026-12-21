@@ -39,7 +39,7 @@
         },
         {
             q: "Will resizing to 1200px upscale small images?",
-            a: "No. Mochify never upscales. If an image is already smaller than the requested width, it's returned at its original size. Always shoot at full resolution and let Mochify size down."
+            a: "Not unless you ask. If an image is already smaller than the requested width, it's returned at its original size. To enlarge it, say \"upscale to 1200px\" in Magic Flow, which goes up to 2x. Shooting at full resolution and letting Mochify size down still gives the best result."
         },
         {
             q: "Should I strip EXIF data from product photos?",

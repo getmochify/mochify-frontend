@@ -10,7 +10,7 @@
     const faqs = [
         {
             q: "What is the best photo size for eBay?",
-            a: "eBay's minimum is 500 by 500 pixels and it recommends about 1600 by 1600. Photos at 1600px look sharp on every device and give buyers room to zoom in. eBay also says 1:1 or 16:9 framing looks best. Ask Mochify for \"1600px, square crop\" and each photo comes back at that size with your item centered, with no upscaling of smaller originals."
+            a: "eBay's minimum is 500 by 500 pixels and it recommends about 1600 by 1600. Photos at 1600px look sharp on every device and give buyers room to zoom in. eBay also says 1:1 or 16:9 framing looks best. Ask Mochify for \"1600px, square crop\" and each photo comes back at that size with your item centered. A smaller original keeps its own size unless you ask for more: add \"upscale\" and Mochify enlarges it up to 2x."
         },
         {
             q: "What are eBay's photo requirements in 2026?",
@@ -181,7 +181,7 @@
             <div class="grid sm:grid-cols-3 gap-8 relative">
                 {#each [
                     { n: 1, title: 'Upload', body: 'Drop in your photos, straight from your camera roll: 3 at a time on Free, up to 25 at once on Seller, Pro and Growth. JPEG, HEIC from iPhone, HIF from a camera, PNG, WebP and AVIF all work.' },
-                    { n: 2, title: 'Optimize', body: 'Type what you want in <a href="/flow" class="font-bold text-mochi-pink hover:text-mochi-pink-deep transition-colors">Magic Flow</a>: "resize to 1600px, white background, JPEG" covers most listings; add "square crop" if you want 1:1. Mochify\'s engine resizes to fit (never upscales), finds your item for the crop, removes the background and encodes a high-quality JPEG. No settings to learn.' },
+                    { n: 2, title: 'Optimize', body: 'Type what you want in <a href="/flow" class="font-bold text-mochi-pink hover:text-mochi-pink-deep transition-colors">Magic Flow</a>: "resize to 1600px, white background, JPEG" covers most listings; add "square crop" if you want 1:1. Mochify\'s engine resizes to fit (it only enlarges a small photo if you say "upscale"), finds your item for the crop, removes the background and encodes a high-quality JPEG. No settings to learn.' },
                     { n: 3, title: 'List', body: 'Download the photos, or the ZIP for a batch, and add them to your eBay listing. If you would rather not type anything, the <a href="/solutions/ebay-image-converter" class="font-bold text-mochi-pink hover:text-mochi-pink-deep transition-colors">eBay Image Resizer and Converter</a> does the 1600px JPEG step with one click.' }
                 ] as step}
                     <div class="text-center relative z-10">

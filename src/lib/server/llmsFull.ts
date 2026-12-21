@@ -185,6 +185,15 @@ function render(): string {
 			out.push(fieldLines(ep.response as never));
 		}
 
+		if (ep.id === 'generate') {
+			out.push('\nJSON body fields:');
+			out.push(paramLines(ep.params as never));
+			out.push('');
+			for (const n of ep.notes ?? []) out.push(`- ${toText(n)}`);
+			out.push('\nResponse:');
+			out.push(fieldLines(ep.response as never));
+		}
+
 		if (ep.id === 'pdf') {
 			out.push('\nOperations:');
 			for (const op of pdfOps) {

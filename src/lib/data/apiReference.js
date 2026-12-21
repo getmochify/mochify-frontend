@@ -129,6 +129,13 @@ export const squishParams = [
 		description: 'Target height in pixels. Omit or set to <code>0</code> for unconstrained.'
 	},
 	{
+		name: 'upscale',
+		default: 'false',
+		description:
+			'Enlarge a small image, up to 2x, with an AI model on our own servers. On its own it doubles the size; with <code>width</code>, <code>height</code> or <code>sizes</code> it lands on the size you ask for, never past 2x the source. Available on every plan at the normal cost. Accepts <code>1</code> or <code>true</code>.',
+		more: 'Without it, a size larger than the source is ignored and the image keeps its own size. Takes images up to about 2 megapixels, measured after <code>region</code>; a larger one is a <code>413</code> unless the size you asked for needed no enlarging. Cleans up JPEG artifacts as it goes, but cannot bring back detail that is not there: very small lettering stays unreadable. HDR is dropped. Check <code>X-Mochify-Upscale</code>: <code>2x</code> or <code>not-needed</code>. The model is <a href="https://github.com/Phhofm/models/releases/tag/2xNomosUni_span_multijpg" target="_blank" rel="noopener noreferrer">2xNomosUni_span_multijpg</a> by Philip Hofmann, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.'
+	},
+	{
 		name: 'quality',
 		default: 'auto',
 		description:
@@ -349,6 +356,11 @@ export const squishResponse = [
 		name: 'X-Mochify-Quantize',
 		description:
 			'Present for a <code>png</code> output when <code>quantize</code> or <code>targetBytes</code> was requested. <code>true</code> means the returned PNG is a reduced palette (lossy); <code>false</code> means it is pixel-exact. With only <code>targetBytes</code>, <code>false</code> means the lossless encode already fit. For a multi-variant ZIP, <code>true</code> if any <code>png</code> entry was quantized.'
+	},
+	{
+		name: 'X-Mochify-Upscale',
+		description:
+			'Sent when <code>upscale</code> was set. <code>2x</code>: the image was enlarged, then resized to the size you asked for. <code>not-needed</code>: it already had the pixels.'
 	},
 	{
 		name: 'X-Mochify-Crop',
@@ -838,6 +850,52 @@ export const checkTokensFields = [
 	}
 ];
 
+/** @type {Param[]} */
+export const generateParams = [
+	{
+		name: 'prompt',
+		description:
+			'What to draw, up to 2,000 bytes. Required. Only this text is sent to the image model (Google Nano Banana 3).'
+	},
+	{
+		name: 'aspect',
+		default: '1:1',
+		description: 'Shape of the image. Any value outside the list falls back to <code>1:1</code>.',
+		valuesNote:
+			'One of: <code>1:1</code> · <code>2:3</code> · <code>3:2</code> · <code>3:4</code> · <code>4:3</code> · <code>4:5</code> · <code>5:4</code> · <code>9:16</code> · <code>16:9</code> · <code>21:9</code>'
+	},
+	{
+		name: 'formats',
+		description:
+			'Array of up to 5 formats to export: <code>jpg</code>, <code>png</code>, <code>webp</code>, <code>avif</code>, <code>jxl</code>. Leave it out to keep the format the model returned.'
+	},
+	{
+		name: 'sizes',
+		description:
+			'Array of up to 6 widths, as <code>[{ "width": 1200 }]</code>. Leave it out for full resolution. A width larger than the generated image is capped at its full size.'
+	}
+];
+
+export const generateNotes = [
+	'Costs <strong>5 credits plus 1 per file you ask for</strong> (formats × sizes, at least 1), refunded if it fails. The untouched original is included at no extra cost when you ask for any export.',
+	'Needs an account. Free and Day Pass include up to 4 AI images (these and <code>generate=background</code> together) per month or per pass, made at 1K. Seller, Pro and Growth are limited only by credits, at 2K.',
+	'Allow up to 90 seconds.'
+];
+
+export const generateResponse = [
+	{
+		name: 'Body',
+		description:
+			'A ZIP: <code>original.png</code>, exactly as the model returned it (the extension follows its format), plus one file per format and size, named by width, such as <code>1200w.webp</code>.'
+	},
+	{ name: 'X-Latency-Ms', description: 'Processing time in milliseconds.' },
+	{
+		name: 'X-Mochify-Limit',
+		description:
+			'On a <code>429</code>, which allowance ran out: <code>ai-images</code> or <code>credits</code>.'
+	}
+];
+
 export const endpoints = [
 	{
 		id: 'squish',
@@ -851,11 +909,32 @@ export const endpoints = [
 		examples: squishExamples
 	},
 	{
+		id: 'generate',
+		method: 'POST',
+		path: '/v1/generate',
+		summary:
+			'Create an image from a text prompt. Send a JSON body; returns a ZIP. To put a photo you already have on an AI-generated scene, use <code>generate=background</code> on <code>/v1/squish</code> instead.',
+		params: generateParams,
+		notes: generateNotes,
+		response: generateResponse,
+		examples: [
+			{
+				label: 'cURL',
+				language: 'bash',
+				code: `curl -X POST "https://api.mochify.app/v1/generate" \\
+  -H "Authorization: Bearer mchy_your_api_key" \\
+  -H "Content-Type: application/json" \\
+  -d '{"prompt":"a ceramic mug on a linen tablecloth, soft window light","aspect":"4:5","formats":["webp"],"sizes":[{"width":1200}]}' \\
+  -o generated.zip`
+			}
+		]
+	},
+	{
 		id: 'pdf',
 		method: 'POST',
 		path: '/v1/pdf',
 		summary:
-			'The PDF toolkit. A single endpoint with five operations, selected with <code>?op=</code>. Four of them take a PDF as the raw request body; <code>op=create</code> takes images and produces one.',
+			'The PDF toolkit. A single endpoint with six operations, selected with <code>?op=</code>. Four of them take a PDF as the raw request body; <code>op=merge</code> takes several PDFs and <code>op=create</code> takes images, and each produces one.',
 		ops: pdfOps,
 		params: pdfParams,
 		response: pdfResponseHeaders,

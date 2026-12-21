@@ -23,8 +23,8 @@
             examples: [
                 'Convert to WebP and AVIF at 1200px and 500px',
                 'Remove the background, transparent PNG',
-                'Square crop and optimize for eBay',
-                'Make it brighter and add clarity'
+                'Put it on a marble counter in soft morning light',
+                'Upscale to 1600px for eBay'
             ]
         },
         {
@@ -57,10 +57,10 @@
     <!-- canonical, og:image and twitter:image are injected by the root layout. -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mochify.app/flow" />
-    <meta property="og:description" content="Say what you need in plain English and Mochify does it: convert, resize, smart crop, remove backgrounds, rasterize PDF pages. No format pickers, no sliders." />
+    <meta property="og:description" content="Say what you need in plain English and Mochify does it: convert, resize, upscale, remove or replace backgrounds, rasterize PDF pages. No format pickers, no sliders." />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:description" content="Say what you need in plain English and Mochify does it: convert, resize, smart crop, remove backgrounds, rasterize PDF pages. No format pickers, no sliders." />
+    <meta name="twitter:description" content="Say what you need in plain English and Mochify does it: convert, resize, upscale, remove or replace backgrounds, rasterize PDF pages. No format pickers, no sliders." />
 
 </svelte:head>
 
@@ -84,7 +84,7 @@
         <header class="text-center mb-10">
             <p class="text-xs font-bold tracking-[0.18em] uppercase text-mochi-pink/80 mb-4">Images · Video · PDFs</p>
             <h1 class="font-heading text-4xl md:text-6xl font-black text-cocoa-ink leading-tight tracking-tight text-balance max-w-3xl mx-auto mb-3">Drop your files<span class="text-mochi-pink">.</span> <span class="text-mochi-pink">Tell us what you need<span class="text-cocoa-deep">.</span></span></h1>
-            <p class="text-base md:text-lg text-cocoa-milk max-w-2xl mx-auto leading-relaxed text-pretty">Convert, resize, crop, remove backgrounds, rasterize PDF pages or pull the audio out of a video. Just describe it. No format pickers, no quality sliders.</p>
+            <p class="text-base md:text-lg text-cocoa-milk max-w-2xl mx-auto leading-relaxed text-pretty">Convert, resize, crop, upscale, remove or replace backgrounds, rasterize PDF pages or pull the audio out of a video. Just describe it. No format pickers, no quality sliders.</p>
             <!-- Next to the tool, and in the HTML for every visitor. The locale
                  banner above renders only for a French browser preference, which
                  Googlebot does not send, so until this link existed /fr/flow had

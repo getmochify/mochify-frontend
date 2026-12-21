@@ -414,6 +414,8 @@
 		t.imagePlaceholders ?? [
 			'remove bg, avif and webp, 1200px, 800px…',
 			'Remove background, square crop, shopify…',
+			'Put it on a marble counter, soft light…',
+			'Upscale to 1600px…',
 			'avif and webp, 1200px, 800px, 500px…',
 			'Convert to webp, resize width 800px and 600px…',
 			'vinted, compress, 1080x1080 and 500px…'
@@ -702,6 +704,12 @@
 	// stops to ask; `acceptAiCost` is the one-shot answer for the next submit.
 	let aiCostOffer: { images: number; credits: number } | null = $state(null);
 	let acceptAiCost = false;
+	// "resize to 800" on a 500px image: nothing is enlarged unless asked, so the
+	// worker offers it (`upscaleOffer`). A single image stops here, uncharged; a
+	// batch runs at its original sizes and gets the hint in `sizeNote` instead.
+	let upscaleOffered: { edge?: number } | null = $state(null);
+	let acceptUpscale = false;
+	let sizeNote = $state('');
 
 	// A 429 on an AI image names what ran out (X-Mochify-Limit). More credits do
 	// not help a Day Pass that has used its AI images, so the modals differ.
@@ -1388,6 +1396,23 @@
 		submit();
 	}
 
+	function runUpscale() {
+		if (isProcessing || !upscaleOffered) return;
+		acceptUpscale = true;
+		posthog.capture('upscale_offer_accepted', { edge: upscaleOffered.edge ?? null });
+		upscaleOffered = null;
+		submit();
+	}
+
+	// "Keep original size": the same as "Compress anyway", minus the size.
+	function declineUpscale() {
+		if (isProcessing) return;
+		acceptDefaultPlan = true;
+		upscaleOffered = null;
+		posthog.capture('upscale_offer_declined');
+		submit();
+	}
+
 	function runAiBackgrounds() {
 		if (isProcessing || !aiCostOffer) return;
 		acceptAiCost = true;
@@ -1402,6 +1427,8 @@
 		acceptDefaultPlan = false;
 		const aiCostAccepted = acceptAiCost;
 		acceptAiCost = false;
+		const upscaleAccepted = acceptUpscale;
+		acceptUpscale = false;
 
 		// A prompt with no files attached can only mean one thing — generate a new
 		// image from scratch. Route it to the text-to-image "create" flow.
@@ -1533,6 +1560,8 @@
 		agentOutcomeKey = undefined;
 		skippedRequests = [];
 		noopOffered = false;
+		upscaleOffered = null;
+		sizeNote = '';
 		aiCostOffer = null;
 		signupCtaMode = 'quota';
 		failedFiles = [];
@@ -1742,11 +1771,13 @@
 			// as core's lossless=<list> (below), so "lossless JPEG XL and an AVIF"
 			// can be delivered as asked. Clients that do not say so (the CLI, the
 			// extension) keep the all-or-nothing `lossless` they understand.
+			// 'upscale': this client sends `upscale` on to core and shows the offer.
 			const nlpBody: Record<string, unknown> = {
 				prompt: prompt.trim(),
 				fileData: fileDetails,
-				features: ['lossless-formats']
+				features: ['lossless-formats', 'upscale']
 			};
+			if (upscaleAccepted) nlpBody.upscale = true;
 			if (locale) nlpBody.locale = locale;
 			if (uploadMode === 'pdf') nlpBody.mode = 'pdf';
 			else if (uploadMode === 'video') nlpBody.mode = 'video';
@@ -1773,6 +1804,9 @@
 				agent_message?: string;
 				unsupported?: string[];
 				noop?: boolean;
+				upscaleOffer?: { files: number; edge?: number; ask?: boolean };
+				upscaleCapped?: number;
+				upscaleTooLarge?: number;
 				files?: {
 					name: string;
 					outputFormat?: string;
@@ -1801,6 +1835,32 @@
 					mode: nlpBody.mode ?? 'image',
 					count: skippedRequests.length
 				});
+			}
+
+			// Sizes that could not be had as asked. Worth a line of its own: the files
+			// come back looking like a success either way.
+			const offer = parsedData.upscaleOffer;
+			const notes: string[] = [];
+			if (parsedData.upscaleCapped)
+				notes.push('Upscaling stops at 2x, so this is as large as it goes.');
+			if (parsedData.upscaleTooLarge)
+				notes.push(
+					`${parsedData.upscaleTooLarge === 1 ? 'One image is' : `${parsedData.upscaleTooLarge} images are`} already over 2 megapixels, which is the limit for upscaling.`
+				);
+			if (offer && !offer.ask)
+				notes.push(
+					`${offer.files === 1 ? 'One image is' : `${offer.files} images are`} smaller than that and kept at original size. To enlarge, say "upscale to ${offer.edge ? `${offer.edge}px` : '2x'}".`
+				);
+			sizeNote = notes.join(' ');
+
+			// One image, asked for larger than it is. Ask rather than return it at a
+			// size nobody asked for: nothing has been charged at this point.
+			if (offer?.ask && !runDefault) {
+				agentOutcome = 'success';
+				agentOutcomeText = 'Nothing has been charged yet. Want it enlarged?';
+				upscaleOffered = { edge: offer.edge };
+				posthog.capture('upscale_offered', { edge: offer.edge ?? null });
+				return;
 			}
 
 			// Nothing to do. Stop before any upload is completed: the speculative
@@ -3003,6 +3063,8 @@
 					if (fileConfig.brightness != null && fileConfig.brightness !== 0)
 						sharedParams.append('brightness', String(fileConfig.brightness));
 					if (fileConfig.clarity) sharedParams.append('clarity', '1');
+					// Core enlarges up to 2x, then resizes to the width/height below.
+					if (fileConfig.upscale === true) sharedParams.append('upscale', '1');
 					// "blur the faces": core's own face detector finds them (no boxes
 					// needed, which is why this is the one redaction the parser can ask
 					// for). Fill is core's default; blur only when the prompt said so.
@@ -4423,6 +4485,27 @@
 						<p class="animate-fade-in mt-1 text-xs font-bold text-amber-700">
 							Skipped, not supported yet: {skippedRequests.join(', ')}
 						</p>
+					{/if}
+					{#if sizeNote}
+						<p class="animate-fade-in mt-1 text-xs font-bold text-amber-700">{sizeNote}</p>
+					{/if}
+					{#if upscaleOffered && !isProcessing}
+						<div class="animate-fade-in mt-2 flex flex-wrap gap-2">
+							<button
+								type="button"
+								onclick={runUpscale}
+								class="inline-flex items-center gap-1.5 rounded-xl bg-mochi-pink px-3 py-1.5 text-xs font-bold text-white transition-all hover:bg-mochi-pink-deep"
+							>
+								{upscaleOffered.edge ? `Upscale to ${upscaleOffered.edge}px` : 'Upscale 2x'}
+							</button>
+							<button
+								type="button"
+								onclick={declineUpscale}
+								class="inline-flex items-center gap-1.5 rounded-xl border border-pink-100 bg-white px-3 py-1.5 text-xs font-bold text-mochi-pink transition-all hover:bg-pink-50"
+							>
+								Keep original size
+							</button>
+						</div>
 					{/if}
 					{#if noopOffered && !isProcessing}
 						<button

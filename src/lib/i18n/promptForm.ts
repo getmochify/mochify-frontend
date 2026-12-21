@@ -65,6 +65,8 @@ export const EN_PROMPT_FORM_STRINGS: PromptFormStrings = {
 	imagePlaceholders: [
 		'remove bg, avif and webp, 1200px, 800px…',
 		'Remove background, square crop, shopify…',
+		'Put it on a marble counter, soft light…',
+		'Upscale to 1600px…',
 		'avif and webp, 1200px, 800px, 500px…',
 		'Convert to webp, resize width 800px and 600px…',
 		'vinted, compress, 1080x1080 and 500px…'

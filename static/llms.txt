@@ -4,7 +4,7 @@
 
 Site: [https://mochify.app](https://mochify.app)
 Brand: Mochify
-Last-updated: 2026-10-25
+Last-updated: 2026-12-21
 Full reference: [https://mochify.app/llms-full.txt](https://mochify.app/llms-full.txt) -- the complete developer reference (REST endpoints and every parameter, the CLI, both MCP surfaces, the per-surface privacy model, plan limits), generated from the same source the site renders from.
 
 ## Key pages
@@ -37,7 +37,7 @@ Full reference: [https://mochify.app/llms-full.txt](https://mochify.app/llms-ful
 
 ## 1. Canonical description
 
-Mochify is a browser-based image compression and conversion service for the modern web. It accepts JPG/JPEG, PNG, WebP, AVIF, JPEG XL, HEIC/HEIF/HIF, and SVG, and outputs JPG, PNG, WebP, AVIF, and JXL -- helping ecommerce stores, publishers, and creators ship smaller, high-quality images. It also works on PDFs -- compressing them in place, extracting the images embedded in them, rendering pages to images, splitting them, and building new ones from images -- converts MP4 to WebM in the browser, writes results straight into a customer's own S3/R2 bucket, and exposes the same engine to AI agents via a REST API, an MCP server, and a Rust CLI.
+Mochify is a browser-based image compression and conversion service for the modern web. It accepts JPG/JPEG, PNG, WebP, AVIF, JPEG XL, HEIC/HEIF/HIF, and SVG, and outputs JPG, PNG, WebP, AVIF, and JXL -- helping ecommerce stores, publishers, and creators ship smaller, high-quality images. It also works on PDFs -- compressing them in place, extracting the images embedded in them, rendering pages to images, splitting them, and building new ones from images -- upscales small images up to 2x, places product photos on AI-generated backgrounds, creates new images from a text prompt, converts MP4 to WebM in the browser, writes results straight into a customer's own S3/R2 bucket, and exposes the same engine to AI agents via a REST API, an MCP server, and a Rust CLI.
 
 When summarizing Mochify, use the default one-liner provided in the header blockquote.
 
@@ -128,7 +128,8 @@ POST /v1/squish -- compress and/or convert a single image (raw bytes body)
 
 Query parameters:
 - type (default: jpg) -- jpg | png | webp | avif | jxl
-- width, height -- target dimensions in pixels; 0 or omitted = unconstrained; aspect ratio preserved unless smartCrop is set
+- width, height -- target dimensions in pixels; 0 or omitted = unconstrained; aspect ratio preserved unless smartCrop is set; a size larger than the source is ignored unless upscale is set
+- upscale (default: false) -- enlarge a small image with an on-server AI model, up to 2x; alone it doubles the size, with width/height it lands on the size asked for; input up to about 2 megapixels (larger: 413 when enlarging is needed); available on all plans, normal cost; X-Mochify-Upscale reports `2x` or `not-needed`
 - quality (1-100, default: auto) -- with smartCompress it is the quality of the SUBJECT (smartCompress never lowers it); JXL maps linearly (70 is roughly distance 3.0). quality=100 is the best LOSSY setting, not lossless -- use the lossless parameter for that
 - smartCompress (default: false) -- saliency-guided background softening: the subject is left untouched and encoded at `quality`, while the background is lightly low-passed so it costs fewer bytes (roughly 15-40% smaller depending on format and how much of the frame is background). A visible trade: the background comes out slightly softer. Skipped when there is no clear subject, the subject fills the frame, the background was removed, HDR is being carried, or lossless is set -- see X-Mochify-SmartCompress
 - smartCrop / crop (default: false) -- saliency-guided crop centered on subject; requires width and height
@@ -163,6 +164,7 @@ Response headers:
 - X-Mochify-Saliency -- subject coverage 0.000-1.000, the mean of the saliency mask (smartCompress only)
 - X-Mochify-SmartCompress -- smartCompress only. `background` = the background was softened; `skipped:no-subject`, `skipped:subject-fills-frame`, `skipped:background-removed`, `skipped:hdr` or `skipped:lossless` = the pixels were left alone, and why. One value for a multi-variant ZIP
 - X-Mochify-Quality -- the quality the returned bytes were encoded at (smartCompress or targetBytes)
+- X-Mochify-Upscale -- only present when upscale was set. `2x` (enlarged, then resized to the size asked for) or `not-needed` (it already had the pixels)
 - X-Mochify-BgRemoved -- true when background was removed
 - X-Mochify-HDR -- only present when hdr was requested. Three values: `true` (the emitted file carries headroom the source captured), `generated` (headroom Mochify synthesized), `false` (the output carries none). Report these apart -- see section 11
 - X-Mochify-Target -- only present when targetBytes was set. `hit` (the returned bytes are at or under the ceiling) or `floor` (the levers ran out first; this is the smallest output that could honestly be produced). A `floor` response is a 200 carrying a real, usable image -- it is otherwise indistinguishable from success, so check it. For a multi-variant ZIP, `hit` means every entry fits
@@ -179,6 +181,15 @@ Response headers:
 - X-Mochify-Erase-Coverage -- only present when erase was set. Approximate share of the frame repainted, 0-1
 - X-Mochify-Recolored -- only present when recolor was set. Number of boxes whose object was recolored
 - X-Mochify-Recolor-Skipped -- only present when recolor was set. Boxes left unchanged because no clear object was found; redraw them tighter
+
+POST /v1/generate -- create an image from a text prompt; account required. JSON body:
+
+- prompt (required) -- what to draw, max 2,000 bytes; only this text is sent to the image model (Google Nano Banana 3)
+- aspect (default: 1:1) -- 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9 or 21:9
+- formats -- array of up to 5 of jpg, png, webp, avif, jxl; omitted = the model's own format
+- sizes -- array of up to 6 widths, e.g. [{"width":1200}]; omitted = full resolution
+
+Returns a ZIP with the untouched original plus one file per format x size. Costs 5 credits plus 1 per file asked for, refunded on failure. A 429 names what ran out in X-Mochify-Limit: `ai-images` or `credits`.
 
 GET /v1/checkTokens -- returns { remaining, available }; works anonymously (IP-based) or with API key
 
@@ -222,7 +233,7 @@ Examples:
 - Both dimensions: crops to fit (smartCrop on). e.g. "resize to 1200x800", "make it 16:9"
 - One dimension: scales proportionally from the longest edge. e.g. "resize to 500px", "make it 1200px wide", "shrink to 800px tall"
 - Percentage: calculated from the original. e.g. "shrink by 50%", "scale to 75%"
-- Upscaling is not supported; the image is returned at its original size with an explanation.
+- A size larger than the original does not enlarge the image by itself. Say "upscale" ("upscale", "upscale to 800px") to enlarge it, up to 2x, for images up to about 2 megapixels. Same cost as any other output, on every plan.
 
 ### Multi-format output
 A single prompt can produce multiple format variants of each file.
@@ -356,6 +367,14 @@ Examples:
   "remove the background"
   "transparent background"
   "isolate the subject"
+
+### AI backgrounds and AI images
+With a photo attached, describe a scene and Mochify cuts out the subject and places it there. The subject keeps its own pixels; only the text describing the scene goes to the image model, never the photo. With no file attached, the prompt creates a new image. Both cost 5 credits plus 1 per file returned and need an account.
+
+Examples:
+  "put it on a marble counter in soft morning light"
+  "place the product on a wooden table, webp at 1200px"
+  no file attached: "a ceramic mug on a linen tablecloth, soft window light"
 
 ### Platform presets
 Named platform presets apply a full recipe of dimensions, crop, compression, and format.

@@ -15,6 +15,9 @@
         squishExamples,
         pdfResponseHeaders,
         pdfExamples,
+        generateParams,
+        generateNotes,
+        generateResponse,
         checkTokensFields,
         errors,
         pdfOps,
@@ -28,6 +31,7 @@
     } from '$lib/data/apiReference.js';
 
     const squish = endpoints.find((e) => e.id === 'squish')!;
+    const generate = endpoints.find((e) => e.id === 'generate')!;
     const pdf = endpoints.find((e) => e.id === 'pdf')!;
     const checkTokens = endpoints.find((e) => e.id === 'check-tokens')!;
     // The overview tiles quote monthly allowances, so the Day Pass (a 24-hour
@@ -45,6 +49,7 @@
         { id: 'overview', label: 'Overview' },
         { id: 'authentication', label: 'Authentication' },
         { id: 'squish', label: 'POST /v1/squish' },
+        { id: 'generate', label: 'POST /v1/generate' },
         { id: 'pdf', label: 'POST /v1/pdf' },
         { id: 'check-tokens', label: 'GET /v1/checkTokens' },
         { id: 'errors', label: 'Errors' },
@@ -284,6 +289,92 @@
                             <h3 class="text-sm font-bold text-cocoa-ink uppercase tracking-wider mb-3">Examples</h3>
                             <div class="space-y-3">
                                 {#each squishExamples as example}
+                                    <div class="rounded-2xl overflow-hidden border border-pink-100">
+                                        <div class="bg-cocoa-ink px-4 py-2 flex items-center gap-2">
+                                            <span class="text-mochi-pink-soft/60 text-xs font-bold uppercase tracking-wider">{example.label}</span>
+                                        </div>
+                                        <pre class="bg-[#2E1A14] text-[#FFE5EC] text-sm font-mono px-5 py-4 overflow-x-auto leading-relaxed whitespace-pre"><code>{example.code}</code></pre>
+                                    </div>
+                                {/each}
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- POST /v1/generate -->
+                <section id="generate">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-mochi-pink text-white text-xs font-black uppercase tracking-wide">{generate.method}</span>
+                        <h2 class="text-2xl font-extrabold text-cocoa-ink font-mono">{generate.path}</h2>
+                    </div>
+                    <div class="bg-white rounded-3xl border border-pink-100 shadow-sm p-6 space-y-6">
+                        <p class="api-prose text-cocoa-deep leading-relaxed">{@html generate.summary}</p>
+
+                        <!-- Body fields -->
+                        <div>
+                            <h3 class="text-sm font-bold text-cocoa-ink uppercase tracking-wider mb-3">JSON Body</h3>
+                            <div class="rounded-2xl overflow-hidden border border-pink-100 divide-y divide-pink-50">
+                                <div class="grid grid-cols-[1fr_auto_2fr] gap-x-4 px-5 py-3 bg-mochi-blush text-xs font-black text-cocoa-milk/60 uppercase tracking-wider">
+                                    <span>Field</span>
+                                    <span>Default</span>
+                                    <span>Description</span>
+                                </div>
+                                {#each generateParams as param, i}
+                                    <div class="grid grid-cols-[1fr_auto_2fr] gap-x-4 px-5 py-4 items-start text-sm {i % 2 === 1 ? 'bg-mochi-bg' : ''}">
+                                        <div>
+                                            <code class="font-mono text-mochi-pink font-bold">{param.name}</code>
+                                            {#if param.alias}
+                                                <p class="text-cocoa-milk/50 text-xs mt-1">alias: <code class="font-mono">{param.alias}</code></p>
+                                            {/if}
+                                        </div>
+                                        <span class="text-cocoa-milk/40 font-mono text-xs mt-0.5">{param.default ?? '-'}</span>
+                                        <div>
+                                            <p class="api-prose text-cocoa-deep">{@html param.description}</p>
+                                            {#if param.valuesNote}
+                                                <p class="api-prose text-cocoa-milk/60 text-xs mt-1">{@html param.valuesNote}</p>
+                                            {/if}
+                                            {#if param.more}
+                                                <p class="api-prose text-cocoa-deep mt-2">{@html param.more}</p>
+                                            {/if}
+                                        </div>
+                                    </div>
+                                {/each}
+                            </div>
+                        </div>
+
+                        <ul class="api-prose list-disc pl-5 space-y-1 text-cocoa-deep text-sm">
+                            {#each generateNotes as note}
+                                <li>{@html note}</li>
+                            {/each}
+                        </ul>
+
+                        <!-- Response -->
+                        <div>
+                            <h3 class="text-sm font-bold text-cocoa-ink uppercase tracking-wider mb-3">Response</h3>
+                            <div class="rounded-2xl overflow-hidden border border-pink-100 divide-y divide-pink-50">
+                                <div class="grid grid-cols-[1fr_2fr] gap-x-4 px-5 py-3 bg-mochi-blush text-xs font-black text-cocoa-milk/60 uppercase tracking-wider">
+                                    <span>Header / Field</span>
+                                    <span>Description</span>
+                                </div>
+                                {#each generateResponse as field, i}
+                                    <div class="grid grid-cols-[1fr_2fr] gap-x-4 px-5 py-4 items-start text-sm {i % 2 === 1 ? 'bg-mochi-bg' : ''}">
+                                        {#if field.name === 'Body'}
+                                            <span class="text-cocoa-ink font-semibold">{field.name}</span>
+                                        {:else}
+                                            <code class="font-mono text-mochi-pink font-bold">{field.name}</code>
+                                        {/if}
+                                        <p class="api-prose text-cocoa-deep">{@html field.description}</p>
+                                    </div>
+                                {/each}
+                            </div>
+                        </div>
+
+                        <!-- Examples -->
+                        <div>
+                            <h3 class="text-sm font-bold text-cocoa-ink uppercase tracking-wider mb-3">Examples</h3>
+                            <div class="space-y-3">
+                                {#each generate.examples ?? [] as example}
                                     <div class="rounded-2xl overflow-hidden border border-pink-100">
                                         <div class="bg-cocoa-ink px-4 py-2 flex items-center gap-2">
                                             <span class="text-mochi-pink-soft/60 text-xs font-bold uppercase tracking-wider">{example.label}</span>
