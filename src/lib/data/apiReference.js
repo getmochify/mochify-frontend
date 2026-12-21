@@ -192,6 +192,17 @@ export const squishParams = [
 			'AI background removal. Output is PNG, WebP or AVIF with an alpha channel; JPEG outputs flatten to white. Available on every plan, including Free. Accepts <code>1</code> or <code>true</code>.'
 	},
 	{
+		name: 'generate',
+		description:
+			'<code>background</code> cuts out the subject and puts it on an AI-generated scene described by <code>genPrompt</code>. <code>shadow</code> cuts it out and adds a soft drop shadow (paid plans).',
+		more: 'An AI background uses <strong>5 credits plus 1 per output</strong>, refunded if it fails, and needs an account. Free and Day Pass include up to 4 AI images (backgrounds and <code>/v1/generate</code> together) per month or per pass, made at 1K; Seller, Pro and Growth are limited only by credits, at 2K. Only the text of <code>genPrompt</code> is sent to the image model, never your image: the subject keeps its own pixels and is placed on the finished scene. Allow up to 90 seconds. A <code>429</code> carries <code>X-Mochify-Limit</code>: <code>ai-images</code> or <code>credits</code>. Scenes are made by Google Nano Banana 3, which adds an invisible SynthID watermark to what it generates.'
+	},
+	{
+		name: 'genPrompt',
+		description:
+			'The scene for <code>generate=background</code>, up to 2,000 bytes. Describe the backdrop only, not the subject: <code>sunlit marble kitchen counter, soft morning light, empty foreground</code>. Required with <code>generate=background</code>.'
+	},
+	{
 		name: 'background',
 		default: 'white',
 		description:

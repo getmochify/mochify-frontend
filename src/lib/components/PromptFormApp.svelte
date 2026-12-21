@@ -685,8 +685,35 @@
 	let hitRateLimit: boolean = $state(false);
 	let showSignupCta: boolean = $state(false);
 	let showUpgradeCta: boolean = $state(false);
-	// Which copy the upgrade modal shows: quota exhaustion vs. gen-AI paywall.
-	let upgradeCtaMode: 'quota' | 'generate' | 'pdf' = $state('quota');
+	// Which copy the upgrade modal shows.
+	let upgradeCtaMode: 'quota' | 'ai_images' | 'ai_credits' | 'pdf' = $state('quota');
+	// The sign-up modal's copy: out of free images, or asking for an AI image,
+	// which needs an account whatever is left.
+	let signupCtaMode: 'quota' | 'ai' = $state('quota');
+
+	// What an AI image (a new image, or a generated background) adds to the one
+	// credit per file returned. Mirrors kAiCredits in core's helpers/GenImage.h.
+	const AI_CREDITS = 5;
+	const createCost = (p: { formats: string[]; sizes: unknown[] }) =>
+		AI_CREDITS + Math.max(1, p.formats.length) * Math.max(1, p.sizes.length);
+
+	// Several AI backgrounds at once cost enough to ask first. Set by the run that
+	// stops to ask; `acceptAiCost` is the one-shot answer for the next submit.
+	let aiCostOffer: { images: number; credits: number } | null = $state(null);
+	let acceptAiCost = false;
+
+	// A 429 on an AI image names what ran out (X-Mochify-Limit). More credits do
+	// not help a Day Pass that has used its AI images, so the modals differ.
+	function openLimitCta(signedIn: boolean, limit?: string | null, ai = false) {
+		if (!signedIn) {
+			signupCtaMode = ai ? 'ai' : 'quota';
+			showSignupCta = true;
+			return;
+		}
+		upgradeCtaMode = limit === 'ai-images' ? 'ai_images' : ai ? 'ai_credits' : 'quota';
+		showUpgradeCta = true;
+		if (ai) posthog.capture('ai_limit_shown', { plan: userPlan, limit: limit ?? 'credits' });
+	}
 	let failedFiles: { name: string; reason: string; key?: UploadErrorKey }[] = $state([]);
 	let victoryGlow: boolean = $state(false);
 
@@ -1162,7 +1189,7 @@
 
 	// POST the parsed create params to core, which generates once and returns a ZIP
 	// of the original + every format/size variant. Throws an Error carrying .status
-	// so callers can map 403 (paid feature) / 429 (out of tokens) to the right CTA.
+	// so callers can map 403 (no account) / 429 (`limit` says which) to the right CTA.
 	async function callGenerate(
 		jwt: string | null,
 		params: NonNullable<typeof createParams>
@@ -1178,12 +1205,13 @@
 		if (!res.ok) {
 			const message =
 				res.status === 403
-					? 'Image generation is a paid feature. Upgrade to use it.'
+					? 'AI images need a free account.'
 					: res.status === 429
-						? "You're out of tokens for now. They refill, or upgrade for more."
-						: 'Generation failed. Please try again.';
-			const err = new Error(message) as Error & { status?: number };
+						? 'Not enough left for an AI image.'
+						: 'Generation failed and nothing was charged. Please try again.';
+			const err = new Error(message) as Error & { status?: number; limit?: string | null };
 			err.status = res.status;
+			err.limit = res.headers.get('X-Mochify-Limit');
 			throw err;
 		}
 		return await res.blob();
@@ -1247,13 +1275,9 @@
 			posthog.capture('create_flow_regenerated', { outputs: generatedImages.length });
 		} catch (e) {
 			const status = (e as { status?: number })?.status;
-			if (status === 403) {
-				upgradeCtaMode = 'generate';
-				showUpgradeCta = true;
-			} else if (status === 429) {
-				if (jwt) showUpgradeCta = true;
-				else showSignupCta = true;
-			} else
+			if (status === 403 || status === 429)
+				openLimitCta(!!jwt && status === 429, (e as { limit?: string })?.limit, true);
+			else
 				showStatus(
 					'error',
 					e instanceof Error ? e.message : 'Generation failed. Please try again.'
@@ -1352,10 +1376,20 @@
 		submit();
 	}
 
+	function runAiBackgrounds() {
+		if (isProcessing || !aiCostOffer) return;
+		acceptAiCost = true;
+		posthog.capture('ai_background_cost_accepted', aiCostOffer);
+		aiCostOffer = null;
+		submit();
+	}
+
 	async function submit() {
 		if (!prompt.trim() || isProcessing) return;
 		const runDefault = acceptDefaultPlan;
 		acceptDefaultPlan = false;
+		const aiCostAccepted = acceptAiCost;
+		acceptAiCost = false;
 
 		// A prompt with no files attached can only mean one thing — generate a new
 		// image from scratch. Route it to the text-to-image "create" flow.
@@ -1416,15 +1450,16 @@
 		}
 		historyIndex = -1;
 
-		// Image generation is Pro-only — free, anonymous, day-pass, seller and growth
-		// users are all gated. Doing it here, before the thinking animation and NLP
-		// round trip, shows the upgrade CTA instantly instead of after fake progress.
-		// Unknown plans (userPlan still null) fall through — the backend 403 below
-		// stays the source of truth for who can generate.
-		if (isCreate && userPlan !== null && userPlan !== 'pro') {
-			upgradeCtaMode = 'generate';
-			showUpgradeCta = true;
+		// AI images are open to every account, but not to guests. Asked here, before
+		// the thinking animation and the parse, once we know there is no session;
+		// until then the backend's 403 is what decides.
+		if (isCreate && hasCheckedTokens && !isAuthenticated) {
+			openLimitCta(false, null, true);
 			posthog.capture('create_flow_gated', { plan: userPlan });
+			return;
+		}
+		if (isCreate && hasCheckedTokens && availableTokens < AI_CREDITS + 1) {
+			openLimitCta(true, 'credits', true);
 			return;
 		}
 
@@ -1440,7 +1475,7 @@
 
 		// Known-exhausted quota → wall immediately, before the thinking animation
 		// starts. Video is exempt (processed client-side, no core tokens) and
-		// create is covered by the pro gate above. The cached count can be stale,
+		// create is covered by the gate above. The cached count can be stale,
 		// so the in-flight pre-flight + 429 handling below remain the backstop.
 		if (
 			!isCreate &&
@@ -1486,6 +1521,8 @@
 		agentOutcomeKey = undefined;
 		skippedRequests = [];
 		noopOffered = false;
+		aiCostOffer = null;
+		signupCtaMode = 'quota';
 		failedFiles = [];
 		clearGenerated();
 
@@ -1555,8 +1592,10 @@
 				agentMessage = cd.agent_message || '';
 				const c = cd.create;
 				if (!c || c.blocked || !c.prompt) {
+					// The worker also blocks "convert to webp" with nothing attached, and
+					// its message asks for the files.
 					agentOutcome = 'error';
-					agentOutcomeText = "This request can't be generated.";
+					agentOutcomeText = 'No image was made and nothing was charged.';
 					posthog.capture('create_flow_blocked');
 					return;
 				}
@@ -1568,6 +1607,8 @@
 				};
 				posthog.capture('create_flow_submitted', {
 					authed: !!jwt,
+					plan: userPlan,
+					credits: createCost(createParams),
 					formats: createParams.formats.length,
 					sizes: createParams.sizes.length
 				});
@@ -1582,12 +1623,8 @@
 					onSuccess?.();
 				} catch (e) {
 					const status = (e as { status?: number })?.status;
-					if (status === 403) {
-						upgradeCtaMode = 'generate';
-						showUpgradeCta = true;
-					} else if (status === 429) {
-						if (jwt) showUpgradeCta = true;
-						else showSignupCta = true;
+					if (status === 403 || status === 429) {
+						openLimitCta(!!jwt && status === 429, (e as { limit?: string })?.limit, true);
 					} else {
 						agentOutcome = 'error';
 						agentOutcomeText = e instanceof Error ? e.message : 'Generation failed.';
@@ -2521,6 +2558,8 @@
 				return fmts * sizes;
 			};
 
+			const hasAiBackground = (item: any): boolean => item?.generate?.kind === 'background';
+
 			processPhase = 'uploading';
 			inputCount = files.length;
 			totalFiles = files.reduce(
@@ -2530,11 +2569,34 @@
 			// Second quota gate, now that the NLP parse revealed the true variant
 			// count: a multi-variant request is charged atomically (all-or-nothing),
 			// so surface the shortfall before any upload instead of a mid-run 429.
-			if (preflightRemaining < totalFiles) {
-				if (jwt) showUpgradeCta = true;
-				else showSignupCta = true;
+			const aiBackgrounds = files.filter((f, i) =>
+				hasAiBackground(fileMap[f.name] ?? fileArrayByIndex[i])
+			).length;
+			const totalCredits = totalFiles + aiBackgrounds * AI_CREDITS;
+			if (aiBackgrounds > 0 && !jwt) {
+				openLimitCta(false, null, true);
 				return;
 			}
+			if (preflightRemaining < totalCredits) {
+				openLimitCta(!!jwt, 'credits', aiBackgrounds > 0);
+				return;
+			}
+			// Nothing has been charged yet (that happens at complete), so stopping to
+			// ask costs the user only the click.
+			if (aiBackgrounds > 1 && !aiCostAccepted) {
+				aiCostOffer = { images: aiBackgrounds, credits: totalCredits };
+				agentOutcome = 'success';
+				agentOutcomeText = `${aiBackgrounds} AI backgrounds will use ${totalCredits} credits${
+					Number.isFinite(preflightRemaining) ? ` of the ${preflightRemaining} you have left` : ''
+				}. Nothing has been charged yet.`;
+				return;
+			}
+			if (aiBackgrounds > 0)
+				posthog.capture('ai_background_submitted', {
+					plan: userPlan,
+					images: aiBackgrounds,
+					credits: totalCredits
+				});
 			// Latch the destination once for the whole run: toggling the switch
 			// mid-flight must not split one batch across two destinations.
 			// Resolved once per run: the pill can only be on for a connected,
@@ -2542,6 +2604,13 @@
 			// change where half a batch lands.
 			const remoteDest = canSaveRemote && destination !== 'download' ? destination : null;
 			const bucketDest = remoteDest !== null;
+			// Bucket runs send one request per variant, and an AI background would
+			// then be a new paid-for scene each time, different in every format. Those
+			// files take the single fan-out request and download instead.
+			const fansOut = (item: any): boolean =>
+				variantCount(item) > 1 && (!bucketDest || hasAiBackground(item));
+			const uploadsFor = (item: any): number =>
+				bucketDest && !fansOut(item) ? variantCount(item) : 1;
 			// More than one output is always one ZIP. Separate downloads fired after
 			// async work trip the browser's "download multiple files" prompt, and a
 			// visitor who blocks it (Chrome remembers that per site) silently loses
@@ -2562,7 +2631,7 @@
 			// the denominator or the bar tops out short of 100% for the whole run.
 			let totalBytes = files.reduce(
 				(sum, f, i) =>
-					sum + f.size * (bucketDest ? variantCount(fileMap[f.name] ?? fileArrayByIndex[i]) : 1),
+					sum + f.size * uploadsFor(fileMap[f.name] ?? fileArrayByIndex[i]),
 				0
 			);
 			// Bytes already on the wire from the speculative pass. Seeding the
@@ -2806,6 +2875,7 @@
 										const e: any = new Error(message);
 										e.status = xhr.status;
 										e.errorKey = key;
+										e.limit = xhr.getResponseHeader('X-Mochify-Limit');
 										reject(e);
 									})();
 								}
@@ -2853,7 +2923,7 @@
 						// denominator so the remaining files can still reach 100%.
 						totalBytes -=
 							file.size *
-							(bucketDest ? variantCount(fileMap[file.name] ?? fileArrayByIndex[fileIdx]) : 1);
+							uploadsFor(fileMap[file.name] ?? fileArrayByIndex[fileIdx]);
 						posthog.capture('speculative_file_rejected');
 						continue;
 					}
@@ -2872,7 +2942,7 @@
 									'Skipped: this file was not included in the plan. Try again with fewer files.'
 							}
 						];
-						totalBytes -= file.size * (bucketDest ? variantCount(undefined) : 1);
+						totalBytes -= file.size * uploadsFor(undefined);
 						posthog.capture('flow_file_unplanned', {
 							planned: fileArray.length,
 							files: files.length
@@ -2908,7 +2978,8 @@
 					if (fileConfig.removeBackground) sharedParams.append('removeBackground', '1');
 					if (fileConfig.background)
 						sharedParams.append('background', String(fileConfig.background));
-					// Generative Magic Flow: forward the AI step (shadow now; background later).
+					// Generative Magic Flow: 'shadow' is local to core; 'background' has a
+					// scene made from genPrompt. The photo itself never goes to a model host.
 					if (fileConfig.generate?.kind) {
 						sharedParams.append('generate', String(fileConfig.generate.kind));
 						if (fileConfig.generate.prompt)
@@ -3021,7 +3092,7 @@
 
 					const totalVariants = formats.length * sizes.length;
 					if (totalVariants > 1) sizeComparable = false;
-					if (totalVariants > 1 && !bucketDest) {
+					if (fansOut(fileConfig)) {
 						// ── Multi-variant: ONE upload; core fans out server-side and
 						// returns a ZIP keyed by requested "{w}x{h}.{fmt}" entries. ──
 						// Deliberately skipped for bucket writes: the fan-out answers
@@ -3029,6 +3100,7 @@
 						// upload session at init, so one request can only name one
 						// object. Bucket runs fall through to the per-variant loop
 						// below, which uploads once per variant and names each write.
+						// AI backgrounds are the exception: see fansOut.
 						processPhase = 'uploading';
 						const MIME_BY_FMT: Record<string, string> = {
 							jpg: 'image/jpeg',
@@ -3113,8 +3185,7 @@
 							console.error(`Error squishing ${file.name} (${totalVariants} variants):`, e);
 							if (e?.status === 429) {
 								hitRateLimit = true;
-								if (jwt) showUpgradeCta = true;
-								else showSignupCta = true;
+								openLimitCta(!!jwt, e.limit, hasAiBackground(fileConfig));
 								break;
 							}
 							failedFiles = [
@@ -3201,8 +3272,7 @@
 								);
 								if (e?.status === 429) {
 									hitRateLimit = true;
-									if (jwt) showUpgradeCta = true;
-									else showSignupCta = true;
+									openLimitCta(!!jwt, e.limit, hasAiBackground(fileConfig));
 									break outer;
 								}
 								const variantLabel = [
@@ -4149,6 +4219,8 @@
 						{:else if bucketStored > 0}
 							Saved {bucketStored}
 							{bucketStored === 1 ? 'image' : 'images'} to {destinationName}
+						{:else if files.length === 0 && prompt.trim() && isAuthenticated}
+							No files: this makes a new AI image, {AI_CREDITS + 1} credits
 						{:else if files.length === 0}
 							{#if userPlan === 'free'}
 								<!-- "No files yet" gives way on a phone, and the line may wrap
@@ -4349,6 +4421,15 @@
 							Compress anyway
 						</button>
 					{/if}
+					{#if aiCostOffer && !isProcessing}
+						<button
+							type="button"
+							onclick={runAiBackgrounds}
+							class="animate-fade-in mt-2 inline-flex items-center gap-1.5 rounded-xl border border-pink-100 bg-white px-3 py-1.5 text-xs font-bold text-mochi-pink transition-all hover:bg-pink-50"
+						>
+							Make {aiCostOffer.images} backgrounds · {aiCostOffer.credits} credits
+						</button>
+					{/if}
 				</div>
 			</div>
 		</div>
@@ -4412,7 +4493,7 @@
 									d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
 								/>
 							</svg>
-							Regenerate
+							Regenerate{createParams ? ` · ${createCost(createParams)} credits` : ''}
 						</button>
 						<button
 							onclick={downloadAllGen}
@@ -4522,11 +4603,19 @@
 					<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
 				</svg>
 			</div>
-			{#if upgradeCtaMode === 'generate'}
-				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">Image generation is a Pro feature</h3>
+			{#if upgradeCtaMode === 'ai_images'}
+				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">
+					You've used your 4 {userPlan === 'day' ? 'Day Pass' : 'free'} AI images
+				</h3>
 				<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
-					Describe any image and Mochify will create it in every format and size you need. Upgrade
-					to unlock AI image generation.
+					Seller gives you up to 50 a month, in 2K instead of 1K. Compressing and converting still
+					work as normal with what you have left.
+				</p>
+			{:else if upgradeCtaMode === 'ai_credits'}
+				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">Not enough credits for that</h3>
+				<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
+					An AI image uses {AI_CREDITS} credits, plus 1 for each file you get back. Upgrade for more,
+					or wait for your allowance to reset.
 				</p>
 			{:else if upgradeCtaMode === 'pdf'}
 				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">PDF tools are on paid plans</h3>
@@ -4597,11 +4686,19 @@
 					<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
 				</svg>
 			</div>
-			<h3 class="mb-2 text-lg font-bold text-cocoa-ink">You've hit the free limit</h3>
-			<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
-				Without an account you get 3 free images per month. Create a free account for 25
-				images/month, or upgrade for even more.
-			</p>
+			{#if signupCtaMode === 'ai'}
+				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">Try AI images free</h3>
+				<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
+					Create a free account to make up to 4 AI images or backgrounds a month, from the same 25
+					free credits you compress with.
+				</p>
+			{:else}
+				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">You've hit the free limit</h3>
+				<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
+					Without an account you get 3 free images per month. Create a free account for 25
+					images/month, or upgrade for even more.
+				</p>
+			{/if}
 			<a
 				href={registerHref}
 				class="mb-3 block w-full rounded-2xl bg-gradient-to-br from-mochi-pink-light to-mochi-pink py-3 text-center font-black text-white shadow-lg shadow-pink-200/50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-pink-300/60"

@@ -80,7 +80,6 @@ export type PricingStrings = {
 	tblQueueStandard: string;
 	tblQueuePriority: string;
 	tblQueueTop: string;
-	tblSoon: string;
 	/** The 'not on this plan' cell. */
 	tblNotIncluded: string;
 	tblPdfFree: string;
@@ -183,7 +182,7 @@ export const EN_PRICING: PricingStrings = {
 		'<strong>75MB</strong> per file &amp; larger batches',
 		'No subscription, no signup needed'
 	],
-	opsNote: 'One image out = one image used, however many edits you make to it.',
+	opsNote: 'One image out = one image used, however many edits you make to it. AI images use 6.',
 	ctaSeller: 'Get Seller',
 	ctaPro: 'Get Pro',
 	ctaGrowth: 'Get Growth',
@@ -207,7 +206,7 @@ export const EN_PRICING: PricingStrings = {
 	tblBackgroundRemoval: 'Background removal',
 	tblMagicFlow: 'Magic Flow (plain-English prompts)',
 	tblEraseRecolor: 'Erase & recolor objects (beta)',
-	tblAiBackgrounds: 'AI backgrounds & shadows',
+	tblAiBackgrounds: 'AI images & backgrounds',
 	tblMcpApi: 'MCP & API access',
 	tblBatchUpload: 'Batch upload',
 	tblQueue: 'Processing queue',
@@ -220,7 +219,6 @@ export const EN_PRICING: PricingStrings = {
 	tblQueueStandard: 'Standard',
 	tblQueuePriority: 'Priority',
 	tblQueueTop: 'Top priority',
-	tblSoon: 'Soon',
 	// Was an em dash. content-ops proposed 'n/a' in handoff spec Appendix B-4 so
 	// that a whole-page em-dash scan would mean something, nobody objected, and it
 	// sat unapplied until handoff 2026-09-24 E3 asked for zero em dashes in this
@@ -233,7 +231,7 @@ export const EN_PRICING: PricingStrings = {
 	faqs: (dayPassPrice) => [
 		{
 			q: 'What counts as one image?',
-			a: 'Each image we hand back uses one from your monthly allowance. Compressing, converting, resizing, or any combination of those on a single file is one image. Asking for several formats or sizes of the same file returns several images, so each one counts: WebP and AVIF at two widths is four. Batch uploads count one per file.'
+			a: 'Each image we hand back uses one from your monthly allowance. Compressing, converting, resizing, or any combination of those on a single file is one image. Asking for several formats or sizes of the same file returns several images, so each one counts: WebP and AVIF at two widths is four. Batch uploads count one per file. AI is the exception: a new AI image or an AI background uses 5 extra, so 6 for one file.'
 		},
 		{
 			q: 'Do unused images roll over?',

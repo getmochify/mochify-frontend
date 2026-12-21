@@ -80,7 +80,7 @@ export const JA_PRICING: PricingStrings = {
 		'1ファイル<strong>75MB</strong>、まとめて処理も可能',
 		'契約も登録手続きも不要'
 	],
-	opsNote: '出力した画像1枚 = 1枚分。1枚にどれだけ編集を加えても変わりません。',
+	opsNote: '出力した画像1枚 = 1枚分。1枚にどれだけ編集を加えても変わりません。AI画像は6枚分です。',
 	ctaSeller: 'Sellerを選ぶ',
 	ctaPro: 'Proを選ぶ',
 	ctaGrowth: 'Growthを選ぶ',
@@ -105,7 +105,7 @@ export const JA_PRICING: PricingStrings = {
 	tblBackgroundRemoval: '背景の削除',
 	tblMagicFlow: 'Magic Flow（普段の言葉で指示）',
 	tblEraseRecolor: 'オブジェクトの消去・色変更（ベータ）',
-	tblAiBackgrounds: 'AIによる背景と影',
+	tblAiBackgrounds: 'AIによる画像と背景',
 	tblMcpApi: 'MCP・APIの利用',
 	tblBatchUpload: 'まとめてアップロード',
 	tblQueue: '処理キュー',
@@ -118,7 +118,6 @@ export const JA_PRICING: PricingStrings = {
 	tblQueueStandard: '標準',
 	tblQueuePriority: '優先',
 	tblQueueTop: '最優先',
-	tblSoon: '近日対応',
 	tblNotIncluded: 'なし',
 	tblPdfFree: '画像→PDF、3ページ',
 	tblPdfUnlimited: '✓ 最大200ページ',
@@ -127,7 +126,7 @@ export const JA_PRICING: PricingStrings = {
 	faqs: (dayPassPrice) => [
 		{
 			q: '1枚としてカウントされるのはどの操作ですか？',
-			a: 'お返しした画像1枚につき、1か月の枚数から1枚分が使われます。1つのファイルを圧縮、変換、リサイズしても、それらを組み合わせても、1枚です。同じファイルから複数の形式や複数のサイズを指定した場合は、書き出される画像の数だけカウントされます。WebPとAVIFを2つの幅で指定すれば4枚です。まとめてアップロードした場合は、1ファイルにつき1枚です。'
+			a: 'お返しした画像1枚につき、1か月の枚数から1枚分が使われます。1つのファイルを圧縮、変換、リサイズしても、それらを組み合わせても、1枚です。同じファイルから複数の形式や複数のサイズを指定した場合は、書き出される画像の数だけカウントされます。WebPとAVIFを2つの幅で指定すれば4枚です。まとめてアップロードした場合は、1ファイルにつき1枚です。ただしAIは例外です。AIによる新しい画像や背景は5枚分多く使うため、1ファイルで6枚分になります。'
 		},
 		{
 			q: '使わなかった枚数は翌月に繰り越せますか？',

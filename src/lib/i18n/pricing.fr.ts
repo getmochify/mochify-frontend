@@ -84,7 +84,7 @@ export const FR_PRICING: PricingStrings = {
 		'<strong>75 Mo</strong> par fichier et des lots plus grands',
 		'Sans abonnement, sans inscription'
 	],
-	opsNote: 'Une image produite = une image décomptée, quel que soit le nombre de retouches.',
+	opsNote: 'Une image produite = une image décomptée, quel que soit le nombre de retouches. Une image par IA en utilise 6.',
 	ctaSeller: 'Choisir Seller',
 	ctaPro: 'Choisir Pro',
 	ctaGrowth: 'Choisir Growth',
@@ -109,7 +109,7 @@ export const FR_PRICING: PricingStrings = {
 	tblBackgroundRemoval: 'Détourage du fond',
 	tblMagicFlow: 'Magic Flow (instructions en langage courant)',
 	tblEraseRecolor: 'Effacer et recolorer des objets (bêta)',
-	tblAiBackgrounds: 'Fonds et ombres par IA',
+	tblAiBackgrounds: 'Images et fonds par IA',
 	tblMcpApi: 'Accès MCP et API',
 	tblBatchUpload: 'Envoi par lot',
 	tblQueue: "File d'attente",
@@ -122,7 +122,6 @@ export const FR_PRICING: PricingStrings = {
 	tblQueueStandard: 'Standard',
 	tblQueuePriority: 'Prioritaire',
 	tblQueueTop: 'Prioritaire absolue',
-	tblSoon: 'Bientôt',
 	tblNotIncluded: 'non',
 	tblPdfFree: 'images→PDF, 3 pages',
 	tblPdfUnlimited: "✓ jusqu'à 200 pages",
@@ -131,7 +130,7 @@ export const FR_PRICING: PricingStrings = {
 	faqs: (dayPassPrice) => [
 		{
 			q: "Qu'est-ce qui compte pour une image ?",
-			a: 'Chaque image que nous vous renvoyons est décomptée de votre quota mensuel. Compresser, convertir, redimensionner, ou toute combinaison de ces opérations sur un même fichier, compte pour une image. Demander plusieurs formats ou plusieurs tailles du même fichier renvoie plusieurs images, et chacune compte : WebP et AVIF en deux largeurs font quatre. Les envois par lot comptent une image par fichier.'
+			a: 'Chaque image que nous vous renvoyons est décomptée de votre quota mensuel. Compresser, convertir, redimensionner, ou toute combinaison de ces opérations sur un même fichier, compte pour une image. Demander plusieurs formats ou plusieurs tailles du même fichier renvoie plusieurs images, et chacune compte : WebP et AVIF en deux largeurs font quatre. Les envois par lot comptent une image par fichier. L’IA fait exception : une nouvelle image ou un fond créé par IA en utilise 5 de plus, soit 6 pour un fichier.'
 		},
 		{
 			q: 'Les images non utilisées sont-elles reportées ?',

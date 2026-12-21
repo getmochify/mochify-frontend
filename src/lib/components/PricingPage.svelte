@@ -700,21 +700,10 @@
 							</tr>
 							<tr>
 								<td class="px-6 py-4 text-cocoa-deep">{t.tblAiBackgrounds}</td>
-								<td class="px-6 py-4 text-center font-black text-cocoa-deep/30"
-									>{t.tblNotIncluded}</td
-								>
-								<td
-									class="px-6 py-4 text-center text-[11px] font-bold tracking-wide text-mochi-pink/70 uppercase"
-									>{t.tblSoon}</td
-								>
-								<td
-									class="px-6 py-4 text-center text-[11px] font-bold tracking-wide text-mochi-pink/70 uppercase"
-									>{t.tblSoon}</td
-								>
-								<td
-									class="px-6 py-4 text-center text-[11px] font-bold tracking-wide text-mochi-pink/70 uppercase"
-									>{t.tblSoon}</td
-								>
+								<td class="px-6 py-4 text-center text-xs text-cocoa-deep/50">{t.tblPerMonth(4)}</td>
+								<td class="px-6 py-4 text-center text-xs font-semibold text-cocoa-deep">{t.tblPerMonth(50)}</td>
+								<td class="px-6 py-4 text-center text-xs font-semibold text-cocoa-deep">{t.tblPerMonth(200)}</td>
+								<td class="px-6 py-4 text-center text-xs font-semibold text-cocoa-deep">{t.tblPerMonth(833)}</td>
 							</tr>
 							<tr>
 								<td class="px-6 py-4 text-cocoa-deep">{t.tblMcpApi}</td>

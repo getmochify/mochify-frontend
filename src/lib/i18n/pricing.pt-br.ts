@@ -81,7 +81,7 @@ export const PT_BR_PRICING: PricingStrings = {
 		'<strong>75 MB</strong> por arquivo e lotes maiores',
 		'Sem assinatura e sem cadastro'
 	],
-	opsNote: 'Uma imagem entregue = uma imagem da sua cota, não importa quantas edições você faça nela.',
+	opsNote: 'Uma imagem entregue = uma imagem da sua cota, não importa quantas edições você faça nela. Imagens com IA usam 6.',
 	ctaSeller: 'Escolher o Seller',
 	ctaPro: 'Escolher o Pro',
 	ctaGrowth: 'Escolher o Growth',
@@ -106,7 +106,7 @@ export const PT_BR_PRICING: PricingStrings = {
 	tblBackgroundRemoval: 'Remoção de fundo',
 	tblMagicFlow: 'Magic Flow (pedidos com suas palavras)',
 	tblEraseRecolor: 'Apagar e recolorir objetos (beta)',
-	tblAiBackgrounds: 'Fundos e sombras com IA',
+	tblAiBackgrounds: 'Imagens e fundos com IA',
 	tblMcpApi: 'Acesso a MCP e API',
 	tblBatchUpload: 'Envio em lote',
 	tblQueue: 'Fila de processamento',
@@ -119,7 +119,6 @@ export const PT_BR_PRICING: PricingStrings = {
 	tblQueueStandard: 'Padrão',
 	tblQueuePriority: 'Prioritária',
 	tblQueueTop: 'Prioridade máxima',
-	tblSoon: 'Em breve',
 	tblNotIncluded: 'não',
 	tblPdfFree: 'imagens→PDF, 3 páginas',
 	tblPdfUnlimited: '✓ até 200 páginas',
@@ -128,7 +127,7 @@ export const PT_BR_PRICING: PricingStrings = {
 	faqs: (dayPassPrice) => [
 		{
 			q: 'O que conta como uma imagem?',
-			a: 'Cada imagem que devolvemos usa uma da sua cota mensal. Comprimir, converter, redimensionar, ou qualquer combinação dessas operações no mesmo arquivo, conta como uma imagem. Pedir vários formatos ou vários tamanhos do mesmo arquivo devolve várias imagens, e cada uma conta: WebP e AVIF em duas larguras são quatro. Envios em lote contam uma por arquivo.'
+			a: 'Cada imagem que devolvemos usa uma da sua cota mensal. Comprimir, converter, redimensionar, ou qualquer combinação dessas operações no mesmo arquivo, conta como uma imagem. Pedir vários formatos ou vários tamanhos do mesmo arquivo devolve várias imagens, e cada uma conta: WebP e AVIF em duas larguras são quatro. Envios em lote contam uma por arquivo. A IA é a exceção: uma imagem nova ou um fundo criado com IA usa 5 a mais, ou seja, 6 por arquivo.'
 		},
 		{
 			q: 'As imagens que eu não usar acumulam para o mês seguinte?',

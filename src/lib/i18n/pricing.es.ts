@@ -81,7 +81,7 @@ export const ES_PRICING: PricingStrings = {
 		'<strong>75 MB</strong> por archivo y lotes más grandes',
 		'Sin suscripción y sin registro'
 	],
-	opsNote: 'Una imagen entregada = una imagen de tu cuota, sin importar cuántos cambios le hagas.',
+	opsNote: 'Una imagen entregada = una imagen de tu cuota, sin importar cuántos cambios le hagas. Las imágenes con IA usan 6.',
 	ctaSeller: 'Elegir Seller',
 	ctaPro: 'Elegir Pro',
 	ctaGrowth: 'Elegir Growth',
@@ -106,7 +106,7 @@ export const ES_PRICING: PricingStrings = {
 	tblBackgroundRemoval: 'Quitar el fondo',
 	tblMagicFlow: 'Magic Flow (instrucciones con tus propias palabras)',
 	tblEraseRecolor: 'Borrar y recolorear objetos (beta)',
-	tblAiBackgrounds: 'Fondos y sombras con IA',
+	tblAiBackgrounds: 'Imágenes y fondos con IA',
 	tblMcpApi: 'Acceso a MCP y API',
 	tblBatchUpload: 'Subida por lotes',
 	tblQueue: 'Cola de procesamiento',
@@ -119,7 +119,6 @@ export const ES_PRICING: PricingStrings = {
 	tblQueueStandard: 'Estándar',
 	tblQueuePriority: 'Prioritaria',
 	tblQueueTop: 'Máxima prioridad',
-	tblSoon: 'Próximamente',
 	tblNotIncluded: 'no',
 	tblPdfFree: 'imágenes→PDF, 3 páginas',
 	tblPdfUnlimited: '✓ hasta 200 páginas',
@@ -128,7 +127,7 @@ export const ES_PRICING: PricingStrings = {
 	faqs: (dayPassPrice) => [
 		{
 			q: '¿Qué cuenta como una imagen?',
-			a: 'Cada imagen que te devolvemos descuenta una de tu cuota mensual. Comprimir, convertir, redimensionar, o cualquier combinación de esas operaciones sobre un mismo archivo, cuenta como una imagen. Pedir varios formatos o varios tamaños del mismo archivo devuelve varias imágenes, y cada una cuenta: WebP y AVIF en dos anchos son cuatro. Las subidas por lotes cuentan una por archivo.'
+			a: 'Cada imagen que te devolvemos descuenta una de tu cuota mensual. Comprimir, convertir, redimensionar, o cualquier combinación de esas operaciones sobre un mismo archivo, cuenta como una imagen. Pedir varios formatos o varios tamaños del mismo archivo devuelve varias imágenes, y cada una cuenta: WebP y AVIF en dos anchos son cuatro. Las subidas por lotes cuentan una por archivo. La IA es la excepción: una imagen nueva o un fondo creado con IA usa 5 más, es decir, 6 por un archivo.'
 		},
 		{
 			q: '¿Las imágenes que no uso se acumulan para el mes siguiente?',

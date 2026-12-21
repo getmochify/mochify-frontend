@@ -168,6 +168,8 @@ interface RetryableXhrError extends Error {
 	// pipeline-classified finalize failure (e.g. corrupt-image) so the caller
 	// can drive telemetry/messaging off a stable slug.
 	rejectLabel?: string;
+	// Which allowance a 429 ran into (X-Mochify-Limit): 'ai-images' or 'credits'.
+	limit?: string;
 	// The server's own error body, kept so a 429 can say which limit refused it.
 	serverText?: string;
 	// Which section of the upload-error guide answers this failure. Set
@@ -386,6 +388,7 @@ function readResult(
 		const error: RetryableXhrError = new Error(message);
 		error.status = xhr.status;
 		error.rejectLabel = rejectLabel;
+		error.limit = xhr.getResponseHeader('X-Mochify-Limit') ?? undefined;
 		error.serverText = serverText?.slice(0, 200);
 		error.errorKey = key;
 		error.decoder = readDecoderHeader(xhr);
