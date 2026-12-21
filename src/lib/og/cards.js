@@ -575,6 +575,12 @@ export const cards = [
 		alt: 'Mochify bulk square image cropper'
 	},
 	{
+		path: '/solutions/enlarge-product-photos',
+		eyebrow: 'TOOL',
+		title: 'Enlarge Product Photos up to 2x - Free',
+		alt: 'Mochify product photo enlarger'
+	},
+	{
 		path: '/solutions/ebay-image-converter',
 		eyebrow: 'TOOL',
 		title: 'eBay Image Resizer and Converter - 1600px JPEG',

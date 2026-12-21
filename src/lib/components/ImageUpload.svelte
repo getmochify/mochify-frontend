@@ -150,7 +150,11 @@
 		targetBytes = 0,
 		// A number box with a KB / MB choice instead of a preset ceiling, for the
 		// general page. Overrides targetBytes.
-		showTargetInput = false
+		showTargetInput = false,
+		// Enlarge with core's model, up to 2x, for the enlarge page. Goes with
+		// resizeOptions: the first choice (0) is a plain 2x, the others are the
+		// long edge to reach. A photo already that size is resized down as usual.
+		upscale = false
 	} = props;
 	const uid = $props.id();
 	const resizeGroupName = `resize-${uid}`;
@@ -195,6 +199,35 @@
 				: 0
 			: targetBytes
 	);
+	// Core's cap (Upscale.h kMaxPixels). Checked here first so an oversized photo
+	// is not uploaded only to be refused; core still decides for files whose size
+	// this browser cannot read (HEIC outside Safari).
+	const UPSCALE_MAX_PIXELS = 2_100_000;
+	function upscaleRefusal(w: number, h: number): string | null {
+		if (!w || !h || w * h <= UPSCALE_MAX_PIXELS) return null;
+		const enlarges = resizeTarget === 0 || (w < resizeTarget && h < resizeTarget);
+		if (!enlarges) return null;
+		return `This photo is ${w} x ${h}, and enlarging takes photos up to about 2 megapixels (1600 x 1300). It should already be big enough for most listings.`;
+	}
+	/** One line per finished file: what size it was and what it is now. */
+	let enlargeResults: string[] = $state([]);
+	async function enlargeLine(
+		name: string,
+		from: { width: number; height: number },
+		blob: Blob,
+		target: number
+	): Promise<string | null> {
+		const to = await outputDimensions(blob);
+		if (!to) return null;
+		const now = `${to.width} x ${to.height}`;
+		if (!from.width || !from.height) return `“${name}” is now ${now}.`;
+		const was = Math.max(from.width, from.height);
+		const is = Math.max(to.width, to.height);
+		if (is === was) return `“${name}” was already ${now}, so its size is unchanged.`;
+		const change = `“${name}”: ${from.width} x ${from.height} to ${now}.`;
+		if (is < was) return `${change} It was already bigger than that, so it was resized down.`;
+		return target > is + 1 ? `${change} That is 2x, the most it can be enlarged.` : change;
+	}
 	const targetInvalid = $derived(showTargetInput && targetCeiling < TARGET_MIN_BYTES);
 	// One line per output of the last run when a ceiling was set. `bytes` is
 	// the image itself (ImageUpload never asks for a ZIP or a bucket write), so
@@ -301,7 +334,8 @@
 	// the batch and file-size caps, which is why the batch-cap upsell has to
 	// offer Pro and cannot promise anything from signing up.
 	const BATCH_LIMIT_STANDARD = 3;
-	const BATCH_LIMIT_PAID = 25;
+	// 10 when enlarging: it is seconds of server time a photo, not a fraction of one.
+	const BATCH_LIMIT_PAID = $derived(upscale ? 10 : 25);
 
 	// ---- `free-batch-10` experiment -------------------------------------------
 	// Replays of guests who dropped 4-10 files (Dec 2026) showed them reading
@@ -1355,7 +1389,9 @@
 	// the user actually receives.
 	const outputLabel = $derived((imageType === 'jpeg' ? 'jpg' : imageType).toUpperCase());
 	const convertLabel = $derived(
-		`Convert ${stagedCount} image${stagedCount !== 1 ? 's' : ''} to ${outputLabel}`
+		upscale
+			? `Enlarge ${stagedCount} image${stagedCount !== 1 ? 's' : ''}`
+			: `Convert ${stagedCount} image${stagedCount !== 1 ? 's' : ''} to ${outputLabel}`
 	);
 
 	// ---- Queue copy (test arm) ---------------------------------------------
@@ -1699,6 +1735,7 @@
 		resultPose = null;
 		lastDownload = null;
 		if (!auto) targetResults = [];
+		if (!auto) enlargeResults = [];
 		allowanceTrim = null;
 		processPhase = 'uploading';
 		uploadPercent = 0;
@@ -1756,6 +1793,17 @@
 					const ALLOWED_FORMATS = new Set(['jpg', 'jpeg', 'png', 'webp', 'avif', 'jxl']);
 					const safeType = ALLOWED_FORMATS.has(imageType) ? imageType : 'jpg';
 
+					const sourceSize = upscale ? await getImagePreview(file) : undefined;
+					const runTarget = resizeTarget;
+					if (sourceSize) {
+						const refusal = upscaleRefusal(sourceSize.width, sourceSize.height);
+						if (refusal) {
+							const error: any = new Error(refusal);
+							error.errorKey = 'file_too_large';
+							throw error;
+						}
+					}
+
 					let blob: Blob;
 					// X-Mochify-Target-Scale, from whichever route answered.
 					let targetScale: number | undefined;
@@ -1780,6 +1828,7 @@
 							chunkedParams.width = String(resizeTarget);
 							chunkedParams.height = String(resizeTarget);
 						}
+						if (upscale) chunkedParams.upscale = '1';
 						if (targetCeiling) chunkedParams.targetBytes = String(targetCeiling);
 						if (queryParams)
 							new URLSearchParams(queryParams).forEach((v, k) => (chunkedParams[k] = v));
@@ -1933,6 +1982,7 @@
 										squishParams.set('width', String(resizeTarget));
 										squishParams.set('height', String(resizeTarget));
 									}
+									if (upscale) squishParams.set('upscale', '1');
 									if (targetCeiling) squishParams.set('targetBytes', String(targetCeiling));
 									if (queryParams)
 										new URLSearchParams(queryParams).forEach((v, k) => squishParams.append(k, v));
@@ -1956,6 +2006,10 @@
 							scale: targetScale,
 							...(await outputDimensions(blob))
 						};
+					if (sourceSize) {
+						const line = await enlargeLine(file.name, sourceSize, blob, runTarget);
+						if (line) enlargeResults = [...enlargeResults, line];
+					}
 					fileProgress[index].status = 'complete';
 				} catch (error: any) {
 					fileProgress[index].status = 'error';
@@ -1970,6 +2024,9 @@
 					} else {
 						fileProgress[index].error = error instanceof Error ? error.message : 'Unknown error';
 						fileProgress[index].errorKey = error?.errorKey;
+						// A mixed batch only says "1 failed" above, so give the reason too.
+						if (upscale && error?.errorKey === 'file_too_large')
+							enlargeResults = [...enlargeResults, `“${file.name}” was not enlarged. ${error.message}`];
 						fileProgress[index].errorDecoder = error?.decoder;
 						fileProgress[index].errorRejectLabel = error?.rejectLabel;
 						// After the last retry: can the browser still read the file at
@@ -1996,8 +2053,11 @@
 			const worker = async () => {
 				while (!hitRateLimit && nextFile < selectedFiles.length) await processFile(nextFile++);
 			};
+			// Core enlarges one tile at a time for everyone, so two photos in flight
+			// would finish no sooner and take a second place in that line.
+			const workers = upscale ? 1 : CONCURRENT_UPLOADS;
 			await Promise.all(
-				Array.from({ length: Math.min(CONCURRENT_UPLOADS, selectedFiles.length) }, worker)
+				Array.from({ length: Math.min(workers, selectedFiles.length) }, worker)
 			);
 
 			// A 429 is the allowance running out only if the balance agrees. A
@@ -2142,6 +2202,7 @@
 					),
 					format: imageType,
 					mascot_pose: resultPose,
+					...(upscale ? { upscale_target: resizeTarget || '2x' } : {}),
 					space_saved_bytes: totalOriginalSize - totalCompressedSize,
 					...(targetCeiling
 						? {
@@ -2489,6 +2550,7 @@
 		successMessage = '';
 		resultPose = null;
 		lastDownload = null;
+		enlargeResults = [];
 		targetResults = [];
 		unlockNote = '';
 		doneThisVisit = 0;
@@ -2805,7 +2867,7 @@
 					/>
 					<span
 						class="inline-block rounded-full border border-pink-100 px-3 py-1 text-xs font-bold text-cocoa-deep transition-colors peer-checked:border-mochi-pink peer-checked:bg-mochi-pink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-mochi-pink/40 peer-disabled:opacity-60 hover:border-mochi-pink/50"
-						>{opt === 0 ? 'Original' : opt}</span
+						>{opt === 0 ? (upscale ? '2x' : 'Original') : upscale ? `${opt.toLocaleString('en-US')}px` : opt}</span
 					>
 				</label>
 			{/each}
@@ -3521,6 +3583,9 @@
 					<p class="text-xs font-bold text-matcha-ink">{targetLine(r)}</p>
 				{/each}
 				<p class="text-xs font-bold text-matcha-ink">{successMessage}</p>
+				{#each enlargeResults as line, i (i)}
+					<p class="text-xs text-matcha-ink">{line}</p>
+				{/each}
 				{#each targetResults.filter((r) => r.bytes <= r.ceiling) as r, i (i)}
 					<p class="text-xs text-matcha-ink">{targetLine(r)}</p>
 				{/each}
@@ -3935,7 +4000,8 @@
 					     since all of them hold isLoading for the whole run. -->
 					<LazyMochi pose="squish" size={28} />
 					<span
-						>Converting {stagedCount} image{stagedCount !== 1 ? 's' : ''} to {outputLabel}…{#if queuedFiles.length > 0}
+						>{upscale ? 'Enlarging' : 'Converting'}
+							{stagedCount} image{stagedCount !== 1 ? 's' : ''}{upscale ? '' : ` to ${outputLabel}`}…{#if queuedFiles.length > 0}
 							({queuedFiles.length} queued){/if}</span
 					>
 

@@ -10,7 +10,7 @@
     const faqs = [
         {
             q: 'What is the best photo size for Vinted?',
-            a: "Vinted does not publish a recommended photo size, so there is no official answer. What its layout rewards is portrait: 3:4 at 1080×1440px fills the frame without letterboxing or unwanted cropping. Mochify automatically resizes and smart-crops your photos to 1080×1440px so your item fills the frame perfectly."
+            a: ["Vinted does not publish a recommended photo size, so there is no official answer. What its layout rewards is portrait: 3:4 at 1080×1440px fills the frame without letterboxing or unwanted cropping. Mochify automatically resizes and smart-crops your photos to 1080×1440px so your item fills the frame perfectly. If your photo is smaller than that, the ", { href: '/solutions/enlarge-product-photos', label: 'product photo enlarger' }, " can make it up to twice as big first."]
         },
         {
             q: 'What are Vinted\'s image requirements in 2026?',

@@ -720,7 +720,7 @@
 				near an edge, the crop window slides toward it as far as the frame allows. It is best effort,
 				not a guarantee: on an obvious subject against a clean background it lands where you would have
 				put it by hand, and on a busy scene with no clear focal point it returns the model's best estimate,
-				so review those. There is no upscaling, so the output never exceeds the source's pixel dimensions;
+				so review those. Cropping does not upscale, so the output never exceeds the source's pixel dimensions;
 				pick a square size your originals can actually support.
 			</p>
 

@@ -33,6 +33,7 @@
         'mp4-to-webm': 'MP4 to WebM',
         'webm-to-mp4': 'WebM to MP4',
         'ebay-image-converter': 'eBay Image Resizer and Converter',
+        'enlarge-product-photos': 'Enlarge Product Photos',
         'bulk-ai-square-cropper': 'Bulk Square Cropper',
         'sdr-to-hdr': 'SDR to HDR',
         'reduce-image-size-in-kb': 'Reduce Image Size in KB',

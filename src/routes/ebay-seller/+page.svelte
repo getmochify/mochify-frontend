@@ -1,7 +1,7 @@
 <script lang="ts">
     import Navigation from '$lib/components/Navigation.svelte';
     import Footer from '$lib/components/Footer.svelte';
-    import { faqSchema, type FaqItem } from '$lib/faq';
+    import { faqParts, faqSchema, type FaqItem } from '$lib/faq';
 
     // The visible accordion and the FAQPage schema are built from this one
     // array, so the two cannot drift: the page previously hand-wrote three
@@ -10,7 +10,7 @@
     const faqs = [
         {
             q: "What is the best photo size for eBay?",
-            a: "eBay's minimum is 500 by 500 pixels and it recommends about 1600 by 1600. Photos at 1600px look sharp on every device and give buyers room to zoom in. eBay also says 1:1 or 16:9 framing looks best. Ask Mochify for \"1600px, square crop\" and each photo comes back at that size with your item centered. A smaller original keeps its own size unless you ask for more: add \"upscale\" and Mochify enlarges it up to 2x."
+            a: ["eBay's minimum is 500 by 500 pixels and it recommends about 1600 by 1600. Photos at 1600px look sharp on every device and give buyers room to zoom in. eBay also says 1:1 or 16:9 framing looks best. Ask Mochify for \"1600px, square crop\" and each photo comes back at that size with your item centered. A smaller original keeps its own size unless you ask for more: add \"upscale\" and Mochify enlarges it up to 2x, or use the ", { href: '/solutions/enlarge-product-photos', label: 'product photo enlarger' }, "."]
         },
         {
             q: "What are eBay's photo requirements in 2026?",
@@ -209,7 +209,7 @@
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
                         </span>
                     </summary>
-                    <div class="px-6 pb-6 text-sm text-cocoa-deep leading-relaxed">{faq.a}</div>
+                    <div class="px-6 pb-6 text-sm text-cocoa-deep leading-relaxed">{#each faqParts(faq.a) as part}{#if typeof part === 'string'}{part}{:else}<a href={part.href} class="font-bold text-mochi-pink hover:text-mochi-pink-deep transition-colors">{part.label}</a>{/if}{/each}</div>
                 </details>
             {/each}
         </div>

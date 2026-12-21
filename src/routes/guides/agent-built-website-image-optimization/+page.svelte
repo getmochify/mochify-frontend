@@ -660,8 +660,8 @@ Never commit an original photo or a file over 300 KB.`;
 			<CodeCard filename="claude-code-prompt.txt" code={claudeCodePrompt} wrap />
 			<p class="mb-4">
 				The agent calls the tool once per output file; each call returns a path and the new size,
-				which is why it can write the report without you opening anything. Mochify never upscales
-				(an image displayed wider than its pixels comes back at its own size), and the local tool
+				which is why it can write the report without you opening anything. By default Mochify never
+				upscales (an image displayed wider than its pixels comes back at its own size), and the local tool
 				never overwrites: a name that already exists gets a numeric suffix, so the originals are
 				safe until you delete them in the next step.
 			</p>
@@ -864,7 +864,7 @@ Never commit an original photo or a file over 300 KB.`;
 						<h3>Process the set (Prompt 3)</h3>
 						<p>
 							From the chat seat for a handful, the local server for a repo, or the CLI/API for
-							hundreds. Mochify never upscales and the local tool never overwrites.
+							hundreds. By default Mochify never upscales, and the local tool never overwrites.
 						</p>
 					</li>
 					<li>

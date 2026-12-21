@@ -112,6 +112,16 @@ export const imageTools: SolutionTool[] = [
 		category: 'Product and marketplace'
 	},
 	{
+		name: 'Enlarge Product Photos',
+		slug: 'solutions/enlarge-product-photos',
+		desc: 'Make a photo that is too small for a listing up to 2x bigger, or set its long edge to 1,000 or 1,600 pixels.',
+		iconPaths: [
+			'M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6'
+		],
+		tag: 'AI Upscale',
+		category: 'Product and marketplace'
+	},
+	{
 		name: 'eBay Image Resizer and Converter',
 		slug: 'solutions/ebay-image-converter',
 		desc: "Resize to eBay's 1600px and convert any photo to JPEG.",

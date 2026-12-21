@@ -145,6 +145,15 @@ export function uploadErrorMessage(
 	}
 
 	if (status === 413) {
+		// Core's cap on enlarging. Matched on the body as well as the label, as
+		// for corrupt-image above.
+		if (rejectLabel === 'upscale-too-large' || text?.includes('upscale takes images up to')) {
+			const size = text?.match(/this one is (\d+)x(\d+)/);
+			return {
+				message: `This photo is ${size ? `${size[1]} x ${size[2]}` : 'too large'}, and enlarging takes photos up to about 2 megapixels (1600 x 1300). It should already be big enough for most listings.`,
+				key: 'file_too_large'
+			};
+		}
 		// This specific reason means the bomb-protection check couldn't parse the
 		// image header at all — in practice that's almost always an upload that
 		// didn't fully arrive (a dropped/flaky connection), not a bad file. The

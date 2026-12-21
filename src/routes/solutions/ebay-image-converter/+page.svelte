@@ -22,7 +22,11 @@
         },
         {
             q: 'Will it make small photos bigger?',
-            a: 'No. A photo that is already under 1600 pixels on its long edge keeps its size, because enlarging it would add pixels without adding detail. Only larger photos are scaled down.'
+            a: [
+                "No. A photo that is already under 1600 pixels on its long edge keeps its size, because enlarging it would add pixels without adding detail. Only larger photos are scaled down. If a photo is under eBay's 500 pixel minimum, use the ",
+                { href: '/solutions/enlarge-product-photos', label: 'product photo enlarger' },
+                ' first.'
+            ]
         },
         {
             q: 'Can I convert without resizing?',
@@ -173,7 +177,7 @@
                 <div class="space-y-4">
                     <h2 class="text-2xl font-extrabold text-cocoa-ink">eBay photo size: why 1600 pixels</h2>
                     <p class="leading-relaxed text-cocoa-deep">
-                        eBay asks for at least 500 x 500 pixels and recommends about 1600 x 1600, and says photos in a 1:1 or 16:9 ratio look best in listings and search (<a href="https://www.ebay.com/help/selling/listings/adding-pictures-listings?id=4148" target="_blank" rel="noopener noreferrer" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">eBay: Adding pictures to your listings</a>). This page resizes the long edge to 1600 pixels and keeps the photo's shape, so a portrait shot stays portrait and a landscape stays landscape. Nothing is enlarged: a photo already smaller than 1600 pixels keeps its size, because upscaling adds pixels without adding detail. A 1600-pixel JPEG is also far below eBay's 12MB limit per photo, even from a large camera sensor, and uploads quickly from a phone connection. For square listing photos, use the <a href="/solutions/bulk-ai-square-cropper" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">bulk square cropper</a>, which centers each crop on the item.
+                        eBay asks for at least 500 x 500 pixels and recommends about 1600 x 1600, and says photos in a 1:1 or 16:9 ratio look best in listings and search (<a href="https://www.ebay.com/help/selling/listings/adding-pictures-listings?id=4148" target="_blank" rel="noopener noreferrer" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">eBay: Adding pictures to your listings</a>). This page resizes the long edge to 1600 pixels and keeps the photo's shape, so a portrait shot stays portrait and a landscape stays landscape. Nothing is enlarged: a photo already smaller than 1600 pixels keeps its size, because upscaling adds pixels without adding detail. For a photo under the 500-pixel minimum, <a href="/solutions/enlarge-product-photos" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">enlarge it first</a>. A 1600-pixel JPEG is also far below eBay's 12MB limit per photo, even from a large camera sensor, and uploads quickly from a phone connection. For square listing photos, use the <a href="/solutions/bulk-ai-square-cropper" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">bulk square cropper</a>, which centers each crop on the item.
                     </p>
                 </div>
 
