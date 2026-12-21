@@ -273,7 +273,7 @@
     <p>The Customer agrees that the Supplier may sub-contract certain obligations under this DPA to the following Sub-processors:</p>
 
     <ul>
-        <li><strong>Cloudflare, Inc.</strong> — temporary storage of processed image outputs (for no more than approximately five minutes, after which they are automatically deleted) to enable delivery via short-lived download links, for images processed through the Supplier's Model Context Protocol (MCP) integration; and, for the optional AI features below, relaying requests to the AI provider and temporarily storing the generated image until the Supplier collects it.</li>
+        <li><strong>Cloudflare, Inc.</strong> — temporary storage of processed image outputs (for no more than approximately five minutes, after which they are automatically deleted) to enable delivery via short-lived download links, for images processed through the Supplier's Model Context Protocol (MCP) integration; and, for the optional AI features below, relaying requests to the AI provider and temporarily storing the generated image until the Supplier collects it; and running the image model that extends an image (Cloudflare Workers AI), which applies <em>only</em> where the Customer has turned on “Third-party AI features” for its account, and only to images it asks to extend. Images are resized and stripped of metadata before being sent.</li>
         <li><strong>Google LLC</strong>: generation of blended backgrounds and AI edits from an image. Applies <em>only</em> where the Customer has turned on “Third-party AI features” for its account, and only to images for which it requests a blended background or an AI edit. Images are resized and stripped of metadata before being sent.</li>
     </ul>
 

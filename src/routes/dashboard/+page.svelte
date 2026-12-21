@@ -729,8 +729,9 @@
 						</span>
 					</div>
 					<p class="mt-1 text-sm text-cocoa-milk/60">
-						Lets Mochify send a photo to Google's image model when you ask for a blended background
-						or an AI edit, such as removing an object.
+						Lets Mochify send a photo to an AI model when you ask for it: Google's image model for a
+						blended background or an AI edit (such as removing an object), and FLUX.2 on Cloudflare to
+						extend a photo wider or taller.
 						<strong class="font-bold text-cocoa-milk/80">Off by default.</strong> Your images are never
 						sent to a third-party AI provider without this, and you can turn it off anytime.
 					</p>
@@ -772,7 +773,7 @@
 			</div>
 			<p class="mt-3 text-xs text-cocoa-milk/40">
 				{aiOptin
-					? 'Only photos you ask to blend or edit are sent. Everything else stays on Mochify.'
+					? 'Only photos you ask to blend, edit or extend are sent. Everything else stays on Mochify.'
 					: "Your images stay on Mochify's own in-memory pipeline. AI backgrounds still work, using a cut-out of your product."}
 			</p>
 		</div>

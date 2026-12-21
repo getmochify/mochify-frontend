@@ -735,6 +735,13 @@
 	let upscaleOffered: { edge?: number } | null = $state(null);
 	let acceptUpscale = false;
 	let sizeNote = $state('');
+	// "16:9" on a portrait: a crop would keep less than 60% of it, so the worker
+	// offers to extend it with AI instead (`extendOffer`, core generate=extend).
+	// A single image stops here, uncharged; a batch is cropped and gets a hint.
+	// `acceptExtend` is the one-shot yes; `skipExtend` the one-shot "just crop".
+	let extendOffered: { shape: string } | null = $state(null);
+	let acceptExtend = false;
+	let skipExtend = false;
 
 	// Two ways to make an AI background. 'blend' sends the photo to Google's image
 	// model, which matches the light and shadow; 'exact' keeps the photo on our
@@ -742,7 +749,7 @@
 	// account's opt-in, and stops the plan to ask when it is off (`aiPhotoAsk`).
 	const AI_STYLE_KEY = 'mochify:aiBackground';
 	let aiStyle = $state<'blend' | 'exact'>('blend');
-	let aiPhotoAsk: 'blend' | 'edit' | null = $state(null);
+	let aiPhotoAsk: 'blend' | 'edit' | 'extend' | null = $state(null);
 	let savingAiOptin = $state(false);
 	function setAiStyle(style: 'blend' | 'exact') {
 		aiStyle = style;
@@ -1456,6 +1463,23 @@
 		submit();
 	}
 
+	function runExtend() {
+		if (isProcessing || !extendOffered) return;
+		acceptExtend = true;
+		posthog.capture('extend_offer_accepted', { shape: extendOffered.shape });
+		extendOffered = null;
+		submit();
+	}
+
+	// "Just crop": the plan the worker sent, without asking again.
+	function declineExtend() {
+		if (isProcessing || !extendOffered) return;
+		skipExtend = true;
+		posthog.capture('extend_offer_declined', { shape: extendOffered.shape });
+		extendOffered = null;
+		submit();
+	}
+
 	// "Keep original size": the same as "Compress anyway", minus the size.
 	function declineUpscale() {
 		if (isProcessing) return;
@@ -1485,11 +1509,13 @@
 		savingAiOptin = false;
 		if (!saved) {
 			agentOutcome = 'error';
-			agentOutcomeText = "That setting couldn't be saved. Nothing went to Google and nothing was charged. Try again.";
+			agentOutcomeText = `That setting couldn't be saved. Nothing went to ${kind === 'extend' ? 'the AI model' : 'Google'} and nothing was charged. Try again.`;
 			return;
 		}
 		posthog.capture('ai_thirdparty_optin_changed', { optin: true, source: 'flow', kind });
 		aiPhotoAsk = null;
+		// The yes to the extend was one-shot and spent on the run that asked.
+		if (kind === 'extend') acceptExtend = true;
 		submit();
 	}
 
@@ -1501,6 +1527,10 @@
 		posthog.capture('ai_photo_declined', { kind });
 		if (kind === 'blend') {
 			setAiStyle('exact');
+			submit();
+		} else if (kind === 'extend') {
+			// Nothing sent: the crop that was asked for runs instead.
+			skipExtend = true;
 			submit();
 		} else {
 			agentOutcome = null;
@@ -1525,6 +1555,10 @@
 		acceptAiCost = false;
 		const upscaleAccepted = acceptUpscale;
 		acceptUpscale = false;
+		const extendAccepted = acceptExtend;
+		acceptExtend = false;
+		const extendSkipped = skipExtend;
+		skipExtend = false;
 
 		// A prompt with no files attached can only mean one thing — generate a new
 		// image from scratch. Route it to the text-to-image "create" flow.
@@ -1657,6 +1691,7 @@
 		skippedRequests = [];
 		noopOffered = false;
 		upscaleOffered = null;
+		extendOffered = null;
 		sizeNote = '';
 		aiCostOffer = null;
 		aiPhotoAsk = null;
@@ -1871,13 +1906,21 @@
 			// extension) keep the all-or-nothing `lossless` they understand.
 			// 'upscale': this client sends `upscale` on to core and shows the offer.
 			// 'ai-photo': it can run AI blends and edits, and asks before the first.
+			// 'ai-extend': it can run generate=extend and shows `extendOffer`. Left
+			// out for the one run after "Just crop", so the offer is not made again.
 			const nlpBody: Record<string, unknown> = {
 				prompt: prompt.trim(),
 				fileData: fileDetails,
-				features: ['lossless-formats', 'upscale', 'ai-photo']
+				features: [
+					'lossless-formats',
+					'upscale',
+					'ai-photo',
+					...(extendSkipped ? [] : ['ai-extend'])
+				]
 			};
 			if (aiStyle === 'exact') nlpBody.aiPhoto = 'exact';
 			if (upscaleAccepted) nlpBody.upscale = true;
+			if (extendAccepted) nlpBody.extend = true;
 			if (locale) nlpBody.locale = locale;
 			if (uploadMode === 'pdf') nlpBody.mode = 'pdf';
 			else if (uploadMode === 'video') nlpBody.mode = 'video';
@@ -1905,7 +1948,8 @@
 				unsupported?: string[];
 				noop?: boolean;
 				upscaleOffer?: { files: number; edge?: number; ask?: boolean };
-				aiPhotoAsk?: 'blend' | 'edit';
+				extendOffer?: { files: number; shape: string; ask?: boolean };
+				aiPhotoAsk?: 'blend' | 'edit' | 'extend';
 				upscaleCapped?: number;
 				upscaleTooLarge?: number;
 				files?: {
@@ -1952,6 +1996,11 @@
 				notes.push(
 					`${offer.files === 1 ? 'One image is' : `${offer.files} images are`} smaller than that and kept at original size. To enlarge, say "upscale to ${offer.edge ? `${offer.edge}px` : '2x'}".`
 				);
+			const xOffer = parsedData.extendOffer;
+			if (xOffer && !xOffer.ask)
+				notes.push(
+					`A ${xOffer.shape} crop cuts away most of ${xOffer.files === 1 ? 'one image' : `${xOffer.files} images`}. To keep everything and fill the sides with AI instead, say "extend to ${xOffer.shape}".`
+				);
 			sizeNote = notes.join(' ');
 
 			// This would send the photo to Google and the account has not allowed that.
@@ -1963,8 +2012,22 @@
 				agentMessage =
 					aiPhotoAsk === 'blend'
 						? 'Before I make this background, one question.'
-						: 'Before I make this edit, I need your OK.';
+						: aiPhotoAsk === 'extend'
+							? 'Before I extend this, I need your OK.'
+							: 'Before I make this edit, I need your OK.';
 				posthog.capture('ai_photo_asked', { kind: aiPhotoAsk, plan: userPlan });
+				return;
+			}
+
+			// One image, asked for a shape it would mostly be cropped out of. Ask
+			// before cropping it: nothing has been charged at this point.
+			if (xOffer?.ask && !runDefault) {
+				agentMessage = `A ${xOffer.shape} crop would cut away most of this image.`;
+				agentOutcome = 'success';
+				agentOutcomeText =
+					'Nothing has been charged yet. Crop it, or keep all of it and let AI fill the sides?';
+				extendOffered = { shape: xOffer.shape };
+				posthog.capture('extend_offered', { shape: xOffer.shape });
 				return;
 			}
 
@@ -2747,9 +2810,9 @@
 
 			// The kinds that make a paid model call; 'shadow' is core's own.
 			const usesAi = (item: any): boolean =>
-				['background', 'blend', 'edit'].includes(item?.generate?.kind);
+				['background', 'blend', 'edit', 'extend'].includes(item?.generate?.kind);
 			const sendsPhoto = (item: any): boolean =>
-				item?.generate?.kind === 'blend' || item?.generate?.kind === 'edit';
+				['blend', 'edit', 'extend'].includes(item?.generate?.kind);
 
 			processPhase = 'uploading';
 			inputCount = files.length;
@@ -2795,7 +2858,10 @@
 				// The model answers at 1K or 2K whatever it was given, so a large photo
 				// comes back smaller. Say so rather than let it be found later.
 				const cap = ['seller', 'pro', 'growth'].includes(userPlan ?? '') ? 2048 : 1024;
+				// An extend keeps the photo's own pixels at full size, so not those.
 				const shrinks = aiPhotos.some((f) => {
+					if ((fileMap[f.name] ?? fileArrayByIndex[files.indexOf(f)])?.generate?.kind === 'extend')
+						return false;
 					const d = origDims[files.indexOf(f)];
 					return Math.max(d?.w ?? 0, d?.h ?? 0) > cap * 1.25;
 				});
@@ -4663,24 +4729,47 @@
 							</button>
 						</div>
 					{/if}
+					{#if extendOffered && !isProcessing}
+						<div class="animate-fade-in mt-2 flex flex-wrap gap-2" data-testid="extend-offer">
+							<button
+								type="button"
+								onclick={runExtend}
+								class="inline-flex items-center gap-1.5 rounded-xl bg-mochi-pink px-3 py-1.5 text-xs font-bold text-white transition-all hover:bg-mochi-pink-deep"
+							>
+								Extend with AI · {AI_CREDITS + 1} credits
+							</button>
+							<button
+								type="button"
+								onclick={declineExtend}
+								class="inline-flex items-center gap-1.5 rounded-xl border border-pink-100 bg-white px-3 py-1.5 text-xs font-bold text-mochi-pink transition-all hover:bg-pink-50"
+							>
+								Just crop to {extendOffered.shape}
+							</button>
+						</div>
+					{/if}
 					{#if aiPhotoAsk && !isProcessing}
 						<div class="animate-fade-in mt-2" data-testid="ai-photo-ask">
 							<p class="text-xs leading-relaxed font-bold text-cocoa-ink">
 								{aiPhotoAsk === 'blend'
 									? 'Can we send your photo to Google?'
-									: 'This needs to send your photo to Google'}
+									: aiPhotoAsk === 'extend'
+										? 'This needs an AI model to see your photo'
+										: 'This needs to send your photo to Google'}
 							</p>
 							<p class="mt-1 text-xs leading-relaxed text-cocoa-ink/80">
 								{aiPhotoAsk === 'blend'
 									? 'Google’s image model blends your product into the scene, with matching light and shadows. Or keep the product exact: we cut it out on our own servers and only your words go to Google.'
-									: 'Google’s image model makes the edit from your photo.'}
+									: aiPhotoAsk === 'extend'
+										? 'An image model on Cloudflare (FLUX.2 from Black Forest Labs) paints the new edges. Your own pixels are put back exactly as they were.'
+										: 'Google’s image model makes the edit from your photo.'}
 								Only send photos you have the right to share. We’ll remember this, and you can change it
 								in your
 								<a href="/dashboard" target="_blank" class="font-bold text-mochi-pink underline">dashboard</a>.
 								<a href="/privacy" target="_blank" class="font-bold text-mochi-pink underline">Privacy policy</a>
 							</p>
 							<p class="mt-1 text-xs font-bold text-cocoa-ink">
-								Paused: nothing has gone to Google and nothing has been charged.
+								Paused: nothing has gone to {aiPhotoAsk === 'extend' ? 'the model' : 'Google'} and nothing
+								has been charged.
 							</p>
 							<div class="mt-2 flex flex-wrap gap-2">
 								<button
@@ -4689,7 +4778,11 @@
 									disabled={savingAiOptin}
 									class="inline-flex items-center gap-1.5 rounded-xl bg-mochi-pink px-3 py-1.5 text-xs font-bold text-white transition-all hover:bg-mochi-pink-deep disabled:opacity-60"
 								>
-									{aiPhotoAsk === 'blend' ? 'Allow and blend' : 'Allow and edit'}
+									{aiPhotoAsk === 'blend'
+										? 'Allow and blend'
+										: aiPhotoAsk === 'extend'
+											? 'Allow and extend'
+											: 'Allow and edit'}
 								</button>
 								<button
 									type="button"
@@ -4697,7 +4790,11 @@
 									disabled={savingAiOptin}
 									class="inline-flex items-center gap-1.5 rounded-xl border border-pink-100 bg-white px-3 py-1.5 text-xs font-bold text-mochi-pink transition-all hover:bg-pink-50 disabled:opacity-60"
 								>
-									{aiPhotoAsk === 'blend' ? 'Keep product exact' : 'Don’t send it'}
+									{aiPhotoAsk === 'blend'
+										? 'Keep product exact'
+										: aiPhotoAsk === 'extend'
+											? 'Just crop it'
+											: 'Don’t send it'}
 								</button>
 							</div>
 						</div>
