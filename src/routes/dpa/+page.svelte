@@ -246,6 +246,7 @@
 
     <p><strong>Types of Personal Data:</strong></p>
     <ul>
+        <li>The content of uploaded images, where they show identifiable people.</li>
         <li>Image file metadata, which may incidentally include EXIF data such as geolocation, device identifiers, and photographer information embedded within uploaded image files.</li>
     </ul>
 
@@ -263,7 +264,7 @@
 
     <p>The Supplier also has the following technical and organisational measures in place:</p>
     <ul>
-        <li>Uploaded image files are processed entirely in-memory and are not retained after processing is complete, ensuring zero data persistence — with the sole exception of the Model Context Protocol (MCP) integration, where the processed <em>result</em> (never the original upload) is stored by a Sub-processor (see Schedule 3) for no more than approximately five minutes to enable delivery via a short-lived download link, after which it is automatically and permanently deleted.</li>
+        <li>Uploaded image files are processed entirely in-memory and are not retained after processing is complete, ensuring zero data persistence — except for the optional AI features described in Schedule 3, and for the Model Context Protocol (MCP) integration, where the processed <em>result</em> (never the original upload) is stored by a Sub-processor (see Schedule 3) for no more than approximately five minutes to enable delivery via a short-lived download link, after which it is automatically and permanently deleted.</li>
         <li>All data in transit is encrypted using HTTPS/TLS. Server access is restricted to authorised personnel only, with access controls and secure authentication in place.</li>
     </ul>
 
@@ -272,6 +273,9 @@
     <p>The Customer agrees that the Supplier may sub-contract certain obligations under this DPA to the following Sub-processors:</p>
 
     <ul>
-        <li><strong>Cloudflare, Inc.</strong> — temporary storage of processed image outputs (for no more than approximately five minutes, after which they are automatically deleted) to enable delivery via short-lived download links. Applies <em>only</em> to images processed through the Supplier's Model Context Protocol (MCP) integration; the standard web, API and CLI services use no Sub-processor for image data.</li>
+        <li><strong>Cloudflare, Inc.</strong> — temporary storage of processed image outputs (for no more than approximately five minutes, after which they are automatically deleted) to enable delivery via short-lived download links, for images processed through the Supplier's Model Context Protocol (MCP) integration; and, for the optional AI features below, relaying requests to the AI provider and temporarily storing the generated image until the Supplier collects it.</li>
+        <li><strong>Google LLC</strong>: generation of blended backgrounds and AI edits from an image. Applies <em>only</em> where the Customer has turned on “Third-party AI features” for its account, and only to images for which it requests a blended background or an AI edit. Images are resized and stripped of metadata before being sent.</li>
     </ul>
+
+    <p>Except as listed above, the web, API and CLI services use no Sub-processor for image data.</p>
 </ProseDocument>

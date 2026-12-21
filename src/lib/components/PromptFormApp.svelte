@@ -556,6 +556,11 @@
 			if (saved === 'bucket' && bucketConnected) destination = 'bucket';
 			else if (saved === 'drive' && driveConnected) destination = 'drive';
 		});
+		try {
+			if (localStorage.getItem(AI_STYLE_KEY) === 'exact') aiStyle = 'exact';
+		} catch {
+			// Storage blocked: blend stays the default.
+		}
 		if (rememberPrompts) promptHistory = loadPromptHistory();
 		getPlan().then((plan) => {
 			userPlan = plan;
@@ -710,6 +715,23 @@
 	let upscaleOffered: { edge?: number } | null = $state(null);
 	let acceptUpscale = false;
 	let sizeNote = $state('');
+
+	// Two ways to make an AI background. 'blend' sends the photo to Google's image
+	// model, which matches the light and shadow; 'exact' keeps the photo on our
+	// servers and puts a cut-out on a generated scene. The worker decides from the
+	// account's opt-in, and stops the plan to ask when it is off (`aiPhotoAsk`).
+	const AI_STYLE_KEY = 'mochify:aiBackground';
+	let aiStyle = $state<'blend' | 'exact'>('blend');
+	let aiPhotoAsk: 'blend' | 'edit' | null = $state(null);
+	let savingAiOptin = $state(false);
+	function setAiStyle(style: 'blend' | 'exact') {
+		aiStyle = style;
+		try {
+			localStorage.setItem(AI_STYLE_KEY, style);
+		} catch {
+			// Storage blocked: the choice still holds for this page.
+		}
+	}
 
 	// A 429 on an AI image names what ran out (X-Mochify-Limit). More credits do
 	// not help a Day Pass that has used its AI images, so the modals differ.
@@ -1329,6 +1351,16 @@
 	let availableTokens: number = $state(Infinity);
 	let hasCheckedTokens: boolean = $state(false);
 	let isAuthenticated: boolean = $state(false);
+	// Shown only when it has something to change.
+	let blendedThisSession = $state(false);
+	let showAiStyle = $derived(
+		isAuthenticated &&
+			uploadMode === 'image' &&
+			files.length > 0 &&
+			(aiStyle === 'exact' ||
+				blendedThisSession ||
+				/\b(background|backdrop|scene|setting|place (it|this|them)|put (it|this|them))\b/i.test(prompt))
+	);
 	async function checkTokenLimit() {
 		try {
 			const jwt = await (warmedAuth ?? getSessionToken());
@@ -1411,6 +1443,49 @@
 		upscaleOffered = null;
 		posthog.capture('upscale_offer_declined');
 		submit();
+	}
+
+	// "Allow": turns on the same setting as the dashboard switch, then runs the
+	// prompt again. The worker checks the saved setting, not this click.
+	async function allowAiPhoto() {
+		if (isProcessing || savingAiOptin || !aiPhotoAsk) return;
+		const kind = aiPhotoAsk;
+		savingAiOptin = true;
+		let saved = false;
+		try {
+			const res = await fetch('/api/ai-optin', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ optin: true })
+			});
+			saved = res.ok;
+		} catch {
+			// Reported below.
+		}
+		savingAiOptin = false;
+		if (!saved) {
+			agentOutcome = 'error';
+			agentOutcomeText = "That setting couldn't be saved. Nothing was sent or charged. Try again.";
+			return;
+		}
+		posthog.capture('ai_thirdparty_optin_changed', { optin: true, source: 'flow', kind });
+		aiPhotoAsk = null;
+		submit();
+	}
+
+	// Keeps the photo here: a cut-out for a background, nothing for an edit.
+	function declineAiPhoto() {
+		if (isProcessing || savingAiOptin || !aiPhotoAsk) return;
+		const kind = aiPhotoAsk;
+		aiPhotoAsk = null;
+		posthog.capture('ai_photo_declined', { kind });
+		if (kind === 'blend') {
+			setAiStyle('exact');
+			submit();
+		} else {
+			agentOutcome = 'success';
+			agentOutcomeText = 'Your photo was not sent, and nothing was charged.';
+		}
 	}
 
 	function runAiBackgrounds() {
@@ -1563,6 +1638,7 @@
 		upscaleOffered = null;
 		sizeNote = '';
 		aiCostOffer = null;
+		aiPhotoAsk = null;
 		signupCtaMode = 'quota';
 		failedFiles = [];
 		clearGenerated();
@@ -1772,11 +1848,13 @@
 			// can be delivered as asked. Clients that do not say so (the CLI, the
 			// extension) keep the all-or-nothing `lossless` they understand.
 			// 'upscale': this client sends `upscale` on to core and shows the offer.
+			// 'ai-photo': it can run AI blends and edits, and asks before the first.
 			const nlpBody: Record<string, unknown> = {
 				prompt: prompt.trim(),
 				fileData: fileDetails,
-				features: ['lossless-formats', 'upscale']
+				features: ['lossless-formats', 'upscale', 'ai-photo']
 			};
+			if (aiStyle === 'exact') nlpBody.aiPhoto = 'exact';
 			if (upscaleAccepted) nlpBody.upscale = true;
 			if (locale) nlpBody.locale = locale;
 			if (uploadMode === 'pdf') nlpBody.mode = 'pdf';
@@ -1805,6 +1883,7 @@
 				unsupported?: string[];
 				noop?: boolean;
 				upscaleOffer?: { files: number; edge?: number; ask?: boolean };
+				aiPhotoAsk?: 'blend' | 'edit';
 				upscaleCapped?: number;
 				upscaleTooLarge?: number;
 				files?: {
@@ -1852,6 +1931,16 @@
 					`${offer.files === 1 ? 'One image is' : `${offer.files} images are`} smaller than that and kept at original size. To enlarge, say "upscale to ${offer.edge ? `${offer.edge}px` : '2x'}".`
 				);
 			sizeNote = notes.join(' ');
+
+			// This would send the photo to Google and the account has not allowed that.
+			// Nothing has been uploaded to anyone else or charged at this point.
+			if (parsedData.aiPhotoAsk) {
+				agentOutcome = 'success';
+				agentOutcomeText = 'Nothing has been sent or charged yet.';
+				aiPhotoAsk = parsedData.aiPhotoAsk;
+				posthog.capture('ai_photo_asked', { kind: aiPhotoAsk, plan: userPlan });
+				return;
+			}
 
 			// One image, asked for larger than it is. Ask rather than return it at a
 			// size nobody asked for: nothing has been charged at this point.
@@ -2630,7 +2719,11 @@
 				return fmts * sizes;
 			};
 
-			const hasAiBackground = (item: any): boolean => item?.generate?.kind === 'background';
+			// The kinds that make a paid model call; 'shadow' is core's own.
+			const usesAi = (item: any): boolean =>
+				['background', 'blend', 'edit'].includes(item?.generate?.kind);
+			const sendsPhoto = (item: any): boolean =>
+				item?.generate?.kind === 'blend' || item?.generate?.kind === 'edit';
 
 			processPhase = 'uploading';
 			inputCount = files.length;
@@ -2641,34 +2734,53 @@
 			// Second quota gate, now that the NLP parse revealed the true variant
 			// count: a multi-variant request is charged atomically (all-or-nothing),
 			// so surface the shortfall before any upload instead of a mid-run 429.
-			const aiBackgrounds = files.filter((f, i) =>
-				hasAiBackground(fileMap[f.name] ?? fileArrayByIndex[i])
+			const aiImages = files.filter((f, i) =>
+				usesAi(fileMap[f.name] ?? fileArrayByIndex[i])
 			).length;
-			const totalCredits = totalFiles + aiBackgrounds * AI_CREDITS;
-			if (aiBackgrounds > 0 && !jwt) {
+			const aiPhotos = files.filter((f, i) => sendsPhoto(fileMap[f.name] ?? fileArrayByIndex[i]));
+			const totalCredits = totalFiles + aiImages * AI_CREDITS;
+			if (aiImages > 0 && !jwt) {
 				openLimitCta(false, null, true);
 				return;
 			}
 			if (preflightRemaining < totalCredits) {
-				openLimitCta(!!jwt, 'credits', aiBackgrounds > 0);
+				openLimitCta(!!jwt, 'credits', aiImages > 0);
 				return;
 			}
 			// Nothing has been charged yet (that happens at complete), so stopping to
 			// ask costs the user only the click.
-			if (aiBackgrounds > 1 && !aiCostAccepted) {
-				aiCostOffer = { images: aiBackgrounds, credits: totalCredits };
+			if (aiImages > 1 && !aiCostAccepted) {
+				aiCostOffer = { images: aiImages, credits: totalCredits };
 				agentOutcome = 'success';
-				agentOutcomeText = `${aiBackgrounds} AI backgrounds will use ${totalCredits} credits${
+				agentOutcomeText = `${aiImages} AI images will use ${totalCredits} credits${
 					Number.isFinite(preflightRemaining) ? ` of the ${preflightRemaining} you have left` : ''
 				}. Nothing has been charged yet.`;
 				return;
 			}
-			if (aiBackgrounds > 0)
+			if (aiImages > 0)
 				posthog.capture('ai_background_submitted', {
 					plan: userPlan,
-					images: aiBackgrounds,
+					images: aiImages,
+					photos: aiPhotos.length,
 					credits: totalCredits
 				});
+			if (aiPhotos.length > 0) {
+				blendedThisSession = true;
+				// The model answers at 1K or 2K whatever it was given, so a large photo
+				// comes back smaller. Say so rather than let it be found later.
+				const cap = ['seller', 'pro', 'growth'].includes(userPlan ?? '') ? 2048 : 1024;
+				const shrinks = aiPhotos.some((f) => {
+					const d = origDims[files.indexOf(f)];
+					return Math.max(d?.w ?? 0, d?.h ?? 0) > cap * 1.25;
+				});
+				if (shrinks)
+					sizeNote = [
+						sizeNote,
+						`AI blends and edits come back at about ${cap.toLocaleString('en-US')}px, smaller than your original.`
+					]
+						.filter(Boolean)
+						.join(' ');
+			}
 			// Latch the destination once for the whole run: toggling the switch
 			// mid-flight must not split one batch across two destinations.
 			// Resolved once per run: the pill can only be on for a connected,
@@ -2680,7 +2792,7 @@
 			// then be a new paid-for scene each time, different in every format. Those
 			// files take the single fan-out request and download instead.
 			const fansOut = (item: any): boolean =>
-				variantCount(item) > 1 && (!bucketDest || hasAiBackground(item));
+				variantCount(item) > 1 && (!bucketDest || usesAi(item));
 			const uploadsFor = (item: any): number =>
 				bucketDest && !fansOut(item) ? variantCount(item) : 1;
 			// More than one output is always one ZIP. Separate downloads fired after
@@ -3051,7 +3163,8 @@
 					if (fileConfig.background)
 						sharedParams.append('background', String(fileConfig.background));
 					// Generative Magic Flow: 'shadow' is local to core; 'background' has a
-					// scene made from genPrompt. The photo itself never goes to a model host.
+					// scene made from genPrompt alone; 'blend' and 'edit' send the photo to the
+					// image model, which core does only once the worker confirms the opt-in.
 					if (fileConfig.generate?.kind) {
 						sharedParams.append('generate', String(fileConfig.generate.kind));
 						if (fileConfig.generate.prompt)
@@ -3259,7 +3372,7 @@
 							console.error(`Error squishing ${file.name} (${totalVariants} variants):`, e);
 							if (e?.status === 429) {
 								hitRateLimit = true;
-								openLimitCta(!!jwt, e.limit, hasAiBackground(fileConfig));
+								openLimitCta(!!jwt, e.limit, usesAi(fileConfig));
 								break;
 							}
 							failedFiles = [
@@ -3346,7 +3459,7 @@
 								);
 								if (e?.status === 429) {
 									hitRateLimit = true;
-									openLimitCta(!!jwt, e.limit, hasAiBackground(fileConfig));
+									openLimitCta(!!jwt, e.limit, usesAi(fileConfig));
 									break outer;
 								}
 								const variantLabel = [
@@ -4191,6 +4304,22 @@
 							/>
 						</svg>
 					</label>
+					{#if showAiStyle}
+						<div class="h-4 w-px flex-shrink-0 bg-white/40"></div>
+						<button
+							type="button"
+							onclick={() => {
+								setAiStyle(aiStyle === 'blend' ? 'exact' : 'blend');
+								posthog.capture('ai_background_style_changed', { style: aiStyle });
+							}}
+							title={aiStyle === 'blend'
+								? 'AI backgrounds: Google blends your product into the scene. Click to keep the product exact instead.'
+								: 'AI backgrounds: your product stays pixel for pixel and your photo is not sent to Google. Click to blend instead.'}
+							class="flex-shrink-0 cursor-pointer text-[10px] font-extrabold tracking-widest whitespace-nowrap text-[#AD1457] uppercase underline decoration-dotted underline-offset-2 transition-colors hover:text-mochi-pink"
+						>
+							{aiStyle === 'blend' ? 'Background: blend' : 'Background: exact'}
+						</button>
+					{/if}
 					{#if canSaveRemote && files.length > 0}
 						<div class="h-4 w-px flex-shrink-0 bg-white/40"></div>
 						<label
@@ -4507,6 +4636,40 @@
 							</button>
 						</div>
 					{/if}
+					{#if aiPhotoAsk && !isProcessing}
+						<div class="animate-fade-in mt-2" data-testid="ai-photo-ask">
+							<p class="text-xs leading-relaxed font-bold text-cocoa-ink">
+								This sends your photo to Google
+							</p>
+							<p class="mt-1 text-xs leading-relaxed text-cocoa-ink/80">
+								{aiPhotoAsk === 'blend'
+									? 'Google’s image model blends your product into the scene, with matching light and shadows. Or keep the product exact: we cut it out on our own servers and only your words go to Google.'
+									: 'Google’s image model makes the edit from your photo.'}
+								Only send photos you have the right to share. We’ll remember this, and you can change it
+								in your
+								<a href="/dashboard" target="_blank" class="font-bold text-mochi-pink underline">dashboard</a>.
+								<a href="/privacy" target="_blank" class="font-bold text-mochi-pink underline">Privacy policy</a>
+							</p>
+							<div class="mt-2 flex flex-wrap gap-2">
+								<button
+									type="button"
+									onclick={allowAiPhoto}
+									disabled={savingAiOptin}
+									class="inline-flex items-center gap-1.5 rounded-xl bg-mochi-pink px-3 py-1.5 text-xs font-bold text-white transition-all hover:bg-mochi-pink-deep disabled:opacity-60"
+								>
+									{aiPhotoAsk === 'blend' ? 'Allow and blend' : 'Allow and edit'}
+								</button>
+								<button
+									type="button"
+									onclick={declineAiPhoto}
+									disabled={savingAiOptin}
+									class="inline-flex items-center gap-1.5 rounded-xl border border-pink-100 bg-white px-3 py-1.5 text-xs font-bold text-mochi-pink transition-all hover:bg-pink-50 disabled:opacity-60"
+								>
+									{aiPhotoAsk === 'blend' ? 'Keep product exact' : 'Don’t send it'}
+								</button>
+							</div>
+						</div>
+					{/if}
 					{#if noopOffered && !isProcessing}
 						<button
 							type="button"
@@ -4522,7 +4685,7 @@
 							onclick={runAiBackgrounds}
 							class="animate-fade-in mt-2 inline-flex items-center gap-1.5 rounded-xl border border-pink-100 bg-white px-3 py-1.5 text-xs font-bold text-mochi-pink transition-all hover:bg-pink-50"
 						>
-							Make {aiCostOffer.images} backgrounds · {aiCostOffer.credits} credits
+							Make {aiCostOffer.images} AI images · {aiCostOffer.credits} credits
 						</button>
 					{/if}
 				</div>

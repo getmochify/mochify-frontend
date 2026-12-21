@@ -199,7 +199,7 @@
 	// svelte-ignore state_referenced_locally
 	let quotaOps = $state(data.usage?.quota ?? data.profile?.ops_limit ?? 30);
 
-	// Third-party AI consent (default off; managed here, enforced when gen-AI ships).
+	// Third-party AI consent (default off; managed here and in the /flow prompt, enforced by the worker).
 	// Seeded from server data in onMount, then managed locally by the toggle.
 	let aiOptin = $state(false);
 	let aiSaving = $state(false);
@@ -729,10 +729,10 @@
 						</span>
 					</div>
 					<p class="mt-1 text-sm text-cocoa-milk/60">
-						Lets Mochify send your images to third-party AI providers for upcoming generative
-						features (e.g. AI-generated backgrounds).
+						Lets Mochify send a photo to Google's image model when you ask for a blended background
+						or an AI edit, such as removing an object.
 						<strong class="font-bold text-cocoa-milk/80">Off by default.</strong> Your images are never
-						sent to a third party without this, and you can revoke it anytime.
+						sent to a third-party AI provider without this, and you can turn it off anytime.
 					</p>
 				</div>
 				<form
@@ -772,8 +772,8 @@
 			</div>
 			<p class="mt-3 text-xs text-cocoa-milk/40">
 				{aiOptin
-					? 'Generative features may process your images via third parties.'
-					: "All processing stays on Mochify's own in-memory pipeline. Nothing leaves to a third party."}
+					? 'Only photos you ask to blend or edit are sent. Everything else stays on Mochify.'
+					: "Your images stay on Mochify's own in-memory pipeline. AI backgrounds still work, using a cut-out of your product."}
 			</p>
 		</div>
 

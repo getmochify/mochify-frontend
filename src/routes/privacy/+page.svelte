@@ -74,10 +74,17 @@
             </ol>
             <p>Images you send to the MCP endpoint by web address or directly within a request are not stored. Where an AI assistant decides how to crop or redact an image by looking at it, that is done by the assistant you chose, under its provider's own terms; we receive only the coordinates it sends us.</p>
         </li>
+        <li><strong>AI providers:</strong> some features use artificial intelligence models run by other companies, which we reach through our infrastructure provider, Cloudflare.
+            <ol type="a">
+                <li><strong>What you type:</strong> when you describe what you want in words, that text, together with the format and dimensions of your files, is sent to Anthropic to work out the settings. When you ask for an AI image, background or edit, the description is sent to Google. File names are not sent.</li>
+                <li><strong>Your photos, only if you allow it:</strong> blended AI backgrounds and AI edits send the photo you are working on to Google, so that its model can produce the new picture. This is off unless you turn on “Third-party AI features” in your dashboard or choose “Allow” when we ask, and it applies only to the photos you ask us to blend or edit. We send a resized copy with its metadata (such as location) removed. Google's terms for this service say that it does not use the photo to improve its products, and that it may keep it for a limited period to detect abuse. The generated picture is held temporarily by Cloudflare so that we can collect it and deliver it to you. You can turn the setting off at any time, and no further photos will be sent.</li>
+            </ol>
+            <p>No other feature sends your images to an AI provider.</p>
+        </li>
     </ol>
 
     <h3>How We Collect Data</h3>
-    <ol start="7">
+    <ol start="9">
         <li>
             <p>We collect Data in the following ways:</p>
             <ol type="a">
@@ -88,7 +95,7 @@
     </ol>
 
     <h4>Data That is Given to Us by You</h4>
-    <ol start="8">
+    <ol start="10">
         <li>
             <p>Mochify will collect your Data in a number of ways, for example:</p>
             <ol type="a">
@@ -100,7 +107,7 @@
     </ol>
 
     <h4>Data That is Collected Automatically</h4>
-    <ol start="9">
+    <ol start="11">
         <li>
             <p>To the extent that you access the Website, we will collect your Data automatically, for example:</p>
             <ol type="a">
@@ -110,7 +117,7 @@
     </ol>
 
     <h3>Our Use of Data</h3>
-    <ol start="10">
+    <ol start="12">
         <li>
             <p>Any or all of the above Data may be required by us from time to time in order to provide you with the best possible service and experience when using our Website. Specifically, Data may be used by us for the following reasons:</p>
             <ol type="a">
@@ -124,7 +131,7 @@
     </ol>
 
     <h3>Keeping Data Secure</h3>
-    <ol start="12">
+    <ol start="14">
         <li>
             <p>We will use technical and organisational measures to safeguard your Data, for example:</p>
             <ol type="a">
@@ -137,14 +144,14 @@
     </ol>
 
     <h3>Data Retention</h3>
-    <ol start="15">
+    <ol start="17">
         <li>Unless a longer retention period is required or permitted by law, we will only hold your Data on our systems for the period necessary to fulfil the purposes outlined in this Privacy Policy or until you request that the Data be deleted.</li>
         <li>Server logs containing your IP address and visit details are retained for up to 30 days for security monitoring and troubleshooting purposes, then automatically deleted or anonymised.</li>
         <li>Even if we delete your Data, it may persist on backup or archival media for legal, tax or regulatory purposes.</li>
     </ol>
 
     <h3>Your Rights</h3>
-    <ol start="18">
+    <ol start="20">
         <li>
             <p>You have the following rights in relation to your Data:</p>
             <ol type="a">
@@ -162,19 +169,19 @@
     </ol>
 
     <h3>Links to Other Websites</h3>
-    <ol start="22">
+    <ol start="24">
         <li>This Website may, from time to time, provide links to other websites. We have no control over such websites and are not responsible for the content of these websites. This Privacy Policy does not extend to your use of such websites. You are advised to read the Privacy Policy or statement of other websites prior to using them.</li>
     </ol>
 
     <h3>Changes of Business Ownership and Control</h3>
-    <ol start="23">
+    <ol start="25">
         <li>Mochify may, from time to time, expand or reduce our business and this may involve the sale and/or the transfer of control of all or part of Mochify. Data provided by Users will, where it is relevant to any part of our business so transferred, be transferred along with that part and the new owner or newly controlling party will, under the terms of this Privacy Policy, be permitted to use the Data for the purposes for which it was originally supplied to us.</li>
         <li>We may also disclose Data to a prospective purchaser of our business or any part of it.</li>
         <li>In the above instances, we will take steps with the aim of ensuring your privacy is protected.</li>
     </ol>
 
     <h3>General</h3>
-    <ol start="26">
+    <ol start="28">
         <li>You may not transfer any of your rights under this Privacy Policy to any other person. We may transfer our rights under this Privacy Policy where we reasonably believe your rights will not be affected.</li>
         <li>If any court or competent authority finds that any provision of this Privacy Policy (or part of any provision) is invalid, illegal or unenforceable, that provision or part-provision will, to the extent required, be deemed to be deleted, and the validity and enforceability of the other provisions of this Privacy Policy will not be affected.</li>
         <li>Unless otherwise agreed, no delay, act or omission by a party in exercising any right or remedy will be deemed a waiver of that, or any other, right or remedy.</li>
@@ -182,19 +189,19 @@
     </ol>
 
     <h3>Changes to This Privacy Policy</h3>
-    <ol start="30">
+    <ol start="32">
         <li>Mochify reserves the right to change this Privacy Policy as we may deem necessary from time to time or as may be required by law. Any changes will be immediately posted on the Website and you are deemed to have accepted the terms of the Privacy Policy on your first use of the Website following the alterations.</li>
     </ol>
 
     <p>You may contact Mochify by email at hello@mochify.app.</p>
 
     <h3>ICO Registration</h3>
-    <ol start="31">
+    <ol start="33">
         <li>Mochify is registered with the UK Information Commissioner's Office (ICO) for data protection compliance. Our ICO registration number is <a href="https://ico.org.uk/ESDWebPages/Entry/ZC088248" target="_blank" rel="noopener noreferrer">ZC088248</a>.</li>
     </ol>
 
     <h3>Attribution</h3>
-    <ol start="32">
+    <ol start="34">
         <li>This Privacy Policy was created using a document from Rocket Lawyer (https://www.rocketlawyer.com/gb/en).</li>
     </ol>
 
