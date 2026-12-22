@@ -60,7 +60,7 @@
 		},
 		{
 			title: 'Or use the fixed-purpose converter.',
-			html: `<p>The <a href="https://mochify.app/solutions/hif-to-jpg">HIF to JPG converter</a> does one thing: drop HIF files, get JPEGs. Because it is built for photographers, the Strip EXIF switch that appears after upload starts <strong>off</strong>, so ISO, shutter, lens and GPS are kept on first use; switch it on to remove them, and the page remembers your choice. Three files up to 20 MB each with no account; a free account raises that to 25 images a month, and the Day Pass ($2, 100 uploads in 24 hours, no account) lifts the file limit to 75 MB for a batch of 61-megapixel files.</p>`
+			html: `<p>The <a href="https://mochify.app/solutions/hif-to-jpg">HIF to JPG converter</a> does one thing: drop HIF files, get JPEGs. Because it is built for photographers, the Strip EXIF switch that appears after upload starts <strong>off</strong>, so ISO, shutter, lens and GPS are kept on first use; switch it on to remove them, and the page remembers your choice. Three files up to 20 MB each with no account; a free account raises that to 25 images a month, and the Day Pass ($2.99, 100 uploads in 24 hours, no account) lifts the file limit to 75 MB for a batch of 61-megapixel files.</p>`
 		},
 		{
 			title: 'For your own website, go 10-bit AVIF instead of JPEG.',

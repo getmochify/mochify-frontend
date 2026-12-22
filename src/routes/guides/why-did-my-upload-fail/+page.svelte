@@ -330,7 +330,7 @@
             <SectionHeading>"Exceeds 20MB limit": the file is over your per-file limit</SectionHeading>
             <p class="mb-4">The per-file limit is 20MB on Free (and without an account) and 75MB on Seller, Pro and the Day Pass. The check runs in your browser before anything is sent, so an oversize file gets its own red card, never joins the upload, and never counts against anything.</p>
             <p class="mb-4">The limit is per file, not per batch. If one photo is over and the rest are fine, the rest convert normally.</p>
-            <p class="mb-4">For a one-off batch of large files, the Day Pass is the cheapest route: $2, 100 uploads within 24 hours, files up to 75MB, no signup and no subscription. On a free account it stands in for your monthly allowance for those 24 hours, and a fresh 25 starts when it ends. For regular work with 45-61MP camera files, <a href="/pricing">Seller or Pro</a> is the fit. We covered why camera files run this big, and what to do about it, in our guide to <a href="/guides/photo-file-too-large-to-upload">photos that are too large to upload</a>.</p>
+            <p class="mb-4">For a one-off batch of large files, the Day Pass is the cheapest route: $2.99, 100 uploads within 24 hours, files up to 75MB, no signup and no subscription. On a free account it stands in for your monthly allowance for those 24 hours, and a fresh 25 starts when it ends. For regular work with 45-61MP camera files, <a href="/pricing">Seller or Pro</a> is the fit. We covered why camera files run this big, and what to do about it, in our guide to <a href="/guides/photo-file-too-large-to-upload">photos that are too large to upload</a>.</p>
         </section>
 
         <section id="batch-trimmed" class="scroll-mt-24">

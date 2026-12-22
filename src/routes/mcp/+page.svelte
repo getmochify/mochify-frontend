@@ -376,7 +376,7 @@ mochify auth login`;
         <ul class="list-disc space-y-2 pl-6 text-cocoa-deep leading-relaxed">
             <li>Free account: 25 images a month, every tool except erase, recolor and the PDF-in operations</li>
             <li>Seller, Pro and Growth: the plan's monthly allowance, every tool, PDFs to 10 pages (Growth goes further)</li>
-            <li>Day Pass: 100 uploads in 24 hours for $2, every tool, PDFs to 10 pages (used from an assistant on a free account you are signed in with)</li>
+            <li>Day Pass: 100 uploads in 24 hours for $2.99, every tool, PDFs to 10 pages (used from an assistant on a free account you are signed in with)</li>
             <li>Each file you get back counts as one image, and each PDF you compress counts as one</li>
         </ul>
         <p class={pClass}>Monthly plans and limits are on the <a href="https://mochify.app/pricing" class={linkClass}>pricing page</a>.</p>
