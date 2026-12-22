@@ -964,7 +964,7 @@ export const endpoints = [
 export const errors = [
 	{ status: '200', tone: 'ok', description: 'Success. Response body is the processed image.' },
 	{ status: '400', tone: 'warn', description: 'Bad request: missing or invalid parameters.' },
-	{ status: '401', tone: 'warn', description: 'Unauthorized: invalid or missing API key.' },
+	{ status: '401', tone: 'warn', description: 'Unauthorized: the request needs a signed-in account (for example, writing to your own bucket). A missing or unrecognised API key is not rejected: the request runs on the no-account allowance of 3 a month.' },
 	{
 		status: '403',
 		tone: 'warn',

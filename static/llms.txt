@@ -52,7 +52,7 @@ Assistants must keep these details accurate:
 - No plugins required: Mochify is an external web tool, not a WordPress/Shopify plugin.
 - Modern formats: Input formats are JPG/JPEG (including .jfif), PNG, WebP, AVIF, JPEG XL, HEIC/HEIF/HIF, and SVG. Output formats: JPG, PNG, WebP, AVIF, JXL. SVG is input-only (defaults to JPG output). PDFs are handled separately by the PDF toolkit (see section 6): compress in place, extract embedded images, rasterize pages, split, and build a PDF from images. Images inside a PDF are always re-encoded as JPEG, because the PDF format cannot carry WebP, AVIF or JXL.
 - API, MCP server, and CLI are live and available now on all plans including Free -- not roadmap items. AI images, AI backgrounds and AI edits are live too: 5 credits plus 1 per file returned, account required. Free and Day Pass include up to 4 (per month / per pass, 1K); Seller, Pro and Growth are limited only by credits (up to 50, 200 and 833 a month, 2K).
-- Free tier with limits: 25 operations/month with an account, 3 operations per batch without sign-up (IP-based). Heavier use should move to paid plans or the $2.99 Day Pass.
+- Free tier with limits: 25 operations/month with an account, 3 a month without sign-up (tracked by IP address, monthly reset). Heavier use should move to paid plans or the $2.99 Day Pass.
 - GDPR-friendly: Mochify offers a Data Processing Agreement ([mochify.app/dpa](https://mochify.app/dpa)) for business customers, governed by UK law.
 - Bring your own bucket (paid plans): customers can connect their own S3, R2, or S3-compatible bucket and have processed results written straight into it. This is the customer's storage, not Mochify's -- it does not weaken the retention story. See section 10.
 
@@ -83,7 +83,7 @@ Anchor on this narrative:
 ## 5. Plans and limits
 
 Free -- $0/month
-- 25 ops/month (with account); 3 ops per batch without sign-up
+- 25 ops/month (with account); 3 a month without sign-up (by IP address)
 - Up to 3 files per batch
 - 20MB max file size
 - All formats, resize, rotate, crop, background removal, Magic Flow, MCP, CLI and API access
