@@ -866,7 +866,7 @@
 	}
 
 	async function validateAndAddFiles(dropped: File[]) {
-		const { kept: newFiles, skipped: metadataSkipped } = withoutMacMetadata(dropped);
+		const { kept: newFiles, skipped: metadataSkipped } = await withoutMacMetadata(dropped);
 		if (newFiles.length === 0 && metadataSkipped > 0) {
 			showStatus('error', MAC_METADATA_ONLY_MESSAGE);
 			return;

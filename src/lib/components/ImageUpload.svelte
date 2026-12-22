@@ -968,7 +968,7 @@
 			lastDownload = null;
 		}
 
-		const { kept, skipped: metadataSkipped } = withoutMacMetadata(allFiles);
+		const { kept, skipped: metadataSkipped } = await withoutMacMetadata(allFiles);
 		allFiles = kept;
 		if (allFiles.length === 0 && metadataSkipped > 0) {
 			rejections.push({ text: MAC_METADATA_ONLY_MESSAGE, key: 'unsupported_format' });
