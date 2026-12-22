@@ -60,7 +60,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "satori": "^0.29.1",
     "svelte": "^5.63.0",
-    "svelte-check": "^4.8.1",
+    "svelte-check": "^4.8.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
@@ -89,8 +89,8 @@
     "kysely-d1": "^0.4.0",
     "mediabunny": "^1.66.8",
     "pdfjs-dist": "^6.5.438",
-    "posthog-js": "^1.467.3",
-    "posthog-node": "^6.13.2",
+    "posthog-js": "^1.467.4",
+    "posthog-node": "^6.13.3",
     "resend": "^6.50.1"
   }
 }
