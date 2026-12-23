@@ -1,5 +1,5 @@
 import { redirect, fail } from '@sveltejs/kit'
-import { CF_WORKER_TOKEN } from '$env/static/private'
+import { env } from '$env/dynamic/private'
 import { tokensFetch } from '$lib/server/tokensWorker'
 import type { Actions, PageServerLoad } from './$types'
 
@@ -47,7 +47,7 @@ export const load: PageServerLoad = async ({ locals, url, platform }) => {
     let hasKey = false
     try {
         const res = await tokensFetch(platform, `/user/${locals.user.id}/apikey?client=cli`, {
-            headers: { 'X-Worker-Token': CF_WORKER_TOKEN },
+            headers: { 'X-Worker-Token': env.CF_WORKER_TOKEN ?? '' },
         })
         if (res.ok) hasKey = ((await res.json()) as { has_key?: boolean }).has_key === true
     } catch { /* proceed without key status */ }
@@ -76,7 +76,7 @@ export const actions: Actions = {
 
         const res = await tokensFetch(platform, '/cli/approve', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Worker-Token': CF_WORKER_TOKEN },
+            headers: { 'Content-Type': 'application/json', 'X-Worker-Token': env.CF_WORKER_TOKEN ?? '' },
             body: JSON.stringify({ userId: locals.user.id, challenge: loopback.challenge }),
         })
         if (!res.ok) return fail(502, { error: 'Failed to complete authorization. Try again.' })
@@ -97,7 +97,7 @@ export const actions: Actions = {
         const userCode = String((await request.formData()).get('code') ?? '')
         const res = await tokensFetch(platform, '/cli/device/approve', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Worker-Token': CF_WORKER_TOKEN },
+            headers: { 'Content-Type': 'application/json', 'X-Worker-Token': env.CF_WORKER_TOKEN ?? '' },
             body: JSON.stringify({ userId: locals.user.id, userCode }),
         })
         if (res.ok) return { success: true }

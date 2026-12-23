@@ -6,7 +6,7 @@ import { env } from '$env/dynamic/private';
 // routes), NOT the Worker's runtime bindings, so they must come from static/private.
 // Reading them via $env/dynamic/private would resolve to undefined at runtime and
 // silently skip the token-bucket reseed on every plan change.
-import { CF_WORKER_URL, CF_WORKER_TOKEN } from '$env/static/private';
+import { CF_WORKER_URL } from '$env/static/private';
 import { PUBLIC_APP_URL } from '$env/static/public';
 import type { RequestHandler } from './$types';
 import { getPostHogClient } from '$lib/server/posthog';
@@ -73,10 +73,10 @@ const SUBSCRIPTION_PLANS = new Set(['seller', 'pro', 'growth']);
 // letting the webhook 500 and Polar retry is safe, and a silently dropped
 // credit is a paid-for pass that never arrived.
 async function creditBucket(userId: string, amount: number, orderId: string): Promise<string> {
-	if (!CF_WORKER_URL || !CF_WORKER_TOKEN) throw new Error('[daypass] worker not configured');
+	if (!CF_WORKER_URL || !env.CF_WORKER_TOKEN) throw new Error('[daypass] worker not configured');
 	const res = await fetch(`${CF_WORKER_URL}/credit`, {
 		method: 'POST',
-		headers: { 'Content-Type': 'application/json', 'X-Worker-Token': CF_WORKER_TOKEN },
+		headers: { 'Content-Type': 'application/json', 'X-Worker-Token': env.CF_WORKER_TOKEN ?? '' },
 		body: JSON.stringify({ identifier: await sha256Hex(userId), userId, amount, orderId })
 	});
 	if (!res.ok)

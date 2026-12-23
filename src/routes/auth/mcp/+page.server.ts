@@ -1,5 +1,5 @@
 import { redirect, fail } from '@sveltejs/kit'
-import { CF_WORKER_TOKEN } from '$env/static/private'
+import { env } from '$env/dynamic/private'
 import type { Actions, PageServerLoad } from './$types'
 
 const MCP_WORKER_URL = 'https://mcp.mochify.app'
@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
     // Confirm this state is a live pending OAuth request in the MCP worker
     const check = await fetch(`${MCP_WORKER_URL}/oauth/authorize/state/${encodeURIComponent(state)}`, {
-        headers: { 'X-Worker-Token': CF_WORKER_TOKEN },
+        headers: { 'X-Worker-Token': env.CF_WORKER_TOKEN ?? '' },
     }).catch(() => null)
 
     if (!check?.ok) redirect(302, '/')
@@ -67,7 +67,7 @@ export const actions: Actions = {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-Worker-Token': CF_WORKER_TOKEN,
+                'X-Worker-Token': env.CF_WORKER_TOKEN ?? '',
             },
             body: JSON.stringify({ state, userId: locals.user.id }),
         })

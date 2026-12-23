@@ -2,7 +2,8 @@
 // routes), NOT the Worker's runtime bindings, so they must come from static/private.
 // Reading them via $env/dynamic/private would resolve to undefined at runtime and
 // silently skip the token-bucket reseed on every plan change.
-import { CF_WORKER_URL, CF_WORKER_TOKEN } from '$env/static/private';
+import { CF_WORKER_URL } from '$env/static/private';
+import { env } from '$env/dynamic/private';
 
 export async function sha256Hex(input: string): Promise<string> {
 	const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
@@ -22,7 +23,7 @@ export async function reseedBucket(
 	opsLimit: number,
 	quotaPeriodEnd: number | null
 ): Promise<void> {
-	if (!CF_WORKER_URL || !CF_WORKER_TOKEN) return;
+	if (!CF_WORKER_URL || !env.CF_WORKER_TOKEN) return;
 	const identifier = await sha256Hex(userId);
 	let ttl = 30 * 24 * 60 * 60;
 	if (quotaPeriodEnd) {
@@ -31,7 +32,7 @@ export async function reseedBucket(
 	}
 	await fetch(`${CF_WORKER_URL}/seed/${identifier}`, {
 		method: 'POST',
-		headers: { 'Content-Type': 'application/json', 'X-Worker-Token': CF_WORKER_TOKEN },
+		headers: { 'Content-Type': 'application/json', 'X-Worker-Token': env.CF_WORKER_TOKEN ?? '' },
 		body: JSON.stringify({
 			remaining: opsLimit,
 			quota: opsLimit,

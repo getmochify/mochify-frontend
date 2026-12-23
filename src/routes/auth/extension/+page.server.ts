@@ -1,5 +1,4 @@
 import { redirect, fail } from '@sveltejs/kit'
-import { CF_WORKER_TOKEN } from '$env/static/private'
 import { env } from '$env/dynamic/private'
 import { tokensFetch } from '$lib/server/tokensWorker'
 import type { Actions, PageServerLoad } from './$types'
@@ -33,7 +32,7 @@ export const load: PageServerLoad = async ({ locals, url, platform }) => {
     let hasKey = false
     try {
         const res = await tokensFetch(platform, `/user/${locals.user.id}/apikey?client=extension`, {
-            headers: { 'X-Worker-Token': CF_WORKER_TOKEN },
+            headers: { 'X-Worker-Token': env.CF_WORKER_TOKEN ?? '' },
         })
         if (res.ok) hasKey = ((await res.json()) as { has_key?: boolean }).has_key === true
     } catch { /* proceed */ }
@@ -62,7 +61,7 @@ export const actions: Actions = {
 
         const storeRes = await tokensFetch(platform, `/apikey/${keyHash}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json', 'X-Worker-Token': CF_WORKER_TOKEN },
+            headers: { 'Content-Type': 'application/json', 'X-Worker-Token': env.CF_WORKER_TOKEN ?? '' },
             body: JSON.stringify({ userId, client: 'extension' }),
         })
 
