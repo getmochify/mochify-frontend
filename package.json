@@ -89,8 +89,8 @@
     "kysely-d1": "^0.4.0",
     "mediabunny": "^1.66.8",
     "pdfjs-dist": "^6.5.438",
-    "posthog-js": "^1.467.4",
-    "posthog-node": "^6.13.3",
-    "resend": "^6.50.1"
+    "posthog-js": "^1.467.8",
+    "posthog-node": "^6.13.4",
+    "resend": "^6.51.0"
   }
 }
