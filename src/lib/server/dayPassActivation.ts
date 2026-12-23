@@ -84,7 +84,10 @@ export function dayPassActivation(db: D1Database, resendKey: string | undefined)
 						}
 					} else {
 						try {
-							user = await adapter.createUser({ email, name: '', emailVerified: false });
+							user = await adapter.createUser(
+								{ email, name: '', emailVerified: false },
+								{ method: 'day-pass' }
+							);
 						} catch {
 							// The address was taken in between: by a concurrent call for
 							// this checkout, or by a sign-up we know nothing about. Only
