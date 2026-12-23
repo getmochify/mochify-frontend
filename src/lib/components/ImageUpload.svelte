@@ -820,6 +820,13 @@
 	// outside Safari). Entries leave as soon as the preview settles, so this
 	// never keeps a File alive. getImagePreview never rejects.
 	const previewInFlight = new SvelteSet<File>();
+
+	// A file name cut to fit a 64px tile. The end is kept, not the start: that is
+	// where the number is, and it is what differs across one shoot.
+	function tileName(name: string): string {
+		const stem = name.replace(/\.[^.]+$/, '');
+		return stem.length > 8 ? `…${stem.slice(-7)}` : stem;
+	}
 	function trackedPreview(file: File) {
 		previewInFlight.add(file);
 		return getImagePreview(file).finally(() => previewInFlight.delete(file));
@@ -2887,7 +2894,10 @@
 	>
 		{#each fileProgress as fp, index}
 			<div class="group tile-fade-in relative flex-shrink-0">
-				<div class="h-16 w-16 overflow-hidden rounded-2xl border border-pink-100 bg-mochi-bg p-1">
+				<div
+					class="h-16 w-16 overflow-hidden rounded-2xl border border-pink-100 bg-mochi-bg p-1"
+					title={fp.file.name}
+				>
 					{#if fp.thumbnailUrl}
 						<img
 							src={fp.thumbnailUrl}
@@ -2922,8 +2932,12 @@
 									d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"
 								/>
 							</svg>
-							<span class="text-[7px] font-bold tracking-wide text-mochi-pink-soft uppercase">
-								{fp.file.name.split('.').pop()}
+							<!-- No picture to go on (HIF and HEIC outside Safari), so the name is
+							     what tells one tile from the next. -->
+							<span
+								class="max-w-full overflow-hidden text-[9.5px] leading-tight font-bold tracking-tight whitespace-nowrap text-cocoa-milk"
+							>
+								{tileName(fp.file.name)}
 							</span>
 						</div>
 					{/if}
@@ -2983,6 +2997,7 @@
 						onclick={() => removeFile(index)}
 						class="absolute -top-2 -right-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/90 text-mochi-pink shadow-md backdrop-blur-sm transition-all hover:scale-110 hover:bg-white hover:text-red-500"
 						title="Remove file"
+						aria-label="Remove {fp.file.name}"
 					>
 						<svg
 							class="h-3.5 w-3.5"
@@ -3123,7 +3138,11 @@
 			</svg>
 		</div>
 		<p class="text-sm font-semibold text-cocoa-ink">
-			Drop images here or <span class="text-mochi-pink">browse</span>
+			<!-- Nothing to drag on a touch screen. -->
+			<span class="pointer-coarse:hidden"
+				>Drop images here or <span class="text-mochi-pink">browse</span></span
+			>
+			<span class="hidden text-mochi-pink pointer-coarse:inline">Choose images</span>
 		</p>
 		<p class="text-xs text-cocoa-deep/60">
 			{types} · max {batchLimit} files per batch, {maxFileSizeMb}MB each
@@ -3664,10 +3683,16 @@
                          Stating them here, while files are staged, is what stops the
                          batch cap from being discovered by hitting it. -->
 					{#if limitTier === 'guest'}
-						<p class="text-xs font-bold text-matcha-ink">{usageLabel}.</p>
+						<!-- The pill above already gives the total; this says what the batch
+						     does to it. -->
+						<p class="text-xs font-bold text-matcha-ink">
+							This batch uses {stagedCount} of your {monthlyUploadsRemaining} remaining upload{monthlyUploadsRemaining !==
+							1
+								? 's'
+								: ''} this month.
+						</p>
 						<p class="text-xs font-medium text-matcha-ink/80">
-							Up to {batchLimit} files per batch, {maxFileSizeMb}MB each. This batch uses {stagedCount}
-							of your monthly uploads.
+							Up to {batchLimit} files per batch, {maxFileSizeMb}MB each.
 						</p>
 					{:else}
 						<p class="text-xs font-bold text-matcha-ink">

@@ -355,47 +355,39 @@ html[lang='ja'] {
      with your own size, radius and layout utilities; these set only the
      fill, the white foreground and the matching glow.
      .deep-tile* is for a glyph or a single digit, where the light top stop
-     is fine. .deep-chip-* is for words: both stops keep white text at
-     roughly 4.5:1 or better, so small uppercase badge text stays legible. */
+     is fine. .deep-chip-* is for words: a pale tint with deep text of the
+     same hue. They label the page and cannot be clicked, so they stay
+     quieter than the tool and its button (they used to be solid fills). */
   .deep-tile {
     background-image: linear-gradient(to bottom right, #ff9ebb, #f06292);
     box-shadow: 0 2px 8px rgba(240, 98, 146, 0.35);
     color: #fff;
   }
   .deep-chip-pink {
-    background-image: linear-gradient(to bottom right, #e91e63, #c2185b);
-    box-shadow: 0 2px 8px rgba(233, 30, 99, 0.3);
-    color: #fff;
+    --chip: #b0144f;
   }
   .deep-chip-indigo {
-    background-image: linear-gradient(to bottom right, #6366f1, #4338ca);
-    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
-    color: #fff;
+    --chip: #4338ca;
   }
   .deep-chip-violet {
-    background-image: linear-gradient(to bottom right, #7c3aed, #5b21b6);
-    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
-    color: #fff;
+    --chip: #5b21b6;
   }
   .deep-chip-green {
-    background-image: linear-gradient(to bottom right, #15803d, #166534);
-    box-shadow: 0 2px 8px rgba(21, 128, 61, 0.3);
-    color: #fff;
+    --chip: #166534;
   }
   .deep-chip-matcha {
-    background-image: linear-gradient(to bottom right, #558b2f, #33691e);
-    box-shadow: 0 2px 8px rgba(85, 139, 47, 0.3);
-    color: #fff;
+    --chip: #33691e;
   }
   .deep-chip-amber {
-    background-image: linear-gradient(to bottom right, #b45309, #92400e);
-    box-shadow: 0 2px 8px rgba(180, 83, 9, 0.3);
-    color: #fff;
+    --chip: #92400e;
   }
   .deep-chip-cocoa {
-    background-image: linear-gradient(to bottom right, #875f42, #6c3f31);
-    box-shadow: 0 2px 8px rgba(108, 63, 49, 0.3);
-    color: #fff;
+    --chip: #6c3f31;
+  }
+  [class*='deep-chip-'] {
+    background-color: color-mix(in srgb, var(--chip) 9%, #fff);
+    border: 1px solid color-mix(in srgb, var(--chip) 22%, transparent);
+    color: var(--chip);
   }
 
 }
@@ -603,14 +595,13 @@ html[data-theme='dark'] .theme-root .from-\[\#E0ACD5\] {
 html[data-theme='dark'] .theme-root .to-\[\#BA68C8\] {
   --tw-gradient-to: #dc8ff0;
 }
-/* The deep matcha chip reads muddy next to the bright pink one: a translucent
-   matcha surface with bright matcha text instead. */
-html[data-theme='dark'] .theme-root .deep-chip-matcha {
-  background-image: none;
-  background-color: rgba(165, 214, 167, 0.14);
-  border: 1px solid rgba(165, 214, 167, 0.35);
-  box-shadow: 0 0 12px rgba(165, 214, 167, 0.12);
-  color: #c5e8c6;
+/* The same tints on dark: the hue lifted towards white for the text, and a
+   translucent wash of it behind. */
+html[data-theme='dark'] .theme-root [class*='deep-chip-'] {
+  --chip-lit: color-mix(in srgb, var(--chip) 38%, #fff);
+  background-color: color-mix(in srgb, var(--chip-lit) 14%, transparent);
+  border-color: color-mix(in srgb, var(--chip-lit) 32%, transparent);
+  color: var(--chip-lit);
 }
 /* ImageUpload's dashed drop zone: rose instead of flat grey, brighter with a
    soft pink glow on hover and drag-over (the card glows too while dragging). */
