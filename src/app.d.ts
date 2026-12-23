@@ -14,6 +14,8 @@ declare global {
 			env: {
 				USAGE_KV: KVNamespace;
 				DB: D1Database;
+				// Shared count behind src/lib/server/authRateLimit.ts.
+				AUTH_RATE_LIMIT?: RateLimit;
 				RESEND_API_KEY: string | undefined;
 				TURNSTILE_SECRET: string | undefined;
 				// Service binding to the tokens worker (usage + API-key store).

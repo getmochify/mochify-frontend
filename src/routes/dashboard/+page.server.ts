@@ -11,6 +11,8 @@ import { fetchUsage, type UsageSummary } from '$lib/server/usage';
 // anyone to Google.
 import { assertStoragePlan } from '$lib/server/storagePlan';
 import { createPolarClient } from '$lib/server/discounts';
+import { cancelSubscriptions } from '$lib/server/cancelSubscriptions';
+import { purgeSessions } from '$lib/server/sessionCache';
 import { countryFromRequest } from '$lib/server/currency';
 import { localisedPlanPrices } from '$lib/server/prices';
 import type { PageServerLoad } from './$types';
@@ -507,15 +509,31 @@ export const actions = {
 	deleteAccount: async ({ locals, platform }) => {
 		if (!locals.user) return fail(401, { error: 'Not authenticated' });
 
-		const polar = createPolarClient();
+		const db = platform?.env?.DB;
+		if (!db) return fail(500, { error: 'Database unavailable' });
 
 		// Billing stops at the moment of the delete click, not at purge time.
+		// If it cannot be stopped for someone who has subscribed, nothing is
+		// deleted: they would be left paying with no account to cancel from.
+		const billing = await db
+			.prepare(
+				'SELECT polar_customer_id, polar_subscription_id FROM profile WHERE user_id = ? LIMIT 1'
+			)
+			.bind(locals.user.id)
+			.first<{ polar_customer_id: string | null; polar_subscription_id: string | null }>();
 		try {
-			const subs = await polar.subscriptions.list({ customerId: locals.user.id, limit: 1 });
-			const sub = subs.result.items[0];
-			if (sub) await polar.subscriptions.revoke({ id: sub.id });
-		} catch {
-			// Not subscribed or Polar unreachable — proceed with deletion.
+			await cancelSubscriptions(
+				createPolarClient(),
+				locals.user.id,
+				billing?.polar_customer_id ?? null
+			);
+		} catch (e) {
+			console.error('[dashboard] cancelling subscriptions on delete failed:', e);
+			if (billing?.polar_subscription_id)
+				return fail(502, {
+					error:
+						"We couldn't cancel your subscription, so your account has not been deleted. Please try again in a few minutes, or email hello@mochify.app."
+				});
 		}
 
 		// Storage credentials die now, not in 14 days. The rest of the account
@@ -543,9 +561,6 @@ export const actions = {
 			)
 		]);
 
-		const db = platform?.env?.DB;
-		if (!db) return fail(500, { error: 'Database unavailable' });
-
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		const kysely = new Kysely<any>({ dialect: new D1Dialect({ database: db }) });
 		await kysely
@@ -555,7 +570,11 @@ export const actions = {
 			.execute();
 		// The hard delete revoked sessions via cascade; the soft delete must do
 		// it explicitly so the user is signed out everywhere.
-		await kysely.deleteFrom('session').where('userId', '=', locals.user.id).execute();
+		const sessions = await kysely
+			.deleteFrom('session')
+			.where('userId', '=', locals.user.id)
+			.returning('token')
+			.execute();
 
 		// Drop them from the Resend contact list now, not at purge time. The
 		// account survives 14 days so usage limits can't be reset by re-signup,
@@ -564,10 +583,13 @@ export const actions = {
 		// during the grace window re-adds it (see the session hook in auth.ts).
 		await removeContact(platform?.env?.RESEND_API_KEY, locals.user.email);
 
-		// Purge KV session cache so the cookie is immediately invalid.
+		// And their KV copies, on every device.
 		const kv = platform?.env?.USAGE_KV;
-		const sessionToken = locals.session?.token;
-		if (kv && sessionToken) await kv.delete(`sc:${sessionToken}`).catch(() => {});
+		if (kv)
+			await purgeSessions(
+				kv,
+				sessions.map((r) => r.token as string)
+			);
 
 		throw redirect(303, '/?deleted=true');
 	}

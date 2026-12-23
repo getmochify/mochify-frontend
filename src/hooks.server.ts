@@ -4,6 +4,8 @@ import { building } from '$app/environment';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 import { createAuth } from '$lib/auth';
 import { getPostHogClient } from '$lib/server/posthog';
+import { limitAuthRequest } from '$lib/server/authRateLimit';
+import { purgeSessionCookie, readSessionCache, writeSessionCache } from '$lib/server/sessionCache';
 import { DEVICE_COOKIE, deviceIdFromCookies } from '$lib/server/deviceAccounts';
 
 // Prerendered routes (/, /docs, etc.) are served as static assets and never hit this
@@ -115,6 +117,15 @@ export const handle: Handle = async ({ event, resolve: baseResolve }) => {
 		return setSecurityHeaders(await resolve(event));
 	}
 
+	if (event.url.pathname.startsWith('/api/auth/')) {
+		const limited = await limitAuthRequest(
+			event.request,
+			event.url.pathname,
+			event.platform?.env ?? {}
+		);
+		if (limited) return setSecurityHeaders(limited);
+	}
+
 	const auth = getAuth(db, event.platform?.env?.RESEND_API_KEY, event.platform?.env?.USAGE_KV);
 
 	const cookieHeader = event.request.headers.get('cookie') ?? '';
@@ -165,18 +176,17 @@ export const handle: Handle = async ({ event, resolve: baseResolve }) => {
 	// populates the same `sc:<token>` entry moments earlier via the fast path below.
 	//
 	// Staleness/invalidation: identical tradeoff to every other KV-cached page.
-	// Sign-out clears the cookie, so the (cookie-less) next request can't replay a
-	// stale hit. A session revoked from another device (or via better-auth's own
-	// revoke-session/revoke-other-sessions, which only touch D1) can still read as
+	// Sign-out purges its own entry (below). A session revoked from another
+	// device (or via better-auth's own revoke-session/revoke-other-sessions, which only touch D1) can still read as
 	// valid here for up to the 5-minute TTL. The paths where that matters purge
-	// `sc:<token>` first: deleteAccount (dashboard/+page.server.ts), and a
+	// it first: deleteAccount (dashboard/+page.server.ts), and a
 	// password reset or change, which also end every other session
 	// (purgeSessionCache in $lib/auth.ts).
 	const isGetSessionRoute =
 		event.request.method === 'GET' && event.url.pathname === '/api/auth/get-session';
 	if (sessionToken && kv && isGetSessionRoute) {
 		try {
-			const cached = await kv.get(`sc:${sessionToken}`, 'json');
+			const cached = await readSessionCache(kv, sessionToken);
 			if (cached) {
 				return setSecurityHeaders(
 					new Response(JSON.stringify(cached), {
@@ -202,7 +212,7 @@ export const handle: Handle = async ({ event, resolve: baseResolve }) => {
 		// KV fast path — skip D1 for cached sessions.
 		if (kv) {
 			try {
-				const cached = (await kv.get(`sc:${sessionToken}`, 'json')) as typeof session;
+				const cached = await readSessionCache<NonNullable<typeof session>>(kv, sessionToken);
 				if (cached) session = cached;
 			} catch {
 				/* ignore cache errors */
@@ -213,9 +223,7 @@ export const handle: Handle = async ({ event, resolve: baseResolve }) => {
 			try {
 				session = await auth.api.getSession({ headers: event.request.headers });
 				if (session && kv) {
-					await kv
-						.put(`sc:${sessionToken}`, JSON.stringify(session), { expirationTtl: 300 })
-						.catch(() => {});
+					await writeSessionCache(kv, sessionToken, session);
 				}
 			} catch (e) {
 				console.error('[auth] getSession failed:', e);
@@ -225,7 +233,11 @@ export const handle: Handle = async ({ event, resolve: baseResolve }) => {
 	event.locals.user = session?.user ?? null;
 	event.locals.session = session?.session ?? null;
 
-	return setSecurityHeaders(await svelteKitHandler({ event, resolve, auth, building }));
+	const response = await svelteKitHandler({ event, resolve, auth, building });
+	// A copy of the cookie would otherwise keep working until the entry lapsed.
+	if (sessionToken && kv && event.url.pathname === '/api/auth/sign-out')
+		await purgeSessionCookie(kv, sessionToken);
+	return setSecurityHeaders(response);
 };
 
 export const handleError: HandleServerError = async ({ error, event, status, message }) => {

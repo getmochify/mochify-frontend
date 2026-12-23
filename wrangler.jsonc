@@ -31,6 +31,16 @@
       "id": "4b0021f137aa44e4939a874276ba4d91"
     }
   ],
+  // Sign-in, sign-up and password-reset attempts, per network and per account
+  // (src/lib/server/authRateLimit.ts). namespace_id is any number unique to this
+  // Cloudflare account; there is nothing to create first.
+  "ratelimits": [
+    {
+      "name": "AUTH_RATE_LIMIT",
+      "namespace_id": "4101",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",

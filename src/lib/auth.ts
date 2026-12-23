@@ -26,6 +26,8 @@ import { startOnboarding } from "$lib/server/emails/onboarding";
 import { claimPendingDayPass, DAY_PASS_MAX_OPS, DAY_PASS_OPS, DAY_PASS_PLUS_OPS } from "$lib/server/dayPassGrant";
 import { dayPassActivation } from "$lib/server/dayPassActivation";
 import { setMarketingPreference } from "$lib/server/unsubscribe";
+import { purgeSessions } from "$lib/server/sessionCache";
+import { dev } from "$app/environment";
 
 // Which flow created the account, derived from the Better Auth endpoint that ran.
 // Mirrors better-auth's own last-login-method resolver, so the path shapes below
@@ -99,7 +101,7 @@ export function createAuth(db: D1Database, resendKey: string | undefined, sessio
                 .select("token")
                 .where("userId", "=", userId)
                 .execute();
-            await Promise.all(rows.map((r) => sessionKv.delete(`sc:${r.token}`).catch(() => {})));
+            await purgeSessions(sessionKv, rows.map((r) => r.token as string));
         } catch (e) {
             console.error("[auth] session cache purge failed:", e);
         }
@@ -113,6 +115,14 @@ export function createAuth(db: D1Database, resendKey: string | undefined, sessio
                 ipAddressHeaders: ['CF-Connecting-IP', 'X-Forwarded-For'],
             },
         },
+        // Better Auth switches this on by itself only when NODE_ENV is
+        // "production", which the Workers runtime never sets, so it has to be
+        // said. Counts are per isolate; authRateLimit.ts holds the shared ones.
+        rateLimit: { enabled: !dev },
+        // The only sender is sendDayPassLink, on the server, which this does not
+        // affect. Left open, anyone could mail a "Day Pass is ready" link to any
+        // address.
+        disabledPaths: ["/sign-in/magic-link"],
         database: kyselyAdapter(kysely, { type: "sqlite" }),
         databaseHooks: {
             user: {

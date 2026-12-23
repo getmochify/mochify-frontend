@@ -373,6 +373,7 @@
 	let showDeleteConfirm = $state(false);
 	let deleteConfirmText = $state('');
 	let deleteLoading = $state(false);
+	let deleteError = $state('');
 
 	let canConfirmDelete = $derived(deleteConfirmText.trim().toLowerCase() === 'delete my account');
 
@@ -1684,12 +1685,28 @@
 						placeholder="delete my account"
 						class="w-full max-w-sm rounded-xl border border-red-200 bg-white/70 px-4 py-2.5 text-sm text-cocoa-ink placeholder:text-cocoa-milk/30 focus:border-red-400 focus:ring-2 focus:ring-red-200/50 focus:outline-none"
 					/>
+					{#if deleteError}
+						<p class="text-sm font-semibold text-red-700/80" role="alert">{deleteError}</p>
+					{/if}
 					<div class="flex gap-3">
 						<form
 							method="POST"
 							action="?/deleteAccount"
-							onsubmit={() => {
+							use:enhance={() => {
 								deleteLoading = true;
+								deleteError = '';
+								return async ({ result }) => {
+									// A full load, so nothing cached for the old session survives.
+									if (result.type === 'redirect') {
+										window.location.href = result.location;
+										return;
+									}
+									deleteLoading = false;
+									deleteError =
+										result.type === 'failure' && typeof result.data?.error === 'string'
+											? result.data.error
+											: 'Something went wrong and your account was not deleted. Please try again.';
+								};
 							}}
 						>
 							<button
