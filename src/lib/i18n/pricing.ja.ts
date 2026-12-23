@@ -41,8 +41,6 @@ export const JA_PRICING: PricingStrings = {
 	or: 'または',
 	perYearInline: (price) => `${price} / 年`,
 	billedAnnually: (monthly) => `月あたり${monthly}、年額でのお支払い`,
-	percentOff: (pct) => `${pct}%割引`,
-	vsMonthly: '月払いと比べて',
 	everythingInSeller: 'Sellerのすべてに加えて：',
 	everythingInPro: 'Proのすべてに加えて：',
 	sellerFeatures: [
@@ -62,7 +60,7 @@ export const JA_PRICING: PricingStrings = {
 	growthFeatures: [
 		'1か月<strong>5,000枚</strong>',
 		'<strong>最大200ページ</strong>のPDFに対応 <span class="text-cocoa-deep/50">（他のプランは10ページまで）</span>',
-		'<strong>最大200枚の画像</strong>からPDFを作成 <span class="text-cocoa-deep/50">（他のプランは10枚まで）</span>'
+		'<strong>最大200枚の画像</strong>からPDFを作成 <span class="text-cocoa-deep/50">（API経由。他のプランは20枚まで）</span>'
 	],
 	freeFeatures: [
 		'1か月<strong>25枚</strong>',
@@ -103,6 +101,7 @@ export const JA_PRICING: PricingStrings = {
 	tblHeicUpload: 'HEICのアップロード',
 	tblResizeRotateCrop: 'リサイズ・回転・トリミング',
 	tblBackgroundRemoval: '背景の削除',
+	tblUpscale: '2倍の高画質拡大',
 	tblMagicFlow: 'Magic Flow（普段の言葉で指示）',
 	tblEraseRecolor: 'オブジェクトの消去・色変更（ベータ）',
 	tblAiBackgrounds: 'AIによる画像・背景・編集',
@@ -110,7 +109,7 @@ export const JA_PRICING: PricingStrings = {
 	tblBatchUpload: 'まとめてアップロード',
 	tblQueue: '処理キュー',
 	tblPdfTools:
-		'PDFツール <span class="text-cocoa-deep/50 text-xs">（圧縮、画像抽出、ラスタライズ、分割、画像→PDF）</span>',
+		'PDFツール <span class="text-cocoa-deep/50 text-xs">（圧縮、画像抽出、ラスタライズ、分割、結合、画像→PDF）</span>',
 	tblOwnStorage:
 		'自分のストレージに保存 <span class="text-cocoa-deep/50 text-xs">（Google Drive、S3 / R2 / S3互換）</span>',
 	tblPerMonth: (n) => `${n.toLocaleString('ja')} / 月`,

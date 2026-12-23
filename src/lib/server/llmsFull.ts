@@ -286,7 +286,7 @@ function render(): string {
 		const monthly = price(p.priceKey);
 		const yearly = p.yearlyKey ? price(p.yearlyKey) : null;
 		const priceLabel =
-			p.name === 'Day Pass'
+			p.name.startsWith('Day Pass')
 				? `${monthly} one-time`
 				: yearly
 					? `${monthly}/month or ${yearly}/year`

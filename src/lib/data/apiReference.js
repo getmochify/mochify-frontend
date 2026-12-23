@@ -100,14 +100,23 @@ export const plans = [
 		batch: 25,
 		notable:
 			'One-time, no subscription and no signup (active as soon as payment completes). Includes erase, recolor and the full PDF tools. For those 24 hours the pass replaces a free account\'s allowance, and a fresh free allowance starts when it ends. Saving to Google Drive or your own bucket is not included, because a pass is a 24-hour unlock rather than a plan.'
+	},
+	{
+		name: 'Day Pass+',
+		priceKey: 'dayPassPlus',
+		opsPerMonth: '300 uploads within 24 hours',
+		maxFileSize: '75MB',
+		batch: 25,
+		notable: 'The Day Pass with 300 uploads instead of 100. Everything else is the same.'
 	}
 ];
 
 export const planNotes = [
-	'Annual plans save 17%.',
-	'One operation is one output image, whatever number of transformations produced it. A request for several formats or sizes of one file returns several images and costs one operation per output.',
+	'Prices are in US dollars, and annual plans save 17% at those prices. Some countries are charged a local-currency price, where the saving can differ.',
+	'One operation is one output image, whatever number of transformations produced it. A request for several formats or sizes of one file returns several images and costs one operation per output. AI images, backgrounds and edits cost 5 extra, so 6 for one output.',
+	'AI images, backgrounds and edits per month: Free 4, Seller up to 50, Pro up to 200, Growth up to 833. Day Pass and Day Pass+ include 4 per pass.',
 	'MCP and API access are included on every tier, including Free. Background removal is available on every tier, including Free.',
-	'Unused monthly operations do not roll over.'
+	'Free resets on a rolling 30-day cycle from first use; Seller, Pro and Growth reset on the billing date. Unused monthly operations do not roll over.'
 ];
 
 /** @type {Param[]} */

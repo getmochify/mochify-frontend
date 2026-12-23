@@ -42,8 +42,6 @@ export const PT_BR_PRICING: PricingStrings = {
 	or: 'Ou',
 	perYearInline: (price) => `${price} / ano`,
 	billedAnnually: (monthly) => `${monthly} / mês, cobrado anualmente`,
-	percentOff: (pct) => `${pct}% de desconto`,
-	vsMonthly: 'em relação ao mensal',
 	everythingInSeller: 'Tudo do Seller, mais:',
 	everythingInPro: 'Tudo do Pro, mais:',
 	sellerFeatures: [
@@ -63,7 +61,7 @@ export const PT_BR_PRICING: PricingStrings = {
 	growthFeatures: [
 		'<strong>5000 imagens</strong> por mês',
 		'<strong>PDFs de até 200 páginas</strong> <span class="text-cocoa-deep/50">(10 no máximo nos outros planos)</span>',
-		'<strong>PDFs criados com 200 imagens</strong> <span class="text-cocoa-deep/50">(10 no máximo nos outros planos)</span>'
+		'<strong>PDFs criados com 200 imagens</strong> <span class="text-cocoa-deep/50">(via API, 20 no máximo nos outros planos)</span>'
 	],
 	freeFeatures: [
 		'<strong>25 imagens</strong> por mês',
@@ -104,6 +102,7 @@ export const PT_BR_PRICING: PricingStrings = {
 	tblHeicUpload: 'Envio de arquivos HEIC',
 	tblResizeRotateCrop: 'Redimensionar, girar e cortar',
 	tblBackgroundRemoval: 'Remoção de fundo',
+	tblUpscale: 'Ampliação 2x',
 	tblMagicFlow: 'Magic Flow (pedidos com suas palavras)',
 	tblEraseRecolor: 'Apagar e recolorir objetos (beta)',
 	tblAiBackgrounds: 'Imagens, fundos e edições com IA',
@@ -111,7 +110,7 @@ export const PT_BR_PRICING: PricingStrings = {
 	tblBatchUpload: 'Envio em lote',
 	tblQueue: 'Fila de processamento',
 	tblPdfTools:
-		'Ferramentas de PDF <span class="text-cocoa-deep/50 text-xs">(comprimir, extrair, rasterizar, dividir, imagens→PDF)</span>',
+		'Ferramentas de PDF <span class="text-cocoa-deep/50 text-xs">(comprimir, extrair, rasterizar, dividir, juntar, imagens→PDF)</span>',
 	tblOwnStorage:
 		'Salvar no seu próprio armazenamento <span class="text-cocoa-deep/50 text-xs">(Google Drive, ou S3 / R2 / compatível com S3)</span>',
 	tblPerMonth: (n) => `${n.toLocaleString('pt-BR')} / mês`,

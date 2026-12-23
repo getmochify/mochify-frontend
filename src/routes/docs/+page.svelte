@@ -34,10 +34,10 @@
     const generate = endpoints.find((e) => e.id === 'generate')!;
     const pdf = endpoints.find((e) => e.id === 'pdf')!;
     const checkTokens = endpoints.find((e) => e.id === 'check-tokens')!;
-    // The overview tiles quote monthly allowances, so the Day Pass (a 24-hour
-    // allowance) has no tile to sit in.
+    // The overview tiles quote monthly allowances, so the day passes (24-hour
+    // allowances) have no tile to sit in.
     const subscriptionPlans = plans
-        .filter((p) => p.name !== 'Day Pass')
+        .filter((p) => !p.name.startsWith('Day Pass'))
         .map((p) => ({ ...p, headlineOps: p.name === 'Free' ? '25' : p.opsPerMonth }));
 
     const statusColor = (tone: string) =>
