@@ -2985,6 +2985,7 @@
 						onUploadEnd?.();
 						let staged: 'hit' | 'floor' | undefined;
 						let stagedScale: number | undefined;
+						let coreMs: number | undefined;
 						const blob = await completeUpload(
 							API_URL,
 							stagedId,
@@ -2998,9 +2999,10 @@
 							},
 							file,
 							true,
-							FLOW_CLIENT
+							FLOW_CLIENT,
+							(ms) => (coreMs = ms)
 						);
-						posthog.capture('speculative_hit', { size: file.size });
+						posthog.capture('speculative_hit', { size: file.size, core_ms: coreMs });
 						// Trust the header when it arrives; fall back to comparing the
 						// bytes we were handed, which is true regardless of whether the
 						// header survived the CORS expose list.

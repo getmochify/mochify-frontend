@@ -503,10 +503,16 @@ export async function completeUpload(
 	hold = false,
 	// Where the request came from, for core's images_processed event (see
 	// $lib/apiClient). Only the complete URL carries it: that is the charge.
-	client?: string
+	client?: string,
+	// Core's own time on the request (queue wait included, network excluded).
+	onCoreMs?: (ms: number) => void
 ): Promise<Blob> {
 	const q = `session=${encodeURIComponent(sessionId)}`;
 	const tag = client ? `&${client}` : '';
+	const reportCoreMs = (from: XMLHttpRequest) => {
+		const ms = parseInt(from.getResponseHeader('X-Latency-Ms') ?? '', 10);
+		if (Number.isFinite(ms)) onCoreMs?.(ms);
+	};
 	if (!hold) {
 		const xhr = await requestResult(
 			'POST',
@@ -515,6 +521,7 @@ export async function completeUpload(
 			params,
 			onDownloadProgress
 		);
+		reportCoreMs(xhr);
 		return readResult(xhr, source, onTargetOutcome, file);
 	}
 
@@ -539,6 +546,7 @@ export async function completeUpload(
 		keepalive: true,
 		headers: jwt ? { Authorization: `Bearer ${jwt}` } : {}
 	}).catch(() => {});
+	reportCoreMs(xhr);
 	return readResult(xhr, source, onTargetOutcome, file);
 }
 
@@ -718,6 +726,7 @@ async function finishUpload(
 	onPhaseChange?.('processing');
 	const sentAt = performance.now();
 	let downloadStartedAt: number | undefined;
+	let coreMs: number | undefined;
 
 	try {
 		const blob = await withReconnect(
@@ -737,7 +746,8 @@ async function finishUpload(
 					onTargetOutcome,
 					file instanceof File ? file : undefined,
 					callbacks.holdResult === true,
-					callbacks.client
+					callbacks.client,
+					(ms) => (coreMs = ms)
 				);
 			},
 			'chunk_complete',
@@ -753,6 +763,8 @@ async function finishUpload(
 			upload_ms: Math.round(sentAt - sessionReadyAt),
 			// Core's work plus one round trip, up to the first bytes of the result.
 			process_ms: Math.round(resultAt - sentAt),
+			// Core's work alone, as core timed it.
+			core_ms: coreMs,
 			download_ms: Math.round(doneAt - resultAt),
 			total_ms: Math.round(doneAt - startedAt)
 		});
