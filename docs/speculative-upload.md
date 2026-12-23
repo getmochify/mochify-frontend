@@ -435,3 +435,16 @@ unnecessary (see "Scope of what should speculate").
   documented in `UploadSessionStore.h` and `chunked-upload-followups.md` item 7.
   Speculation raises session volume, which raises the cost of getting horizontal
   scaling wrong later. Not a blocker, but it moves item 7 up the list.
+
+## Second caller: upload-ahead on the tool pages (2026-12-23)
+
+`ImageUpload` uses the same deferred sessions through `src/lib/uploadAhead.ts`,
+but starts when a file is **added** rather than at submit. Because a drop can be
+any size, it is a sliding window: 2 uploads at once, at most 4 files or 60 MB
+sent and not yet taken by a run. A slot frees as the run takes a file. Removing
+a file or leaving the page aborts its session; a finished one that is never
+converted lapses at core's 120 s unclaimed TTL.
+
+Watch `chunked_upload_completed` with `transport: 'ahead'` (hits),
+`upload_ahead_unused` (files and bytes sent for nothing) and `speculative_miss`
+with `surface: 'manual'` (core had already dropped the session).

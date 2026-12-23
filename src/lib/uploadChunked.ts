@@ -149,6 +149,9 @@ export interface ChunkedUploadCallbacks {
 	// Where the request came from, for core's images_processed event: the
 	// query string from $lib/apiClient, added to the complete URL only.
 	client?: string;
+	// The file may already be on its way ($lib/uploadAhead): resolves to a
+	// deferred session holding every byte, or null to upload it from here.
+	ahead?: (onProgress: (loaded: number) => void) => Promise<string | null>;
 }
 
 interface RetryableXhrError extends Error {
@@ -635,6 +638,10 @@ export async function uploadChunked(
 	params: ChunkedUploadParams,
 	callbacks: ChunkedUploadCallbacks = {}
 ): Promise<Blob> {
+	if (callbacks.ahead) {
+		const blob = await finishAhead(file, apiUrl, params, callbacks, callbacks.ahead);
+		if (blob) return blob;
+	}
 	for (let restart = 0; ; restart++) {
 		try {
 			return await runChunkedUpload(file, apiUrl, params, callbacks);
@@ -651,20 +658,127 @@ export async function uploadChunked(
 	}
 }
 
+// Finish a file that went ahead. Null means it has to be uploaded after all: it
+// never started, it failed quietly, or core no longer had it.
+async function finishAhead(
+	file: Blob,
+	apiUrl: string,
+	params: ChunkedUploadParams,
+	callbacks: ChunkedUploadCallbacks,
+	ahead: NonNullable<ChunkedUploadCallbacks['ahead']>
+): Promise<Blob | null> {
+	const startedAt = performance.now();
+	callbacks.onPhaseChange?.('uploading');
+	const sessionId = await ahead((loaded) => callbacks.onUploadProgress?.(loaded, file.size));
+	if (!sessionId) return null;
+	// Kept so counts of these two events stay comparable with ordinary uploads.
+	posthog.capture('chunked_upload_started', { fileSize: file.size, transport: 'ahead' });
+	posthog.capture('chunked_upload_all_chunks_sent', {
+		fileSize: file.size,
+		chunks: 0,
+		transport: 'ahead'
+	});
+	let attempts = 0;
+	try {
+		return await finishUpload(
+			file,
+			apiUrl,
+			sessionId,
+			callbacks,
+			{ transport: 'ahead', startedAt, sessionReadyAt: startedAt },
+			params,
+			() => attempts++
+		);
+	} catch (err) {
+		// Only the FIRST complete can say the session was already gone. After a
+		// dropped response a 404 may mean core took it and charged for it, and
+		// uploading again would charge twice.
+		if ((err as RetryableXhrError)?.status === 404 && attempts === 1) {
+			posthog.capture('speculative_miss', { status: 404, surface: 'manual' });
+			callbacks.onUploadProgress?.(0, file.size);
+			return null;
+		}
+		throw err;
+	}
+}
+
+// Ask core for the result and time it: the last step of every upload.
+async function finishUpload(
+	file: Blob,
+	apiUrl: string,
+	sessionId: string,
+	callbacks: ChunkedUploadCallbacks,
+	timing: { transport: string; startedAt: number; sessionReadyAt: number },
+	// Deferred sessions only: the others have carried their params since init.
+	params?: ChunkedUploadParams,
+	onAttempt?: () => void
+): Promise<Blob> {
+	const { jwt, onPhaseChange, onDownloadProgress, onRetryStateChange, onTargetOutcome } = callbacks;
+	const { transport, startedAt, sessionReadyAt } = timing;
+	onPhaseChange?.('processing');
+	const sentAt = performance.now();
+	let downloadStartedAt: number | undefined;
+
+	try {
+		const blob = await withReconnect(
+			() => {
+				onAttempt?.();
+				return completeUpload(
+					apiUrl,
+					sessionId,
+					jwt,
+					(loaded, total) => {
+						downloadStartedAt ??= performance.now();
+						onPhaseChange?.('downloading');
+						onDownloadProgress?.(loaded, total);
+					},
+					params,
+					params ? 'staged_complete' : 'chunked_complete',
+					onTargetOutcome,
+					file instanceof File ? file : undefined,
+					callbacks.holdResult === true,
+					callbacks.client
+				);
+			},
+			'chunk_complete',
+			onRetryStateChange
+		);
+		const doneAt = performance.now();
+		const resultAt = downloadStartedAt ?? doneAt;
+		posthog.capture('chunked_upload_completed', {
+			fileSize: file.size,
+			result_size: blob.size,
+			transport,
+			init_ms: Math.round(sessionReadyAt - startedAt),
+			upload_ms: Math.round(sentAt - sessionReadyAt),
+			// Core's work plus one round trip, up to the first bytes of the result.
+			process_ms: Math.round(resultAt - sentAt),
+			download_ms: Math.round(doneAt - resultAt),
+			total_ms: Math.round(doneAt - startedAt)
+		});
+		return blob;
+	} catch (err) {
+		const status = (err as RetryableXhrError)?.status ?? 0;
+		const rejectLabel = (err as RetryableXhrError)?.rejectLabel;
+		posthog.capture('chunked_upload_failed', {
+			fileSize: file.size,
+			status,
+			// Present only on a pipeline-classified finalize failure — lets the
+			// corrupt-image (truncated HEIC) rate be measured on the chunked path too.
+			...(rejectLabel ? { reject_label: rejectLabel } : {}),
+			...transferProps(err)
+		});
+		throw err;
+	}
+}
+
 async function runChunkedUpload(
 	file: Blob,
 	apiUrl: string,
 	params: ChunkedUploadParams,
 	callbacks: ChunkedUploadCallbacks
 ): Promise<Blob> {
-	const {
-		jwt,
-		onUploadProgress,
-		onPhaseChange,
-		onDownloadProgress,
-		onRetryStateChange,
-		onTargetOutcome
-	} = callbacks;
+	const { jwt, onUploadProgress, onPhaseChange, onRetryStateChange } = callbacks;
 
 	// Stage timings for chunked_upload_completed, in ms. They include any
 	// retries and time spent offline: it is the wait the user had.
@@ -790,59 +904,9 @@ async function runChunkedUpload(
 		chunks: viaWs ? 0 : totalChunks,
 		transport: viaWs ? 'ws' : wsFellBack ? 'http_fallback' : 'http'
 	});
-	onPhaseChange?.('processing');
-	const sentAt = performance.now();
-	let downloadStartedAt: number | undefined;
-
-	try {
-		const blob = await withReconnect(
-			() =>
-				completeUpload(
-					apiUrl,
-					sessionId,
-					jwt,
-					(loaded, total) => {
-						downloadStartedAt ??= performance.now();
-						onPhaseChange?.('downloading');
-						onDownloadProgress?.(loaded, total);
-					},
-					// The chunked session already carries its params from init, so
-					// there is nothing to send here — only the outcome to read back.
-					undefined,
-					'chunked_complete',
-					onTargetOutcome,
-					file instanceof File ? file : undefined,
-					callbacks.holdResult === true,
-					callbacks.client
-				),
-			'chunk_complete',
-			onRetryStateChange
-		);
-		const doneAt = performance.now();
-		const resultAt = downloadStartedAt ?? doneAt;
-		posthog.capture('chunked_upload_completed', {
-			fileSize: file.size,
-			result_size: blob.size,
-			transport: viaWs ? 'ws' : wsFellBack ? 'http_fallback' : 'http',
-			init_ms: Math.round(sessionReadyAt - startedAt),
-			upload_ms: Math.round(sentAt - sessionReadyAt),
-			// Core's work plus one round trip, up to the first bytes of the result.
-			process_ms: Math.round(resultAt - sentAt),
-			download_ms: Math.round(doneAt - resultAt),
-			total_ms: Math.round(doneAt - startedAt)
-		});
-		return blob;
-	} catch (err) {
-		const status = (err as RetryableXhrError)?.status ?? 0;
-		const rejectLabel = (err as RetryableXhrError)?.rejectLabel;
-		posthog.capture('chunked_upload_failed', {
-			fileSize: file.size,
-			status,
-			// Present only on a pipeline-classified finalize failure — lets the
-			// corrupt-image (truncated HEIC) rate be measured on the chunked path too.
-			...(rejectLabel ? { reject_label: rejectLabel } : {}),
-			...transferProps(err)
-		});
-		throw err;
-	}
+	return finishUpload(file, apiUrl, sessionId, callbacks, {
+		transport: viaWs ? 'ws' : wsFellBack ? 'http_fallback' : 'http',
+		startedAt,
+		sessionReadyAt
+	});
 }

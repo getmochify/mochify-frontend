@@ -1,4 +1,4 @@
-// WebSocket byte transfer for /flow (core's /v1/upload/ws). Moves a
+// WebSocket byte transfer for the web app (core's /v1/upload/ws). Moves a
 // file's bytes into an EXISTING upload session — created by /v1/upload/init,
 // deferred or not — so init, complete, billing and validation stay exactly
 // where uploadChunked.ts and uploadStage.ts already have them.
@@ -11,8 +11,9 @@
 // transports on a wired link once 64 frames are allowed in flight, and the only
 // one that never re-sent more than what was in flight on a dropping link.
 //
-// Opt-in per caller: only PromptFormApp passes `transport: 'ws'`. ImageUpload,
-// the CLI, the API and the extension keep the HTTP paths.
+// Opt-in per caller: PromptFormApp and ImageUpload pass
+// `transport: 'ws'`, and $lib/uploadAhead always uses it. The CLI, the API and
+// the extension keep the HTTP paths.
 //
 // Failure contract:
 //   - WsBlockedError: the socket never reached "ready" while the browser was
@@ -67,6 +68,8 @@ export interface WsTransferOptions {
 	onRetryStateChange?: (retrying: boolean) => void;
 	/** For reject telemetry and messages only. */
 	rejectSource?: 'chunked_ws' | 'staged_ws';
+	/** Give up on this transfer: closes the socket and rejects. */
+	signal?: AbortSignal;
 }
 
 /** WebSocket exists and this network has not recently been seen to block it. */
@@ -150,6 +153,7 @@ function attempt(o: WsTransferOptions, startAcked: number, onReady: () => void):
 			settled = true;
 			clearTimeout(timer);
 			window.removeEventListener('offline', onOffline);
+			o.signal?.removeEventListener('abort', onAbort);
 			try {
 				ws.close();
 			} catch {
@@ -164,6 +168,8 @@ function attempt(o: WsTransferOptions, startAcked: number, onReady: () => void):
 		};
 		const onOffline = () => dropped();
 		window.addEventListener('offline', onOffline);
+		const onAbort = () => settle({ kind: 'fatal', error: new Error('Upload cancelled') });
+		o.signal?.addEventListener('abort', onAbort);
 		arm(CONNECT_MS);
 
 		const pump = () => {
@@ -245,6 +251,7 @@ export async function wsTransfer(o: WsTransferOptions): Promise<void> {
 
 	try {
 		for (;;) {
+			if (o.signal?.aborted) throw new Error('Upload cancelled');
 			const a = await attempt(o, acked, () => setRetrying(false));
 			if (a.kind === 'done') {
 				outcome = 'done';

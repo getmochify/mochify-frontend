@@ -30,6 +30,7 @@
 		type ChunkedUploadParams
 	} from '$lib/uploadChunked';
 	import { wsAvailable } from '$lib/uploadWs';
+	import { UploadAhead } from '$lib/uploadAhead';
 	import { readTargetScale } from '$lib/targetOutcome';
 	import { resolveUploadSize, effectiveSize, uploadBodyOf } from '$lib/uploadSize';
 	import { checkTruncation, truncationVerdictOf } from '$lib/truncationCheck';
@@ -522,12 +523,17 @@
 	// remaining this month" at a signed-in Pro user — on a funnel page, the one
 	// number they'd be most annoyed to see misreported.
 	let tierResolved: boolean = $state(false);
+	// The session token as last looked up, for upload-ahead, and how many drops
+	// are still being taken in. See `ahead` below.
+	let lastJwt: string | null = null;
+	let ingesting = $state(0);
 
 	$effect(() => {
 		Promise.all([getPlanSnapshot(), getSessionToken()]).then(([snapshot, jwt]) => {
 			plan = snapshot.plan;
 			planQuota = snapshot.quota;
 			isAuthed = !!jwt;
+			lastJwt = jwt;
 			tierResolved = true;
 			// Signed-in only, deliberately. For someone with an account the
 			// remaining count is a budget they already know they have, and
@@ -937,6 +943,15 @@
 	}
 
 	async function processFiles(allFiles: File[]) {
+		ingesting += 1;
+		try {
+			await ingestFiles(allFiles);
+		} finally {
+			ingesting -= 1;
+		}
+	}
+
+	async function ingestFiles(allFiles: File[]) {
 		// Limits must be in force before anything is sliced, so paid-user
 		// ceilings (25 files, 75MB) apply to this drop rather than standard-tier
 		// defaults. Once the mount-time lookup has settled, its tier is used and
@@ -951,6 +966,7 @@
 				plan = snapshot.plan;
 				planQuota = snapshot.quota;
 				isAuthed = !!jwt;
+				lastJwt = jwt;
 				return jwt;
 			}
 		);
@@ -1331,6 +1347,27 @@
 		await processFiles([...moving]);
 		return fits.length;
 	}
+
+	// Upload-ahead: the next few files in the tray go up while the visitor is
+	// still choosing settings ($lib/uploadAhead). Not while a drop is being taken
+	// in: its last step is the allowance check, and a file the allowance does not
+	// cover must not be sent, because the box then says nothing was uploaded.
+	const ahead = new UploadAhead(API_URL);
+	$effect(() => {
+		ahead.sync(
+			selectedFiles,
+			lastJwt,
+			tierResolved && ingesting === 0 && hasCheckedTokens && !insufficientTokens
+		);
+	});
+	$effect(() => {
+		const leave = () => ahead.cancelAll();
+		window.addEventListener('pagehide', leave);
+		return () => {
+			window.removeEventListener('pagehide', leave);
+			leave();
+		};
+	});
 
 	const hasOversized = $derived(oversizedFiles.length > 0);
 	// Whether the Convert/CTA block renders under the banner slot. With it, the
@@ -1853,6 +1890,11 @@
 							client: TOOL_CLIENT,
 							transport: 'ws',
 							holdResult: true,
+							ahead: (onProgress) =>
+								ahead.claim(file, jwt, {
+									onProgress,
+									onRetryStateChange: (retrying) => (isRetrying = retrying)
+								}),
 							onTargetOutcome: (_, scale) => {
 								targetScale = scale;
 							},
@@ -2464,6 +2506,7 @@
 			plan = snapshot.plan;
 			planQuota = snapshot.quota;
 			isAuthed = !!jwt;
+			lastJwt = jwt;
 			// Re-read the allowance even on an unchanged tier: a subscriber who
 			// topped up with a pass stays 'pro' but is no longer blocked.
 			await checkTokenLimit();
@@ -3165,6 +3208,7 @@
 		<p class="text-xs text-cocoa-deep/60">
 			{types} · max {batchLimit} files per batch, {maxFileSizeMb}MB each
 		</p>
+		<p class="text-xs text-cocoa-deep/60">Uploads start as soon as you add files</p>
 	</label>
 
 	<!-- Blocked cards: files we accepted but cannot convert on this plan. Rendered

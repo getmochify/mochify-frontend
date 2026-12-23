@@ -112,7 +112,11 @@ export function noStager(): Stager {
  * there, and nothing the caller could do differs either way. `keepalive` lets
  * the request outlive the page if this is ever wired to a teardown handler.
  */
-function abortStaged(apiUrl: string, sessionId: string, jwt: string | null | undefined): void {
+export function abortStaged(
+	apiUrl: string,
+	sessionId: string,
+	jwt: string | null | undefined
+): void {
 	void fetch(`${apiUrl}/v1/upload/abort?session=${encodeURIComponent(sessionId)}`, {
 		method: 'POST',
 		keepalive: true,
@@ -256,12 +260,16 @@ function stageOne(
 // (a non-image is refused while the user is typing), but a truncated or bomb
 // file is now refused at /v1/upload/complete, which the upload loop already
 // reports as a rejection ('staged_complete').
-async function stageOneWs(
+//
+// Also what $lib/uploadAhead sends with; `signal` is its cancel. A cancelled
+// upload is dropped from core at once, and reports nothing.
+export async function stageOneWs(
 	apiUrl: string,
-	file: File,
+	file: Blob,
 	jwt: string | null | undefined,
 	onProgress?: (deltaBytes: number) => void,
-	onRetryStateChange?: (retrying: boolean) => void
+	onRetryStateChange?: (retrying: boolean) => void,
+	signal?: AbortSignal
 ): Promise<StageOutcome | 'blocked' | 'unsupported'> {
 	let lastLoaded = 0;
 	const rollback = () => {
@@ -270,6 +278,7 @@ async function stageOneWs(
 	};
 	const giveUp = (reason: string, status?: number, rejection?: UploadErrorInfo): StageOutcome => {
 		rollback();
+		if (signal?.aborted) return { sessionId: null };
 		posthog.capture('speculative_stage_failed', {
 			reason,
 			status,
@@ -315,6 +324,14 @@ async function stageOneWs(
 	} catch {
 		return giveUp('network');
 	}
+	// Not passed to the init fetch above: cancelling that would leave core with a
+	// session whose id nobody has.
+	const dropNow = () => abortStaged(apiUrl, sessionId, jwt);
+	if (signal?.aborted) {
+		dropNow();
+		return giveUp('cancelled');
+	}
+	signal?.addEventListener('abort', dropNow);
 
 	try {
 		await wsTransfer({
@@ -323,6 +340,7 @@ async function stageOneWs(
 			file,
 			jwt,
 			rejectSource: 'staged_ws',
+			signal,
 			onRetryStateChange,
 			onProgress: (acked) => {
 				onProgress?.(acked - lastLoaded);
@@ -331,6 +349,7 @@ async function stageOneWs(
 		});
 		return { sessionId };
 	} catch (err) {
+		if (signal?.aborted) return giveUp('cancelled');
 		if (err instanceof WsBlockedError) {
 			rollback();
 			abortStaged(apiUrl, sessionId, jwt);
@@ -347,6 +366,8 @@ async function stageOneWs(
 		}
 		abortStaged(apiUrl, sessionId, jwt);
 		return giveUp(status ? 'http' : 'network', status);
+	} finally {
+		signal?.removeEventListener('abort', dropNow);
 	}
 }
 
