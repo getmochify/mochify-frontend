@@ -249,6 +249,8 @@ export const jaFlowFaqs: FaqItem[] = [
 
 export const JA_PROMPT_FORM_STRINGS: Partial<PromptFormStrings> = {
 	uploadButton: jaFlowTool.uploadButton,
+	dropHint: 'クリックして選択、またはこの枠内にドロップ',
+	nextStep: '次に、やりたいことを入力するか、下の候補から選んでください',
 	// The attachment line and the help tooltip. Not in the copy sheet, drafted
 	// dev-side using the sheet's own vocabulary and naming no language: the page
 	// may not say the parser understands Japanese until the parse test has run.

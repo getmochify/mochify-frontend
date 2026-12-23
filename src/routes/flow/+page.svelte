@@ -79,24 +79,12 @@
         ]}
     />
 
-    <main class="relative z-10 flex-grow w-full max-w-5xl mx-auto px-4 py-12 sm:px-6 lg:px-8 flex flex-col items-center justify-center">
+    <main class="relative z-10 flex-grow w-full max-w-5xl mx-auto px-4 pt-6 pb-12 sm:px-6 md:pt-8 lg:px-8 flex flex-col items-center justify-center">
 
-        <header class="text-center mb-10">
+        <header class="text-center mb-8">
             <p class="text-xs font-bold tracking-[0.18em] uppercase text-mochi-pink/80 mb-4">Images · Video · PDFs</p>
-            <h1 class="font-heading text-4xl md:text-6xl font-black text-cocoa-ink leading-tight tracking-tight text-balance max-w-3xl mx-auto mb-3">Drop your files<span class="text-mochi-pink">.</span> <span class="text-mochi-pink">Tell us what you need<span class="text-cocoa-deep">.</span></span></h1>
-            <p class="text-base md:text-lg text-cocoa-milk max-w-2xl mx-auto leading-relaxed text-pretty">Convert, resize, crop, upscale, remove or replace backgrounds, rasterize PDF pages or pull the audio out of a video. Just describe it. No format pickers, no quality sliders.</p>
-            <!-- Next to the tool, and in the HTML for every visitor. The locale
-                 banner above renders only for a French browser preference, which
-                 Googlebot does not send, so until this link existed /fr/flow had
-                 no crawlable inbound link on the English site at all (handoff
-                 2026-09-24, Change 1). The footer carries the same switch
-                 sitewide; this one is for the person already looking at the tool. -->
-            <p class="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-                <a href="/fr/flow" hreflang="fr" lang="fr" class="text-sm font-bold text-mochi-pink hover:underline">&laquo;&nbsp;En français&nbsp;&raquo;</a>
-                <a href="/es/flow" hreflang="es" lang="es" class="text-sm font-bold text-mochi-pink hover:underline">&laquo;&nbsp;En español&nbsp;&raquo;</a>
-                <a href="/ja/flow" hreflang="ja" lang="ja" class="text-sm font-bold text-mochi-pink hover:underline">「日本語で見る」</a>
-                <a href="/pt-br/flow" hreflang="pt-BR" lang="pt-BR" class="text-sm font-bold text-mochi-pink hover:underline">“Em português”</a>
-            </p>
+            <h1 class="font-heading text-4xl md:text-6xl font-black text-cocoa-ink leading-tight tracking-tight text-balance max-w-3xl mx-auto mb-3">Drop your files<span class="text-mochi-pink">.</span> <span class="text-mochi-pink md:block">Tell us what you need<span class="text-cocoa-deep">.</span></span></h1>
+            <p class="text-base md:text-lg text-cocoa-milk max-w-2xl mx-auto leading-relaxed text-balance">Just describe it: convert, resize, upscale, swap a background, split a PDF.</p>
         </header>
 
         <PromptFormApp bind:this={form} rememberPrompts initialPrompt={linkedPrompt} />
@@ -115,6 +103,18 @@
             <span class="text-pink-200" aria-hidden="true">·</span>
             <span class="font-bold">AVIF · JPEG XL · WebP · PDF · WebM</span>
         </div>
+
+        <!-- In the HTML for every visitor. The locale banner above renders only
+             for a matching browser preference, which Googlebot does not send, so
+             these are the crawlable links from the English tool to its
+             translations (handoff 2026-09-24, Change 1). Below the box and out of
+             quotation marks: above it they read as example prompts. -->
+        <p class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm">
+            <a href="/fr/flow" hreflang="fr" lang="fr" class="font-semibold text-cocoa-milk hover:text-mochi-pink hover:underline">En français</a>
+            <a href="/es/flow" hreflang="es" lang="es" class="font-semibold text-cocoa-milk hover:text-mochi-pink hover:underline">En español</a>
+            <a href="/ja/flow" hreflang="ja" lang="ja" class="font-semibold text-cocoa-milk hover:text-mochi-pink hover:underline">日本語で見る</a>
+            <a href="/pt-br/flow" hreflang="pt-BR" lang="pt-BR" class="font-semibold text-cocoa-milk hover:text-mochi-pink hover:underline">Em português</a>
+        </p>
 
 
         <!-- Capability examples · the page is prompt-driven, so the only way a
@@ -155,8 +155,8 @@
                     </div>
                 {/each}
             </div>
-            <p class="text-center text-sm text-cocoa-deep/75 mt-6">
-                All of it works on the free plan. <a href="/pricing" class="text-mochi-pink font-semibold hover:underline">Paid plans</a> raise the monthly allowance, file size and batch size.
+            <p class="mx-auto max-w-2xl text-balance text-center text-sm text-cocoa-deep/75 mt-6">
+                Image and video tools work on the free plan; AI-generated images and AI edits need a free account. Splitting, compressing or converting a PDF needs a Day Pass or a paid plan. <a href="/pricing" class="text-mochi-pink font-semibold hover:underline">Paid plans</a> raise the monthly allowance, file size and batch size.
             </p>
         </section>
 

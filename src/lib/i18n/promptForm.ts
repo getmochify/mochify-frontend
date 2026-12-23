@@ -11,8 +11,12 @@
 // content-ops per locale (see `showSuggestionChips` in PromptFormApp).
 
 export type PromptFormStrings = {
-	/** Hint beside the + button before any file is chosen. */
+	/** Title of the drop area before any file is chosen. */
 	uploadButton: string;
+	/** Second line of the drop area; hidden on touch screens. */
+	dropHint: string;
+	/** Shown once files are in and the box is still empty. */
+	nextStep: string;
 	/** Rotating placeholders for the compose box, image mode. One entry means no rotation. */
 	imagePlaceholders: string[];
 	/** The two chips that open a menu rather than filling the box. */
@@ -62,6 +66,8 @@ export type PromptFormStrings = {
 
 export const EN_PROMPT_FORM_STRINGS: PromptFormStrings = {
 	uploadButton: 'Add images, PDFs, or video',
+	dropHint: 'Click to browse, or drop them anywhere in this box',
+	nextStep: 'Now say what you want, or pick one below',
 	imagePlaceholders: [
 		'remove bg, avif and webp, 1200px, 800px…',
 		'Remove background, square crop, shopify…',

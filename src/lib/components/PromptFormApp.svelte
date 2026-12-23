@@ -3926,27 +3926,46 @@
 						</button>
 					</div>
 				{/each}
+				<!-- One label, always mounted: a full-width drop area while the tray is
+				     empty, the small + tile once files are in. Swapping two labels with
+				     {#if} would unmount the open picker's trigger as the first file
+				     lands, and iOS Safari then drops that selection. -->
 				<label
 					for="pfa-file-input"
-					class="liquid-bubble flex h-16 w-16 flex-shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-dashed border-mochi-pink/30 text-mochi-pink/60 shadow-sm transition-all hover:scale-105 hover:bg-white/60 hover:text-mochi-pink"
-					aria-label={files.length ? 'Add more files' : 'Add files'}
+					class="liquid-bubble flex cursor-pointer items-center rounded-2xl border border-dashed text-mochi-pink transition-colors hover:bg-white/60 {files.length ===
+					0
+						? 'add-files-empty w-full gap-4 px-4 py-4 sm:px-5'
+						: 'h-16 w-16 flex-shrink-0 justify-center border-mochi-pink/30 text-mochi-pink/60 shadow-sm hover:text-mochi-pink'}"
+					aria-label={files.length ? 'Add more files' : undefined}
 				>
-					<svg
-						class="h-6 w-6"
-						fill="none"
-						stroke="currentColor"
-						viewBox="0 0 24 24"
-						stroke-width="2.5"
+					<span
+						class={files.length === 0
+							? 'flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-mochi-strawberry'
+							: ''}
 					>
-						<path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-					</svg>
+						<svg
+							class="h-6 w-6"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+							stroke-width="2.5"
+							aria-hidden="true"
+						>
+							<path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+						</svg>
+					</span>
+					{#if files.length === 0}
+						<span class="flex min-w-0 flex-col">
+							<span class="text-sm font-bold text-cocoa-ink sm:text-base">{t.uploadButton}</span>
+							<!-- Nothing to drag on a touch screen. -->
+							<span class="text-xs font-medium text-cocoa-milk sm:text-sm pointer-coarse:hidden"
+								>{t.dropHint}</span
+							>
+						</span>
+					{/if}
 				</label>
 
-				{#if files.length === 0}
-					<span class="text-sm font-medium text-cocoa-milk/70">{t.uploadButton}</span>
-				{/if}
-
-				<div class="absolute right-8 bottom-0 left-8">
+				<div class="absolute right-8 bottom-0 left-8" class:hidden={files.length === 0}>
 					<div
 						class="h-[1px] w-full bg-gradient-to-r from-transparent via-cocoa-milk/15 to-transparent"
 					></div>
@@ -4148,6 +4167,11 @@
 			{/if}
 
 			<div class="flex flex-col gap-3 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
+				{#if files.length > 0 && !prompt.trim() && !isProcessing && !pdfGated}
+					<!-- Files alone do nothing here, and the send button stays off until
+					     there is a prompt, so say what comes next. -->
+					<p class="animate-fade-in -mb-2 text-sm font-bold text-mochi-pink-deep">{t.nextStep}</p>
+				{/if}
 				<input
 					bind:this={fileInputEl}
 					id="pfa-file-input"
@@ -5253,6 +5277,18 @@
 			inset 0 -2px 4px rgba(0, 0, 0, 0.05),
 			0 4px 12px rgba(240, 98, 146, 0.1);
 		border: 1px solid rgba(255, 255, 255, 0.5);
+	}
+
+	/* The empty tray's drop area: flatter than a file tile, with a dashed edge
+	   strong enough to read as somewhere to drop. */
+	.add-files-empty,
+	:global(html[data-theme='dark'] .theme-root) .add-files-empty {
+		border: 2px dashed rgba(240, 98, 146, 0.38);
+		box-shadow: none;
+	}
+	.add-files-empty:hover,
+	:global(html[data-theme='dark'] .theme-root) .add-files-empty:hover {
+		border-color: #f06292;
 	}
 
 	.liquid-glow {

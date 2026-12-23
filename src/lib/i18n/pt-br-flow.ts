@@ -245,6 +245,8 @@ export const ptBrFlowFaqs: FaqItem[] = [
 
 export const PT_BR_PROMPT_FORM_STRINGS: Partial<PromptFormStrings> = {
 	uploadButton: ptBrFlowTool.uploadButton,
+	dropHint: 'Clique para escolher ou solte em qualquer lugar desta caixa',
+	nextStep: 'Agora diga o que você quer ou escolha uma sugestão abaixo',
 	// The attachment line and the help tooltip. Not in the copy sheet, drafted
 	// dev-side like the chip prompts, naming no language: "in plain English"
 	// becomes "numa frase", never "em português". Brazilian vocabulary throughout.
