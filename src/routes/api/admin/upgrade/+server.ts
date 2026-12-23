@@ -12,7 +12,7 @@ import { mirrorPlan } from '$lib/server/resendContacts';
 const PLAN_CONFIG: Record<string, { ops_limit: number }> = {
 	pro: { ops_limit: 1200 },
 	seller: { ops_limit: 300 },
-	free: { ops_limit: 30 }
+	free: { ops_limit: 25 }
 };
 
 async function sha256Hex(input: string): Promise<string> {

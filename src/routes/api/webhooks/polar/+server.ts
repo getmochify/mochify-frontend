@@ -59,6 +59,10 @@ async function updateUsageKv(
 		.catch(() => {});
 }
 
+// The Free plan's monthly allowance: matches /pricing, the dashboard's seed row
+// and the worker's PLAN_LIMITS.free.
+const FREE_OPS_LIMIT = 25;
+
 // Subscription plans whose holder buying a Day Pass gets it as a top-up rather
 // than a plan change. Same set as STORAGE_PLANS in $lib/server/storagePlan.
 const SUBSCRIPTION_PLANS = new Set(['seller', 'pro', 'growth']);
@@ -101,6 +105,22 @@ async function resolveUserId(
 		return row?.id ?? null;
 	}
 	return null;
+}
+
+// Whether the profile has moved on to a different subscription than `subId`.
+// Someone who switches plan by buying the new one and then cancelling the old
+// one still gets the old one's ending events, which must not take away the plan
+// they are paying for.
+async function onAnotherSubscription(
+	db: D1Database,
+	userId: string,
+	subId: string
+): Promise<boolean> {
+	const row = await db
+		.prepare('SELECT polar_subscription_id FROM profile WHERE user_id = ? LIMIT 1')
+		.bind(userId)
+		.first<{ polar_subscription_id: string | null }>();
+	return !!row?.polar_subscription_id && row.polar_subscription_id !== subId;
 }
 
 export const POST: RequestHandler = async ({ request, platform }) => {
@@ -149,16 +169,25 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 			const userId = await resolveUserId(db, sub.customer);
 			if (!userId) break;
 
+			// Still 'active' after a cancellation until the paid period ends, so
+			// this keeps the plan for the time already paid for.
 			const isActive = sub.status === 'active';
+			// Only a subscription that is ending can be the stale one; a live one
+			// with a new id is a plan switch and must take over.
+			if (
+				(!isActive || sub.cancelAtPeriodEnd) &&
+				(await onAnotherSubscription(db, userId, sub.id))
+			)
+				break;
 			const tier = PRODUCT_PLAN_MAP[sub.product.id];
 			if (!tier) {
 				console.error(
 					`[webhook] Unknown product id=${sub.product.id}. Known: ${JSON.stringify(Object.keys(PRODUCT_PLAN_MAP))}`
 				);
 			}
-			const resolvedTier = tier ?? { plan: 'free' as const, ops_limit: 30 };
+			const resolvedTier = tier ?? { plan: 'free' as const, ops_limit: FREE_OPS_LIMIT };
 			const plan = isActive ? resolvedTier.plan : 'free';
-			const opsLimit = isActive ? resolvedTier.ops_limit : 30;
+			const opsLimit = isActive ? resolvedTier.ops_limit : FREE_OPS_LIMIT;
 			const periodEnd = sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).getTime() : null;
 			const now = Date.now();
 
@@ -341,7 +370,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 			if (!unctier) {
 				console.error(`[webhook] uncanceled: Unknown product id=${sub.product.id}`);
 			}
-			const tier = unctier ?? { plan: 'free' as const, ops_limit: 25 };
+			const tier = unctier ?? { plan: 'free' as const, ops_limit: FREE_OPS_LIMIT };
 			const periodEnd = sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).getTime() : null;
 			const now = Date.now();
 
@@ -374,14 +403,32 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 			break;
 		}
 
-		// Subscription cancelled — downgrade at period end (Polar handles access until then).
-		// subscription.canceled fires when they cancel but still have time left.
-		// subscription.revoked fires when access is immediately removed.
-		case 'subscription.canceled':
+		// Cancelled, but paid up to the end of the period: access stays until then,
+		// as the pricing FAQ promises, so this only records it. The downgrade is
+		// `subscription.revoked` below. This used to downgrade here too, cutting
+		// people off early whenever it arrived after `subscription.updated`.
+		case 'subscription.canceled': {
+			const sub = event.data;
+			const userId = await resolveUserId(db, sub.customer);
+			if (!userId) break;
+
+			const posthog = getPostHogClient();
+			posthog.capture({
+				distinctId: userId,
+				event: 'subscription_cancelled',
+				properties: { webhook_event: event.type }
+			});
+			await posthog.flush();
+			break;
+		}
+
+		// Access is over: the cancelled period ended, it was cancelled with
+		// immediate effect, or payment retries ran out.
 		case 'subscription.revoked': {
 			const sub = event.data;
 			const userId = await resolveUserId(db, sub.customer);
 			if (!userId) break;
+			if (await onAnotherSubscription(db, userId, sub.id)) break;
 
 			const now = Date.now();
 			await kysely
@@ -392,7 +439,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 					polar_subscription_id: null,
 					polar_customer_id: sub.customer.id,
 					quota_period_end: null,
-					ops_limit: 30,
+					ops_limit: FREE_OPS_LIMIT,
 					created_at: now,
 					updated_at: now
 				})
@@ -402,13 +449,13 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 						polar_subscription_id: null,
 						polar_customer_id: sub.customer.id,
 						quota_period_end: null,
-						ops_limit: 30,
+						ops_limit: FREE_OPS_LIMIT,
 						updated_at: now
 					})
 				)
 				.execute();
-			await updateUsageKv(kv, userId, 'free', 30);
-			await reseedBucket(userId, 'free', 30, null);
+			await updateUsageKv(kv, userId, 'free', FREE_OPS_LIMIT);
+			await reseedBucket(userId, 'free', FREE_OPS_LIMIT, null);
 			await mirrorPlan(db, platform?.env?.RESEND_API_KEY, userId);
 			const posthog = getPostHogClient();
 			posthog.capture({

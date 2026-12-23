@@ -197,7 +197,7 @@
 	// svelte-ignore state_referenced_locally
 	let usedOps = $state(data.usage?.used ?? 0);
 	// svelte-ignore state_referenced_locally
-	let quotaOps = $state(data.usage?.quota ?? data.profile?.ops_limit ?? 30);
+	let quotaOps = $state(data.usage?.quota ?? data.profile?.ops_limit ?? 25);
 
 	// Third-party AI consent (default off; managed here and in the /flow prompt, enforced by the worker).
 	// Seeded from server data in onMount, then managed locally by the toggle.
@@ -347,7 +347,7 @@
 			if (res.ok) {
 				const body = (await res.json()) as Record<string, unknown>;
 				usedOps = (body.used as number) ?? 0;
-				quotaOps = (body.quota as number) ?? data.profile?.ops_limit ?? 30;
+				quotaOps = (body.quota as number) ?? data.profile?.ops_limit ?? 25;
 				usageLoaded = true;
 			}
 		} catch {

@@ -99,9 +99,7 @@ export async function setMarketingPreference(
 	const now = Date.now();
 	const flag = optOut ? 1 : 0;
 	// ops_limit 25 matches the free tier on /pricing and the seed the dashboard's
-	// own upserts use. The Polar webhook seeds 30 on downgrade, a pre-existing
-	// inconsistency; copying 30 here would quietly hand a free user 5 extra ops
-	// for the sin of unsubscribing.
+	// own upserts and the Polar webhook use.
 	await db
 		.prepare(
 			`INSERT INTO profile (user_id, plan, ops_limit, marketing_opt_out, created_at, updated_at)
