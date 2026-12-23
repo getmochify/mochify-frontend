@@ -596,6 +596,12 @@ export function createAuth(db: D1Database, resendKey: string | undefined, sessio
                 // and a buyer who paid and opened their inbox a quarter of an hour
                 // later found a dead link and no way back in.
                 expiresIn: 3600,
+                // Security, do not remove. With plain tokens, better-auth before
+                // 1.7.7 accepts a Google sign-in `state` as a magic link, so anyone
+                // could sign in as any email address (GHSA-965c-763c-88jm). Hashing
+                // keeps the two apart; leave `verification.storeIdentifier` unset,
+                // because hashing both brings the hole back.
+                storeToken: "hashed",
                 sendMagicLink: async ({ email, url }) => {
                     if (!resend) return;
                     // Which pass was bought. The link carries no order, but the
