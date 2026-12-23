@@ -666,6 +666,9 @@ async function runChunkedUpload(
 		onTargetOutcome
 	} = callbacks;
 
+	// Stage timings for chunked_upload_completed, in ms. They include any
+	// retries and time spent offline: it is the wait the user had.
+	const startedAt = performance.now();
 	onPhaseChange?.('uploading');
 	// init is retried like every other step: a transient 503 (the backend now
 	// returns this when auth resolution is momentarily unavailable, rather than
@@ -676,6 +679,7 @@ async function runChunkedUpload(
 		'chunk_init',
 		onRetryStateChange
 	);
+	const sessionReadyAt = performance.now();
 
 	// Highest byte offset reported so far, across every chunk and across any
 	// chunk's retries. Progress is clamped up to this, so a retry that
@@ -787,6 +791,8 @@ async function runChunkedUpload(
 		transport: viaWs ? 'ws' : wsFellBack ? 'http_fallback' : 'http'
 	});
 	onPhaseChange?.('processing');
+	const sentAt = performance.now();
+	let downloadStartedAt: number | undefined;
 
 	try {
 		const blob = await withReconnect(
@@ -796,6 +802,7 @@ async function runChunkedUpload(
 					sessionId,
 					jwt,
 					(loaded, total) => {
+						downloadStartedAt ??= performance.now();
 						onPhaseChange?.('downloading');
 						onDownloadProgress?.(loaded, total);
 					},
@@ -811,7 +818,19 @@ async function runChunkedUpload(
 			'chunk_complete',
 			onRetryStateChange
 		);
-		posthog.capture('chunked_upload_completed', { fileSize: file.size });
+		const doneAt = performance.now();
+		const resultAt = downloadStartedAt ?? doneAt;
+		posthog.capture('chunked_upload_completed', {
+			fileSize: file.size,
+			result_size: blob.size,
+			transport: viaWs ? 'ws' : wsFellBack ? 'http_fallback' : 'http',
+			init_ms: Math.round(sessionReadyAt - startedAt),
+			upload_ms: Math.round(sentAt - sessionReadyAt),
+			// Core's work plus one round trip, up to the first bytes of the result.
+			process_ms: Math.round(resultAt - sentAt),
+			download_ms: Math.round(doneAt - resultAt),
+			total_ms: Math.round(doneAt - startedAt)
+		});
 		return blob;
 	} catch (err) {
 		const status = (err as RetryableXhrError)?.status ?? 0;

@@ -710,6 +710,7 @@
 		if (!fileInputElement?.files?.length) return;
 		const selected = Array.from(fileInputElement.files);
 		fileInputElement.value = '';
+		filesAddedAt = performance.now();
 		processFiles(selected);
 	}
 
@@ -735,6 +736,7 @@
 		event.stopPropagation();
 		isDragging = false;
 		if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
+			filesAddedAt = performance.now();
 			processFiles(Array.from(event.dataTransfer.files));
 		}
 	}
@@ -1688,6 +1690,12 @@
 		// Latch before any await so no second activation can slip through the gap.
 		// Cleared in the finally below and on the guest-quota early-return path.
 		isLoading = true;
+		// For manual_compress_completed: how long the run took, and how long the
+		// files sat in the tray before Convert (only for files added since the
+		// last run, and never for a run the queue started by itself).
+		const runStartedAt = performance.now();
+		const idleMs = !auto && filesAddedAt ? Math.round(runStartedAt - filesAddedAt) : undefined;
+		filesAddedAt = 0;
 		// Set again only by a run that finishes cleanly with more queued.
 		continueDrain = false;
 
@@ -2066,6 +2074,12 @@
 			await Promise.all(
 				Array.from({ length: Math.min(workers, selectedFiles.length) }, worker)
 			);
+			const runTiming = {
+				total_ms: Math.round(performance.now() - runStartedAt),
+				bytes_in: totalBytes,
+				...(idleMs === undefined ? {} : { idle_before_ms: idleMs }),
+				...(auto ? { auto: true } : {})
+			};
 
 			// A 429 is the allowance running out only if the balance agrees. A
 			// Day Pass holder was refused 43 files into 100 (2026-11-24): core
@@ -2196,7 +2210,8 @@
 					files: successfulFiles.length,
 					failed: failedFiles.length,
 					format: imageType,
-					mascot_pose: resultPose
+					mascot_pose: resultPose,
+					...runTiming
 				});
 				successMessage = `${successfulFiles.length} of ${selectedFiles.length} squished. ${grew ? `Now ${finalSize}.` : `Saved ${deltaSize}.`} ${failedFiles.length} failed.`;
 			} else {
@@ -2209,6 +2224,7 @@
 					),
 					format: imageType,
 					mascot_pose: resultPose,
+					...runTiming,
 					...(upscale ? { upscale_target: resizeTarget || '2x' } : {}),
 					space_saved_bytes: totalOriginalSize - totalCompressedSize,
 					...(targetCeiling
@@ -2369,6 +2385,8 @@
 	// Also not reactive: when the drain began and how many files it has run,
 	// for the finished-batch notification.
 	let drainStart = { at: 0, files: 0 };
+	// When the visitor last added files; 0 once a run has used it. Not reactive.
+	let filesAddedAt = 0;
 
 	// The run's count in the tab title, for a visitor who switched away.
 	const batchTitle = createBatchTitle();

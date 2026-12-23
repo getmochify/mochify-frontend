@@ -10,7 +10,14 @@ export const posthogOptions = {
 	defaults: '2026-01-30',
 	person_profiles: 'identified_only',
 	capture_exceptions: false,
-	capture_performance: false,
+	// Core Web Vitals (LCP, INP, CLS, FCP) as $web_vitals events. The library is
+	// ~4 KB compressed and loads with the rest of PostHog, after idle. Network
+	// timing stays off: it is only used by session replay.
+	capture_performance: {
+		web_vitals: true,
+		web_vitals_attribution: false, // names the slow element, at twice the download
+		network_timing: false
+	},
 	disable_session_recording: true,
 	// Surveys are switched on in the PostHog project but no survey is rendered
 	// anywhere in the code; this stops surveys.js (~34 KB compressed) loading on

@@ -1837,6 +1837,8 @@
 				}
 			}
 
+			// For magic_flow_completed: the whole run, and the /v1/prompt part of it.
+			const submittedAt = performance.now();
 			posthog.capture('magic_flow_submitted', {
 				files: files.length,
 				authed: !!jwt,
@@ -1968,6 +1970,7 @@
 					combine?: boolean;
 				};
 			};
+			const plannedAt = performance.now();
 			agentMessage = parsedData.agent_message || '';
 
 			// Read here, ahead of the mode branches, so image, PDF and video all
@@ -3609,6 +3612,10 @@
 			uploadMode = null;
 			if (fileInputEl) fileInputEl.value = '';
 			const successCount = totalFiles - failedFiles.length;
+			const runTiming = {
+				total_ms: Math.round(performance.now() - submittedAt),
+				plan_ms: Math.round(plannedAt - submittedAt)
+			};
 			if (successCount === 0) {
 				posthog.capture('magic_flow_completed', { files: totalFiles, all_failed: true });
 				showStatus(
@@ -3623,6 +3630,7 @@
 					files: totalFiles,
 					failed: failedFiles.length,
 					mascot_pose: resultPose,
+					...runTiming,
 					delivery_fell_back: bucketFallbacks || undefined,
 					// How often a ceiling is unreachable is the number that says
 					// whether the quality floor is set right — it is the only
