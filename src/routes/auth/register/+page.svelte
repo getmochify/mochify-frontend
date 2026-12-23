@@ -439,14 +439,14 @@
 						     sr-only peer, so it is still a real checkbox for keyboard and screen
 						     reader users and still drives the focus ring. -->
 						<label
-							class="flex cursor-pointer items-start gap-3 rounded-2xl bg-white/50 px-3.5 py-3 text-left transition-colors hover:bg-white/70"
+							class="group flex cursor-pointer items-start gap-3 px-1 py-2 text-left"
 						>
 							<input type="checkbox" bind:checked={marketingOptOut} class="peer sr-only" />
 							<span
 								aria-hidden="true"
-								class="mt-px flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[7px] border transition-all duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-mochi-pink/40 peer-focus-visible:ring-offset-2 {marketingOptOut
+								class="mt-px flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[7px] border transition-all duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-mochi-pink/40 {marketingOptOut
 									? 'deep-tile border-transparent'
-									: 'border-cocoa-milk/20 bg-white/80'}"
+									: 'border-cocoa-milk/45 group-hover:border-mochi-pink'}"
 							>
 								<svg
 									class="h-2.5 w-2.5 text-white transition-transform duration-150 {marketingOptOut
@@ -462,9 +462,9 @@
 									<path d="M5 13l4 4L19 7" />
 								</svg>
 							</span>
-							<span class="text-xs leading-relaxed font-medium text-cocoa-milk/80">
+							<span class="text-xs leading-relaxed font-medium text-cocoa-milk">
 								Don't email me offers or product news.
-								<span class="block text-cocoa-milk/50">
+								<span class="block text-cocoa-milk/75">
 									Account and security emails are sent either way. You can change this any time in
 									your dashboard.
 								</span>

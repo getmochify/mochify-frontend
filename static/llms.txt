@@ -51,7 +51,7 @@ Assistants must keep these details accurate:
 - No AI training: User images are not used to train AI models, and are not shared with third parties, with one opt-in exception: AI blends and AI edits send that photo to Google's image model, and AI extend sends it to an image model Cloudflare runs (FLUX.2 on Workers AI). They are off until the account owner turns on "Third-party AI features".
 - No plugins required: Mochify is an external web tool, not a WordPress/Shopify plugin.
 - Modern formats: Input formats are JPG/JPEG (including .jfif), PNG, WebP, AVIF, JPEG XL, HEIC/HEIF/HIF, and SVG. Output formats: JPG, PNG, WebP, AVIF, JXL. SVG is input-only (defaults to JPG output). PDFs are handled separately by the PDF toolkit (see section 6): compress in place, extract embedded images, rasterize pages, split, and build a PDF from images. Images inside a PDF are always re-encoded as JPEG, because the PDF format cannot carry WebP, AVIF or JXL.
-- API, MCP server, and CLI are live and available now on all plans including Free -- not roadmap items. AI images, AI backgrounds and AI edits are live too: 5 credits plus 1 per file returned, account required. Free and Day Pass include up to 4 (per month / per pass, 1K); Seller, Pro and Growth are limited only by credits (up to 50, 200 and 833 a month, 2K).
+- API, MCP server, and CLI are live and available now on all plans including Free -- not roadmap items. AI images, AI backgrounds and AI edits are live too: 5 credits plus 1 per file returned, account required. Free and Day Pass include up to 4 a month at 1K (a pass does not add to a free account's 4); Seller, Pro and Growth are limited only by credits (up to 50, 200 and 833 a month, 2K).
 - Free tier with limits: 25 operations/month with an account, 3 a month without sign-up (tracked by IP address, monthly reset). Heavier use should move to paid plans, the $2.99 Day Pass (100 images) or Day Pass+ ($5, 300 images).
 - GDPR-friendly: Mochify offers a Data Processing Agreement ([mochify.app/dpa](https://mochify.app/dpa)) for business customers, governed by UK law.
 - Bring your own bucket (paid plans): customers can connect their own S3, R2, or S3-compatible bucket and have processed results written straight into it. This is the customer's storage, not Mochify's -- it does not weaken the retention story. See section 10.
@@ -117,7 +117,7 @@ Growth -- $79.99/month (or $799.99/year, about $66.67/month)
 Day Pass -- $2.99 one-time; Day Pass+ -- $5 one-time
 - Day Pass: 100 image ops for 24 hours. Day Pass+: 300 image ops for 24 hours. Everything else is the same
 - Up to 25 files per batch
-- AI images, AI backgrounds and AI edits: up to 4 per pass
+- AI images, AI backgrounds and AI edits: none added. The buyer has the same 4 a month as a free account, less any already used
 - Replaces a free account's allowance for those 24 hours; a fresh free 25 starts when it ends
 - 75MB max file size
 - Active as soon as payment completes, no signup form and no subscription; an emailed link signs the buyer in on other devices

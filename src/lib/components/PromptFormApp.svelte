@@ -5054,9 +5054,10 @@
 			</div>
 			{#if upgradeCtaMode === 'ai_images'}
 				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">
-					You've used your 4 {userPlan === 'day' ? 'Day Pass' : 'free'} AI images
+					You've used your 4 AI images this month
 				</h3>
 				<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
+					{#if userPlan === 'day'}A Day Pass doesn't add more.{/if}
 					Seller gives you up to 50 a month, in 2K instead of 1K. Compressing and converting still
 					work as normal with what you have left.
 				</p>
