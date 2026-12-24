@@ -218,7 +218,8 @@
 					Enlarging helps most when a photo is sharp but small. If it is out of focus, very
 					compressed, or needs to show a serial number, hallmark or fabric texture, retake it if you
 					can. Check small text and logos at full size before you list, because an enlarged photo
-					can get tiny letters slightly wrong.
+					can get tiny letters slightly wrong. On Etsy, use an enlarged photo as an extra: most
+					listings also need one photo that no AI tool has edited.
 				</p>
 			</div>
 		</div>

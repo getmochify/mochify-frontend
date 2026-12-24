@@ -18,7 +18,7 @@
 		category: 'Image Formats',
 		readTime: '21 min read',
 		date: 'September 25, 2026',
-		lastUpdated: 'November 17, 2026'
+		lastUpdated: 'December 24, 2026'
 	};
 
 	const toc = [
@@ -167,7 +167,7 @@
 			},
 			"image": "https://mochify.app/og/guides-reduce-photo-file-size-iphone.png",
 			"datePublished": "2026-09-25T12:00:00+00:00",
-			"dateModified": "2026-11-17T12:00:00+00:00",
+			"dateModified": "2026-12-24T12:00:00+00:00",
 			"inLanguage": "en",
 			"author": {
 				"@type": "Organization",
@@ -204,7 +204,7 @@
 		url="https://mochify.app/guides/reduce-photo-file-size-iphone"
 		description={metadata.description}
 		datePublished="2026-09-25"
-		dateModified="2026-11-17"
+		dateModified="2026-12-24"
 	/>
 </svelte:head>
 

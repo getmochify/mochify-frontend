@@ -24,6 +24,7 @@
 		category: 'Workflows',
 		readTime: '25 min read',
 		date: 'October 29, 2026',
+		lastUpdated: 'December 24, 2026',
 		bylineNote:
 			"Written from Vinted's published rules and its October 2026 statement, the other marketplaces' own help pages, and a 25-photo batch run on October 28, 2026."
 	};
@@ -135,6 +136,7 @@
 		url={pageUrl}
 		description={metadata.description}
 		datePublished="2026-10-29"
+		dateModified="2026-12-24"
 		article={{
 			about: [
 				'Vinted',
@@ -168,7 +170,7 @@
 			class="mt-5 h-1 w-16 rounded-full bg-gradient-to-r from-mochi-pink to-mochi-pink-soft"
 		></div>
 		<p class="mt-5 mb-0 text-sm font-bold text-cocoa-milk">
-			{metadata.readTime} · Published {metadata.date} · Mochify Engineering Team
+			{metadata.readTime} · Published {metadata.date} · Updated {metadata.lastUpdated} · Mochify Engineering Team
 		</p>
 
 		<p class="article-intro mt-8 mb-0 text-xl leading-relaxed text-cocoa-deep opacity-90">
@@ -557,7 +559,12 @@
 							<td><strong>Etsy</strong></td>
 							<td
 								>No color rule. "Your listing must include at least one unedited photo of the actual
-								item against a real background"</td
+								item against a real background". That photo may be cropped, resized or converted, but
+								not with AI tools (<a
+									href="https://community.etsy.com/forum/announcements-290/topic/updated-nov-6-important-updates-to-ai-on-etsy-190573/"
+									target="_blank"
+									rel="noopener noreferrer">Etsy update, November 6, 2026</a
+								>)</td
 							>
 							<td
 								>Other photos may be edited, "including AI, to adjust lighting or color, crop or
@@ -670,8 +677,10 @@
 					<li>
 						<h3>Set 1: the real photos</h3>
 						<p>
-							These are your Vinted first photo, your Etsy unedited photo, and your proof of
-							condition everywhere. Drop the photos on <code>/flow</code> and type what you want in plain
+							These are your Vinted first photo and your proof of condition everywhere. For the one
+							unedited photo Etsy requires, upload the original straight from your phone instead: Etsy
+							allows cropping that photo, but not with an AI tool, and the crop below is AI-guided. Drop
+							the photos on <code>/flow</code> and type what you want in plain
 							English:
 						</p>
 						<p><em>crop to 3:4 portrait, convert to JPEG, strip all metadata</em></p>

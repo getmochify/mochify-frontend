@@ -24,7 +24,7 @@ export const guides: Guide[] = [
 		category: 'Image Formats',
 		readTime: '21 min read',
 		date: 'September 25, 2026',
-		lastUpdated: 'November 17, 2026'
+		lastUpdated: 'December 24, 2026'
 	},
 	{
 		title: 'Save Image as Type Is Gone: How to Replace It Safely',
@@ -259,7 +259,8 @@ export const guides: Guide[] = [
 		url: '/guides/vinted-background-removal-rules',
 		category: 'Workflows',
 		readTime: '25 min read',
-		date: 'October 29, 2026'
+		date: 'October 29, 2026',
+		lastUpdated: 'December 24, 2026'
 	},
 	{
 		title: 'What Is a WebP File? (And How to Open One)',
