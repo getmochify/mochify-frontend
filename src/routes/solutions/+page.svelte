@@ -377,19 +377,23 @@
             </div>
         </section>
 
-        <section class="mt-20 max-w-3xl space-y-4">
-            <h2 class="text-2xl font-extrabold text-cocoa-ink">Tool pages, Magic Flow or the API?</h2>
-            <p class="leading-relaxed text-cocoa-deep">
-                A tool page is the quickest route when the job matches it: one fixed conversion, nothing to learn. For anything else, <a href="/flow" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">Magic Flow</a> takes a plain-English instruction such as "Remove the background, transparent PNG" or "Square crop and optimize for eBay" and does the job in one pass. In Chrome, the <a href="/chrome-extension" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">Mochify extension</a> adds a right-click "Convert to" menu for any image on a web page. For folders and automation, the Mochify CLI, the <a href="https://mochify.app/mcp" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">hosted and local MCP servers</a> and the REST API run the same encoder; the <a href="/docs" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">API documentation</a> has every parameter.
-            </p>
-        </section>
+        <!-- Side by side: at full width the lines would be too long to read, and
+             capped they stopped short of the boxes above and below. -->
+        <div class="mt-20 grid gap-x-6 gap-y-12 md:grid-cols-2">
+            <section class="space-y-4">
+                <h2 class="text-2xl font-extrabold text-cocoa-ink">Tool pages, Magic Flow or the API?</h2>
+                <p class="leading-relaxed text-cocoa-deep">
+                    A tool page is the quickest route when the job matches it: one fixed conversion, nothing to learn. For anything else, <a href="/flow" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">Magic Flow</a> takes a plain-English instruction such as "Remove the background, transparent PNG" or "Square crop and optimize for eBay" and does the job in one pass. In Chrome, the <a href="/chrome-extension" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">Mochify extension</a> adds a right-click "Convert to" menu for any image on a web page. For folders and automation, the Mochify CLI, the <a href="https://mochify.app/mcp" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">hosted and local MCP servers</a> and the REST API run the same encoder; the <a href="/docs" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">API documentation</a> has every parameter.
+                </p>
+            </section>
 
-        <section class="mt-16 max-w-3xl space-y-4">
-            <h2 class="text-2xl font-extrabold text-cocoa-ink">What happens to your files</h2>
-            <p class="leading-relaxed text-cocoa-deep">
-                Images and PDFs travel over HTTPS to api.mochify.app, are processed in memory and discarded as soon as the job finishes. Nothing is written to disk, nothing containing your files is logged, and nothing is used to train AI. Metadata, including GPS location, is stripped by default. Video conversion runs in your browser, so the video never leaves your device. The <a href="/architecture" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">architecture page</a> has the detail.
-            </p>
-        </section>
+            <section class="space-y-4">
+                <h2 class="text-2xl font-extrabold text-cocoa-ink">What happens to your files</h2>
+                <p class="leading-relaxed text-cocoa-deep">
+                    Images and PDFs travel over HTTPS to api.mochify.app, are processed in memory and discarded as soon as the job finishes. Nothing is written to disk, nothing containing your files is logged, and nothing is used to train AI. Metadata, including GPS location, is stripped by default. Video conversion runs in your browser, so the video never leaves your device. The <a href="/architecture" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">architecture page</a> has the detail.
+                </p>
+            </section>
+        </div>
 
         <section class="mt-20">
             <h2 class="text-2xl font-extrabold text-cocoa-ink mb-6">Frequently asked questions</h2>
