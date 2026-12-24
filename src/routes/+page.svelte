@@ -67,6 +67,16 @@
 		}
 	}
 
+	// The one-job pages most visitors come for, right under the live tool.
+	const popularTools = [
+		{ href: '/solutions/hif-to-jpg', name: 'HIF to JPG', desc: 'Canon, Sony and Fujifilm photos' },
+		{ href: '/heic-to-jpeg', name: 'HEIC to JPG', desc: 'iPhone and iPad photos' },
+		{ href: '/solutions/compress-image-to-100kb', name: 'Compress to 100KB', desc: 'For forms with a size limit' },
+		{ href: '/solutions/remove-background-webp', name: 'Remove background', desc: 'Transparent WebP cutouts' },
+		{ href: '/solutions/enlarge-product-photos', name: 'Enlarge photos', desc: 'Up to twice the size' },
+		{ href: '/solutions/exif-remover', name: 'EXIF remover', desc: 'Strip location and camera data' }
+	];
+
 	const heroPoints = [
 		'Plain-English prompts, no settings to learn',
 		'Images, video, and PDFs in one drop zone',
@@ -454,7 +464,7 @@
 	/>
 
 	<main class="relative z-10">
-		<!-- ═══ 1. HERO · copy + install on the left, the live tool on the right ═══ -->
+		<!-- ═══ 1. HERO · copy on the left, the live tool on the right ═══ -->
 		<section class="pt-10 pb-12 md:pt-16 md:pb-16">
 			<div class="mx-auto max-w-6xl px-4 sm:px-6">
 				<div class="flex flex-col md:grid md:grid-cols-2 md:items-center md:gap-x-12 md:gap-y-5">
@@ -463,7 +473,7 @@
 						<p
 							class="mb-4 text-xs font-bold tracking-[0.18em] text-mochi-pink uppercase md:text-sm"
 						>
-							Image compression, built for AI-native workflows
+							Convert, compress and edit
 						</p>
 						<h1
 							class="mb-5 font-heading text-4xl leading-[1.05] font-black tracking-tight text-cocoa-ink sm:text-5xl md:mb-0 md:text-[3.4rem]"
@@ -542,40 +552,22 @@
 						{/if}
 					</div>
 
-					<!-- C: the pitch + install. Below the tool on mobile, under the h1 on desktop. -->
+					<!-- C: the pitch. Below the tool on mobile, under the h1 on desktop. -->
 					<div class="order-3 md:col-start-1 md:row-start-2 md:self-start">
 						<p class="mb-6 text-base leading-relaxed text-cocoa-deep opacity-90 md:mt-6 md:text-lg">
-							Drop a file and say what you want. Images and PDFs run anywhere the Rust binary does:
-							a shell, a build script, or inside Claude. Video converts in your browser and never
-							uploads. Zero retention throughout, and zero image bytes in your agent's context.
+							Drop a photo and say what you want: "remove the background", "make it under 200KB",
+							"square crop for eBay". Images and PDFs are processed in memory and never saved to
+							disk. Video converts in your browser and never uploads.
 						</p>
-
-						<div class="mb-4 flex flex-col items-start gap-3">
-							<button
-								onclick={copyInstall}
-								class="install-copy group flex w-full cursor-pointer items-center justify-between gap-6 rounded-2xl bg-cocoa-night py-3.5 pr-4 pl-6 font-mono text-xs text-pink-100 shadow-lg transition-all hover:shadow-pink-300/20 sm:w-auto sm:text-base"
-							>
-								<span class="flex flex-col gap-1 text-left whitespace-nowrap">
-									<span><span class="mr-2 text-mochi-pink">$</span>brew tap getmochify/mochify</span
-									>
-									<span><span class="mr-2 text-mochi-pink">$</span>brew install mochify</span>
-								</span>
-								<span
-									class="inline-block min-w-[3.5rem] rounded-lg bg-white/10 px-2.5 py-1 text-center font-sans text-xs font-bold tracking-wider text-pink-100/80 uppercase transition-colors group-hover:bg-white/20"
-								>
-									{copied ? 'Copied' : 'Copy'}
-								</span>
-							</button>
+						<p class="text-sm text-cocoa-milk">
+							For developers:
 							<a
 								href="#surfaces"
-								class="group inline-flex items-center justify-center gap-2 self-start rounded-2xl border border-mochi-pink/30 bg-white/80 px-6 py-3 text-sm font-bold whitespace-nowrap text-mochi-pink no-underline shadow-lg shadow-pink-200/30 transition-all hover:border-mochi-pink/50 hover:bg-white hover:text-mochi-pink-deep hover:shadow-pink-300/40 sm:text-base"
+								class="group inline-flex items-center gap-1 py-1 font-bold text-mochi-pink-deep no-underline hover:underline"
 							>
-								CLI, MCP, and API
-								<span class="transition-transform group-hover:translate-x-0.5">→</span>
+								CLI, MCP and API
+								<span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
 							</a>
-						</div>
-						<p class="text-sm text-cocoa-milk opacity-80">
-							Linux, Cargo, Smithery, and Glama install paths on the repo.
 						</p>
 
 						{#if (installPrompt && !installDismissed) || isIosInstall}
@@ -603,6 +595,33 @@
 							</button>
 						{/if}
 					</div>
+				</div>
+
+				<!-- Popular tools: a visitor with one job gets its page in one click. -->
+				<div class="mt-10 md:mt-14">
+					<div class="mb-3 flex items-baseline justify-between gap-4">
+						<h2 class="font-heading text-xl font-extrabold text-cocoa-ink">Popular tools</h2>
+						<a
+							href="/solutions"
+							class="group inline-flex items-center gap-1 py-1 text-sm font-bold text-mochi-pink-deep no-underline hover:underline"
+						>
+							All tools
+							<span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+						</a>
+					</div>
+					<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+						{#each popularTools as tool (tool.href)}
+							<li>
+								<a
+									href={tool.href}
+									class="block h-full rounded-2xl border border-pink-100 bg-white p-4 no-underline shadow-sm transition-all hover:-translate-y-px hover:border-mochi-pink/40 hover:shadow-md"
+								>
+									<span class="block text-sm font-extrabold text-cocoa-ink">{tool.name}</span>
+									<span class="mt-1 block text-xs leading-snug text-cocoa-milk">{tool.desc}</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
 				</div>
 
 				<!-- Trust strip, full width under both columns -->
@@ -1455,7 +1474,7 @@
 					<div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
 						<button
 							onclick={copyInstall}
-							class="group flex cursor-pointer items-center gap-4 rounded-2xl bg-cocoa-night px-6 py-3.5 font-mono text-xs text-pink-100 shadow-lg transition-all sm:text-base"
+							class="group flex cursor-pointer items-center gap-3 rounded-2xl bg-cocoa-night px-4 py-3.5 font-mono text-xs text-pink-100 shadow-lg transition-all sm:gap-4 sm:px-6 sm:text-base"
 						>
 							<span class="flex flex-col gap-1 text-left whitespace-nowrap">
 								<span><span class="mr-2 text-mochi-pink">$</span>brew tap getmochify/mochify</span>
@@ -1601,21 +1620,6 @@
 	}
 	.animate-slide-up {
 		animation: slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-	}
-
-	/* The install button is a shade off the dark page, and its pink hover glow
-	   (light pinks are pinned inside dark blocks) read as a haze under a box
-	   that was barely there. In dark it takes an edge, and hover lights the
-	   edge instead. */
-	:global(html[data-theme='dark']) .install-copy {
-		box-shadow:
-			inset 0 0 0 1px rgb(255 255 255 / 0.08),
-			0 10px 15px -3px rgb(0 0 0 / 0.4);
-	}
-	:global(html[data-theme='dark']) .install-copy:hover {
-		box-shadow:
-			inset 0 0 0 1px rgb(240 98 146 / 0.4),
-			0 10px 15px -3px rgb(0 0 0 / 0.4);
 	}
 
 	/* A white highlight on the blush band. In dark, white is the card color,
