@@ -19,12 +19,16 @@
         .filter((g) => g.tools.length > 0);
 
     // The filter box: a group with nothing left is hidden, heading and all.
+    // Matched on names and keywords, not the long descriptions, which mention
+    // other tools' words in passing. FILLER is what people type around the word
+    // that matters ("heic converter", "compress photo online").
+    const FILLER = 'image images photo photos picture pictures file files converter convert online free tool';
     let query = $state('');
     const shown = $derived(
         grouped
             .map((g) => ({
                 ...g,
-                tools: g.tools.filter((t) => matchesQuery(query, t.name, t.desc, t.tag, t.slug, g.category))
+                tools: g.tools.filter((t) => matchesQuery(query, t.name, t.short, t.keywords, t.slug, FILLER))
             }))
             .filter((g) => g.tools.length > 0)
     );
@@ -80,12 +84,36 @@
             ]
         },
         {
-            heading: 'Smaller files for the web',
+            heading: 'Size limits and hidden data',
             items: [
+                {
+                    text: 'A form that only takes files under a set size: {0}, or go straight to {1} or {2}.',
+                    links: [
+                        { href: '/solutions/reduce-image-size-in-kb', label: 'Reduce Image Size in KB' },
+                        { href: '/solutions/compress-image-to-50kb', label: '50KB' },
+                        { href: '/solutions/compress-image-to-100kb', label: '100KB' }
+                    ]
+                },
                 {
                     text: 'A JPEG that has to stay a JPEG, only smaller: {0}.',
                     links: [{ href: '/solutions/jpegli-compressor', label: 'jpegli JPEG Compressor' }]
                 },
+                {
+                    text: 'A photo that is too small: {0}.',
+                    links: [{ href: '/solutions/enlarge-product-photos', label: 'Enlarge Product Photos' }]
+                },
+                {
+                    text: 'The location and camera details stored in a photo: {0} to look, {1} to clean a batch.',
+                    links: [
+                        { href: '/solutions/exif-viewer', label: 'EXIF Viewer' },
+                        { href: '/solutions/exif-remover', label: 'EXIF Remover' }
+                    ]
+                }
+            ]
+        },
+        {
+            heading: 'Modern formats for the web',
+            items: [
                 {
                     text: 'JPEG XL: {0} (with a lossless option), {1} and {2}. Chrome 155 and Firefox 158 decode JPEG XL by default from October 2026; read {3} before you switch a site over.',
                     links: [
@@ -213,6 +241,25 @@
         }
     ];
 
+    // Every tool, in page order, from the same list as the cards.
+    const itemListLd = {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'Mochify image, PDF and video tools',
+        itemListElement: grouped
+            .flatMap((g) => g.tools)
+            .map((t, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                name: t.name,
+                url: `https://mochify.app/${t.slug}`
+            }))
+    };
+
+    const anchor = (category: string) => category.toLowerCase().replaceAll(' ', '-');
+    // "HIF to JPG Converter" wraps to three lines on a half-width phone card.
+    const cardName = (name: string) => name.replace(/( to .+) Converter$/, '$1');
+
     const faqLd = {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
@@ -224,65 +271,7 @@
     <title>Free Image Converters: HEIC, HIF, AVIF, JXL, PDF | Mochify</title>
     <meta name="description" content={metaDescription}>
     <meta property="og:description" content={metaDescription} />
-    <script type="application/ld+json">
-        {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        "name": "Mochify Image Optimization Tools",
-        "description": "A collection of specialized image converters and optimizers for eBay, mobile, and web performance.",
-        "itemListElement": [
-            {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "eBay Image Resizer and Converter",
-            "url": "https://mochify.app/solutions/ebay-image-converter"
-            },
-            {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "HEIC to JPG Converter",
-            "url": "https://mochify.app/heic-to-jpeg"
-            },
-            {
-            "@type": "ListItem",
-            "position": 3,
-            "name": "AVIF to JXL",
-            "url": "https://mochify.app/avif-to-jpegxl"
-            },
-            {
-            "@type": "ListItem",
-            "position": 4,
-            "name": "JPG to JXL",
-            "url": "https://mochify.app/jpg-to-jpegxl"
-            },
-            {
-            "@type": "ListItem",
-            "position": 5,
-            "name": "HIF to JPG Converter",
-            "url": "https://mochify.app/solutions/hif-to-jpg"
-            },
-            {
-            "@type": "ListItem",
-            "position": 6,
-            "name": "PNG to JXL",
-            "url": "https://mochify.app/solutions/png-to-jxl"
-            },
-            {
-            "@type": "ListItem",
-            "position": 7,
-            "name": "HEIF to JPG Converter",
-            "url": "https://mochify.app/solutions/heif-to-jpg"
-            },
-            {
-            "@type": "ListItem",
-            "position": 8,
-            "name": "SDR to HDR Converter",
-            "url": "https://mochify.app/solutions/sdr-to-hdr"
-            }
-        ]
-        }
-    </script>
-
+    {@html `<script type="application/ld+json">${JSON.stringify(itemListLd)}<\/script>`}
     {@html `<script type="application/ld+json">${JSON.stringify(faqLd)}<\/script>`}
 </svelte:head>
 <div class="relative max-w-5xl mx-auto px-4 pt-8 pb-16 sm:px-6 lg:px-8 w-full flex-grow">
@@ -295,53 +284,53 @@
                 Image Converters and <span class="text-mochi-pink">Tools</span>
             </h1>
             <p class="text-base sm:text-lg text-cocoa-deep font-medium max-w-3xl mx-auto leading-relaxed text-balance">
-                Each tool here does one job. Drop your files in and download the result: HEIC, HIF or AVIF to JPG, a JPEG XL encode, a transparent cutout, a square crop, a PDF. There is no prompt to write, and most pages have nothing to set. Three images a month need no signup, a free account gives you 25, and images and PDFs are processed in memory, never saved to disk. Need something that is not listed? Describe it in <a href="/flow" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">Magic Flow</a>.
+                Each tool does one job: drop your files in and download the result. Your first three images a month need no signup. Not listed? Describe it in <a href="/flow" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">Magic Flow</a>.
             </p>
         </div>
 
         {#snippet toolCard(tool: SolutionTool)}
             <a
                 href="/{tool.slug}"
-                class="group bg-white p-8 rounded-2xl border border-pink-50 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
+                class="group flex flex-col gap-3 rounded-2xl border border-pink-100 bg-white p-4 shadow-sm transition-all hover:-translate-y-px hover:border-mochi-pink/40 hover:shadow-md sm:flex-row sm:items-center"
             >
-                <div class="flex justify-between items-start mb-6">
-                    <div class="w-10 h-10 rounded-xl bg-mochi-strawberry flex items-center justify-center group-hover:scale-105 transition-transform duration-200">
-                        <svg class="w-5 h-5 text-mochi-pink" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                            {#each tool.iconPaths as d}
-                                <path stroke-linecap="round" stroke-linejoin="round" {d} />
-                            {/each}
-                        </svg>
-                    </div>
-                    <span class="px-3 py-1 rounded-xl bg-[#F1F8E9] text-matcha-ink text-[10px] font-black uppercase tracking-widest border border-[#DCEDC8]">
-                        {tool.tag}
-                    </span>
-                </div>
-
-                <h3 class="text-xl font-bold text-cocoa-ink mb-3 group-hover:text-mochi-pink transition-colors">
-                    {tool.name}
-                </h3>
-                <p class="text-sm text-cocoa-deep leading-relaxed mb-6 opacity-90">
-                    {tool.desc}
-                </p>
-
-                <div class="mt-auto flex items-center gap-2 text-xs font-black text-mochi-pink uppercase tracking-wider">
-                    Open Tool
-                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
-                        <path d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mochi-strawberry">
+                    <svg class="h-5 w-5 text-mochi-pink" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+                        {#each tool.iconPaths as d}
+                            <path stroke-linecap="round" stroke-linejoin="round" {d} />
+                        {/each}
                     </svg>
+                </span>
+                <div class="min-w-0">
+                    <h3 class="text-base leading-snug font-bold text-cocoa-ink transition-colors group-hover:text-mochi-pink-deep">
+                        {cardName(tool.name)}
+                    </h3>
+                    <span class="mt-0.5 block text-xs leading-snug text-cocoa-milk">{tool.short}</span>
                 </div>
             </a>
         {/snippet}
 
-        <div class="max-w-xl mx-auto mb-10">
+        <div class="max-w-xl mx-auto mb-5">
             <ListFilter
                 bind:value={query}
                 results={shownCount}
                 surface="solutions"
-                label="Filter tools"
-                placeholder="Filter tools, e.g. HEIC, WebP, PDF, background"
+                label="Search tools"
+                placeholder="Search tools, e.g. HEIC, compress, PDF"
             />
         </div>
+
+        {#if !query.trim()}
+            <nav aria-label="Tool groups" class="mb-10 flex flex-wrap justify-center gap-2">
+                {#each grouped as group (group.category)}
+                    <a
+                        href="#{anchor(group.category)}"
+                        class="rounded-full border border-pink-100 bg-white px-3.5 py-1.5 text-sm font-bold text-cocoa-deep shadow-sm transition-colors hover:border-mochi-pink/40 hover:text-mochi-pink-deep"
+                    >
+                        {group.category}
+                    </a>
+                {/each}
+            </nav>
+        {/if}
 
         {#if shownCount === 0}
             <div class="mb-16 text-center text-sm text-cocoa-milk">
@@ -353,8 +342,8 @@
         {/if}
 
         {#each shown as group (group.category)}
-            <h2 class="text-2xl font-extrabold text-cocoa-ink mb-6">{group.category}</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+            <h2 id={anchor(group.category)} class="mb-4 scroll-mt-6 text-2xl font-extrabold text-cocoa-ink">{group.category}</h2>
+            <div class="mb-10 grid grid-cols-2 gap-3 lg:grid-cols-3">
                 {#each group.tools as tool (tool.slug)}
                     {@render toolCard(tool)}
                 {/each}
