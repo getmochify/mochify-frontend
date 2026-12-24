@@ -581,9 +581,9 @@ export const guides: Guide[] = [
 		lastUpdated: 'October 16, 2026'
 	},
 	{
-		title: "AI-Powered Image Compression: How Mochify's Natural Language Feature Works (2026)",
+		title: 'AI Image Compression in Plain English: What You Can Ask Mochify to Do',
 		description:
-			"Describe your image goal in plain English and Mochify's AI picks the right format, size, and settings automatically. No tech knowledge needed.",
+			'Every kind of request Mochify understands, with prompts you can copy: compress, resize, crop, remove backgrounds, upscale, AI edits, PDFs and video.',
 		url: '/guides/ai-image-compression-natural-language-2026',
 		category: 'AI & Automation',
 		readTime: '8 min read',

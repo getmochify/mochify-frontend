@@ -8,14 +8,17 @@
 	// Pages author a bare <table> inside; all styling lives here.
 	let {
 		class: className = 'my-6',
+		fit = false,
 		children
 	}: {
 		class?: string;
+		/** Two short columns: wrap to fit a phone instead of scrolling sideways. */
+		fit?: boolean;
 		children: Snippet;
 	} = $props();
 </script>
 
-<div class="guide-table {className}">
+<div class="guide-table {fit ? 'guide-table-fit' : ''} {className}">
 	<div class="guide-table-scroll">
 		{@render children()}
 	</div>
@@ -135,6 +138,26 @@
 
 	.guide-table :global(tbody tr:hover) {
 		background: rgba(255, 240, 243, 0.45);
+	}
+
+	.guide-table-fit :global(table) {
+		min-width: 0;
+		table-layout: fixed;
+	}
+
+	.guide-table-fit :global(th:first-child) {
+		width: 42%;
+	}
+
+	.guide-table-fit .guide-table-fade {
+		display: none;
+	}
+
+	@container (width < 640px) {
+		.guide-table-fit :global(th),
+		.guide-table-fit :global(td) {
+			padding: 0.875rem;
+		}
 	}
 
 	/* The dark-mode trial (see $lib/theme): token colors above flip on their

@@ -1,168 +1,262 @@
 <script>
-    import ReadProgress from '$lib/components/ReadProgress.svelte';
-    import GuideTOC from '$lib/components/guide-demo/GuideTOC.svelte';
-    import AccentTitle from '$lib/components/guide-demo/AccentTitle.svelte';
-    import GlassInfoBox from '$lib/components/guide-demo/GlassInfoBox.svelte';
-    import GuideTable from '$lib/components/guide-demo/GuideTable.svelte';
-    import SectionHeading from '$lib/components/SectionHeading.svelte';
-    import GuideSchema from '$lib/components/GuideSchema.svelte';
+	import ReadProgress from '$lib/components/ReadProgress.svelte';
+	import SectionHeading from '$lib/components/SectionHeading.svelte';
+	import GuideSchema from '$lib/components/GuideSchema.svelte';
+	import GuideCTA from '$lib/components/GuideCTA.svelte';
+	import AccentTitle from '$lib/components/guide-demo/AccentTitle.svelte';
+	import GlassFAQs from '$lib/components/guide-demo/GlassFAQs.svelte';
+	import GlassInfoBox from '$lib/components/guide-demo/GlassInfoBox.svelte';
+	import GuideFlowPrompt from '$lib/components/guide-demo/GuideFlowPrompt.svelte';
+	import GuideTable from '$lib/components/guide-demo/GuideTable.svelte';
+	import GuideTOC from '$lib/components/guide-demo/GuideTOC.svelte';
+	import RelatedGuidesGrid from '$lib/components/guide-demo/RelatedGuidesGrid.svelte';
 
-    const metadata = {
-        title: "AI Image Compression with Natural Language - Mochify 2026",
-        description: "Describe your image goal in plain English and Mochify's AI picks the format, size and encoding. Powered by Claude Haiku 5.5. No technical knowledge needed.",
-        category: "AI & Automation",
-        readTime: "8 min read",
-        date: "March 8, 2026",
-        lastUpdated: "May 18, 2026"
-    };
+	// Rewritten 2026-12-24. What each prompt does is taken from the system
+	// prompts in mochify-worker (src/index.ts, aiPhoto.ts, extend.ts), so check
+	// this page when those change. Costs and plan limits: content-ops ledger v129.
+	const slug = 'ai-image-compression-natural-language-2026';
+	const pageUrl = `https://mochify.app/guides/${slug}`;
 
-    const toc = [
-        { id: 'what-is', label: "What is Mochify's natural language compression feature?" },
-        { id: 'how-it-works', label: 'How the AI picks your compression settings' },
-        { id: 'formats', label: 'Format selection: WebP, AVIF, JXL, or JPEG' },
-        { id: 'resizing', label: 'Smart resizing and cropping from plain English' },
-        { id: 'exif', label: 'EXIF stripping on request' },
-        { id: 'how-to-use', label: 'How to use it right now' },
-        { id: 'cheat-sheet', label: 'Cheat sheet: prompt examples and what they produce' },
-        { id: 'faq', label: 'FAQ' }
-    ];
+	const metadata = {
+		title: 'AI Image Compression in Plain English: What You Can Ask Mochify to Do',
+		seoTitle: 'AI Image Compression with Natural Language: What to Type',
+		description:
+			'Every kind of request Mochify understands, with prompts you can copy: compress, resize, crop, remove backgrounds, upscale, AI edits, PDFs and video.',
+		category: 'AI & Automation',
+		readTime: '8 min read',
+		date: 'March 8, 2026',
+		lastUpdated: 'December 24, 2026'
+	};
+
+	const keywords =
+		'ai image compression, natural language image compression, image compression prompts, ai image editor prompts, magic flow, compress image with ai';
+
+	const toc = [
+		{ id: 'how-it-works', label: 'How it works' },
+		{ id: 'images', label: 'Compress, convert, resize and crop' },
+		{ id: 'backgrounds', label: 'Backgrounds, faces and light' },
+		{ id: 'ai', label: 'AI scenes, edits and upscaling' },
+		{ id: 'pdfs', label: 'PDFs' },
+		{ id: 'video', label: 'Video and audio' },
+		{ id: 'better-prompts', label: 'How to get what you meant' },
+		{ id: 'limits', label: "What it can't do" },
+		{ id: 'faq', label: 'FAQ' }
+	];
+
+	/** @param {string} prompt */
+	const flowHref = (prompt) =>
+		`/flow?prompt=${encodeURIComponent(prompt)}&from=${encodeURIComponent(slug)}`;
+
+	const imagePrompts = [
+		{
+			prompt: 'compress these',
+			result: 'Smaller files in the same format, at a quality Mochify picks for each picture.'
+		},
+		{
+			prompt: 'convert to WebP and AVIF at 1200px and 500px',
+			result: 'Four files per photo: both formats at both sizes.'
+		},
+		{
+			prompt: 'get this under 500 KB',
+			result:
+				'A file no bigger than 500 KB. If compression alone is not enough, the picture is scaled down.'
+		},
+		{
+			prompt: 'under 1 MB but do not resize',
+			result: 'The same limit, reached by compression only. The dimensions stay as they are.'
+		},
+		{
+			prompt: 'crop to 1:1 and 4:5',
+			result: 'Two crops of each photo, both framed around the subject.'
+		},
+		{
+			prompt: 'fit within 1920x1080',
+			result: 'The whole picture, shrunk until it fits the box. Nothing is cut off.'
+		},
+		{
+			prompt: 'make these ready for eBay',
+			result: 'A 1600 x 1600 JPEG, cropped around the subject.'
+		},
+		{
+			prompt: 'lossless JPEG XL',
+			result: 'A pixel-for-pixel copy when the original is a PNG.'
+		}
+	];
+
+	const backgroundPrompts = [
+		{
+			prompt: 'remove the background',
+			result: 'A cut-out with a transparent background. A JPEG comes back as a PNG.'
+		},
+		{
+			prompt: 'remove the background and make it white, save as JPG',
+			result: 'The subject on plain white.'
+		},
+		{
+			prompt: 'remove the background and add a soft shadow',
+			result: 'A cut-out with a drop shadow under it. Needs a Day Pass or a paid plan.'
+		},
+		{
+			prompt: 'blur the faces',
+			result:
+				'Faces are found and blurred automatically. Small or side-on faces can be missed, so check the result.'
+		},
+		{
+			prompt: 'make it a bit brighter and sharper',
+			result: 'A small lift in brightness, plus more definition.'
+		}
+	];
+
+	const aiPrompts = [
+		{
+			prompt: 'put it on a marble counter in soft morning light',
+			result: 'Your product on a new, AI-generated background.'
+		},
+		{
+			prompt: 'remove the trash can on the left',
+			result: 'An AI edit that takes the object out and fills the gap.'
+		},
+		{
+			prompt: 'extend to 16:9',
+			result: 'A wider picture. AI paints the new edges and your original pixels stay as they were.'
+		},
+		{
+			prompt: 'upscale to 1600px',
+			result: 'A larger picture, up to twice the original size. Costs the same as any other image.'
+		}
+	];
+
+	const pdfPrompts = [
+		{
+			prompt: 'compress this PDF',
+			result: 'The same PDF with the images inside it recompressed. Text stays as text.'
+		},
+		{
+			prompt: 'extract the images as WebP',
+			result: 'The photos and graphics inside the PDF, as separate files.'
+		},
+		{ prompt: 'convert pages to PNG at 300 DPI', result: 'One picture per page.' },
+		{ prompt: 'split into individual pages', result: 'One single-page PDF per page.' },
+		{
+			prompt: 'merge into one PDF',
+			result: 'One document, with the files in the order you added them.'
+		}
+	];
+
+	const videoPrompts = [
+		{ prompt: 'convert to MP4 at 720p', result: 'A file that plays almost anywhere.' },
+		{ prompt: 'WebM and MP4', result: 'Both versions, ready for a web page.' },
+		{ prompt: 'extract the audio as MP3', result: 'The soundtrack on its own.' }
+	];
+
+	const faqItems = [
+		{
+			q: 'What AI model does Mochify use to read prompts?',
+			a: "Claude Haiku 5.5, a model from Anthropic. It gets your words plus each file's number, format and dimensions. It never gets the picture, the filename or the metadata."
+		},
+		{
+			q: 'Do I need to write precise technical descriptions?',
+			a: 'No. "Make it smaller" and "ready for eBay" both work. Be exact when you care about the exact result, such as a pixel width, a file size or a format.'
+		},
+		{
+			q: 'What format do I get if I do not name one?',
+			a: 'Usually the format you uploaded. HEIC, HIF and SVG files become JPEG, and a JPEG with its background removed becomes a PNG so it can stay transparent. Marketplace requests such as "ready for Etsy" give you a JPEG.'
+		},
+		{
+			q: 'Does Mochify remove EXIF data?',
+			a: 'Yes, by default. Location, camera model and other metadata come off unless you ask to keep them, for example "convert to WebP and keep the metadata".'
+		},
+		{
+			q: 'Can I use it on a batch of files?',
+			a: 'Yes. One prompt covers every file you add: up to 3 at a time on the free plan, and 25 on Seller or a Day Pass. Each file you get back counts as one image, so 10 photos in two formats use 20.'
+		},
+		{
+			q: 'Is my image stored after processing?',
+			a: 'No. Images and PDFs are processed in memory, are not kept, and are never used to train AI. Video is converted in your browser and is not uploaded at all.'
+		},
+		{
+			q: 'Can I write in a language other than English?',
+			a: 'Yes. Type in your own language and Mochify replies in it.'
+		}
+	];
+
+	const related = [
+		{
+			title: 'AI Image Compression and Conversion: Describe the Result, Skip the Settings',
+			href: '/guides/ai-image-compression-conversion',
+			desc: 'why image settings are hard to get right, and the same prompts from the command line or an AI assistant.'
+		},
+		{
+			title: 'The 2026 Guide to Next-Gen Formats: WebP, AVIF, and JPEG XL',
+			href: '/guides/2026-guide-next-gen-formats',
+			desc: 'which format to ask for, with benchmarks.'
+		},
+		{
+			title: 'The Risks of EXIF Data in Image Compression (2026)',
+			href: '/guides/exif-data-risks-image-compression-2026',
+			desc: 'what your camera writes into a photo, and why it matters.'
+		},
+		{
+			title: 'Privacy & Image Optimization: A Comprehensive Guide (2026)',
+			href: '/guides/privacy-image-optimization',
+			desc: 'what happens to a file after you upload it.'
+		},
+		{
+			title: 'How to Self-Host an Image Optimization API with Docker',
+			href: '/guides/self-hosting-image-optimization-docker',
+			desc: 'for teams who want to run it themselves.'
+		}
+	];
 </script>
+
+{#snippet promptTable(/** @type {{ prompt: string, result: string }[]} */ rows)}
+	<GuideTable class="my-6" fit>
+		<table>
+			<thead>
+				<tr>
+					<th>Type this</th>
+					<th>What you get</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each rows as row (row.prompt)}
+					<tr>
+						<td><a href={flowHref(row.prompt)}>{row.prompt}</a></td>
+						<td>{row.result}</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</GuideTable>
+{/snippet}
 
 <ReadProgress />
 
 <svelte:head>
-    <title>{metadata.title}</title>
-    <meta name="description" content={metadata.description}>
-    <meta property="og:description" content={metadata.description} />
+	<title>{metadata.seoTitle}</title>
+	<meta name="description" content={metadata.description} />
+	<meta name="keywords" content={keywords} />
+	<meta property="og:type" content="article" />
+	<meta property="og:description" content={metadata.description} />
+	<meta property="og:url" content={pageUrl} />
 
-    <script type="application/ld+json">
-        {
-        "@context": "https://schema.org",
-        "@type": ["TechArticle", "HowTo"],
-        "headline": "AI-Powered Image Compression: How Mochify's Natural Language Feature Works (2026)",
-        "description": "Describe your image goal in plain English and Mochify's AI picks the format, size and encoding. Powered by Claude Haiku 5.5. No technical knowledge needed.",
-        "url": "https://mochify.app/guides/ai-image-compression-natural-language-2026",
-        "inLanguage": "en",
-        "isPartOf": {
-            "@type": "CollectionPage",
-            "name": "Image Optimization Guides",
-            "url": "https://mochify.app/guides"
-        },
-        "publisher": {
-            "@type": "Organization",
-            "name": "Mochify",
-            "url": "https://mochify.app"
-        },
-        "about": [
-            "AI image compression",
-            "natural language image optimization",
-            "Claude Haiku 5.5",
-            "WebP AVIF JPEG XL format selection",
-            "EXIF stripping automation"
-        ],
-        "step": [
-            {
-            "@type": "HowToStep",
-            "name": "Go to mochify.app",
-            "text": "Open the Mochify tool at mochify.app. No account required."
-            },
-            {
-            "@type": "HowToStep",
-            "name": "Upload your image",
-            "text": "Upload your image by clicking or dragging it into the tool."
-            },
-            {
-            "@type": "HowToStep",
-            "name": "Describe your goal in plain English",
-            "text": "Type a description of what you need in the natural language field - a single sentence is enough. For example: 'Instagram-ready WebP, strip location data'."
-            },
-            {
-            "@type": "HowToStep",
-            "name": "Hit squish",
-            "text": "The AI parses your description and automatically sets format, resize, and EXIF options before processing."
-            },
-            {
-            "@type": "HowToStep",
-            "name": "Download your optimized image",
-            "text": "Download the result. Your image is processed in memory and never stored."
-            }
-        ],
-        "image": "https://mochify.app/og/guides-ai-image-compression-natural-language-2026.png",
-        "datePublished": "2026-03-08T12:00:00+00:00",
-        "dateModified": "2026-05-18T12:00:00+00:00"
-        }
-    </script>
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "What AI model does Mochify use for natural language compression?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "We use Claude Haiku 5.5, a model from Anthropic. It parses your prompt and determines the appropriate compression flags before passing instructions to the squish engine."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Do I need to write precise technical descriptions?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "No. Casual descriptions like \"make it small for my blog\" work well. The model is built to handle vague intent and translate it into specific settings."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "What formats can the AI choose from?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "WebP, AVIF, JPEG XL, and JPEG (encoded with jpegli for better efficiency). The choice depends on what you describe."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Does the AI always strip EXIF data?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Only when your prompt indicates a privacy or clean-upload intent. If you don't mention it, metadata is left untouched."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Is my image stored after processing?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "No. Mochify processes images in memory only - zero retention. This applies whether you use the standard tool or the natural language feature."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Can I use this for batch compression?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "The natural language feature on the homepage applies the same settings to your upload. For high-volume batch workflows, see our CLI and MCP options."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "What if the AI picks the wrong format?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "You can specify the format explicitly in your description (\"give me a WebP\") and the model will follow that instruction directly."
-                }
-            }
-        ]
-    }
-    </script>
-    <GuideSchema
-        name="AI-Powered Image Compression: How Mochify's Natural Language Feature Works (2026)"
-        url="https://mochify.app/guides/ai-image-compression-natural-language-2026"
-        description={metadata.description}
-        datePublished="2026-03-08"
-        dateModified="2026-05-18"
-    />
+	<GuideSchema
+		name={metadata.title}
+		url={pageUrl}
+		description={metadata.description}
+		datePublished="2026-03-08"
+		dateModified="2026-12-24"
+		article={{
+			about: [
+				'AI image compression',
+				'Natural language image editing',
+				'Magic Flow',
+				'Background removal',
+				'PDF compression'
+			],
+			keywords
+		}}
+	/>
 </svelte:head>
 
 <article
@@ -170,233 +264,253 @@
 >
 	<div class="hero-wash" aria-hidden="true"></div>
 
-    <header class="mb-12 md:mb-14">
+	<header class="mb-12 md:mb-14">
 		<p class="mt-0 mb-3 text-xs font-bold tracking-[0.18em] text-mochi-pink uppercase">
-			{metadata.category}
+			{metadata.category} · Guide
 		</p>
 		<h1
 			class="mb-0 text-3xl leading-[1.1] font-black tracking-tight text-cocoa-ink md:text-[2.75rem]"
 		>
-			<AccentTitle title="AI-Powered Image Compression: How Mochify's Natural Language Feature Works (2026)" accent="AI-Powered Image Compression" />
+			<AccentTitle title={metadata.title} accent="AI Image Compression" />
 		</h1>
-		<div class="mt-5 h-1 w-16 rounded-full bg-gradient-to-r from-mochi-pink to-mochi-pink-soft"></div>
+		<div
+			class="mt-5 h-1 w-16 rounded-full bg-gradient-to-r from-mochi-pink to-mochi-pink-soft"
+		></div>
 		<p class="mt-5 mb-0 text-sm font-bold text-cocoa-milk">
-			{metadata.readTime} · Published {metadata.date} · Updated {metadata.lastUpdated}
+			{metadata.readTime} · Published {metadata.date} · Updated {metadata.lastUpdated} · Mochify Engineering
+			Team
 		</p>
 
-        <p class="article-intro mt-8 mb-0 text-xl leading-relaxed text-cocoa-deep opacity-90">
-            Type "Instagram-ready WebP, strip location data" and Mochify handles the rest. <a href="https://platform.claude.com/docs/en/models/haiku-5-5/overview" target="_blank" rel="noopener noreferrer">Claude Haiku 5.5</a> parses your intent and passes the right flags to our compression engine - no dropdowns, no format knowledge required.
-        </p>
+		<p class="article-intro mt-8 mb-0 text-xl leading-relaxed text-cocoa-deep opacity-90">
+			With <a href="/flow">Magic Flow</a>, you add your files, say what you want, and get them back
+			done. The catch with a text box is that it doesn't show you what it can do. This page does:
+			what you can ask for, what each request costs, and what it will turn down.
+		</p>
+		<p class="mt-5 mb-0 text-lg leading-relaxed text-cocoa-deep">
+			Every prompt in the tables is a link. Tap one and it opens in Magic Flow, ready for your
+			files.
+		</p>
+	</header>
 
-        <div class="mt-8 rounded-2xl border border-pink-100 bg-mochi-blush/70 p-6">
-            <p class="m-0 text-lg leading-relaxed text-cocoa-deep">
-                <strong>Published March 2026 by the Mochify Engineering Team.</strong> We've connected an LLM directly into our compression pipeline. Describe your goal in plain English - the AI does the settings layer for you.
-            </p>
-        </div>
-    </header>
+	<div class="space-y-12">
+		<section>
+			<GuideTOC items={toc} />
+		</section>
 
-    <div class="space-y-12">
+		<GuideFlowPrompt
+			from={slug}
+			heading="Try one now"
+			prompt="convert to WebP, resize to 1200px and keep each file under 200 KB"
+			note="Change the words to suit your photos."
+			others={[
+				{ label: 'Remove the background', prompt: 'remove the background' },
+				{ label: 'Get it under 1 MB', prompt: 'get this under 1 MB' },
+				{ label: 'Square and 4:5', prompt: 'crop to 1:1 and 4:5' }
+			]}
+		/>
 
-        <section>
-            <GuideTOC items={toc} heading="What's in This Guide" />
-        </section>
+		<section id="how-it-works" class="scroll-mt-24">
+			<SectionHeading>How it works</SectionHeading>
+			<p class="mb-4">
+				A language model, <a
+					href="https://platform.claude.com/docs/en/models/haiku-5-5/overview"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Claude Haiku 5.5
+				</a>, turns your sentence into settings: format, size, crop, quality. Mochify's own image
+				engine then does the work.
+			</p>
+			<p class="mb-4">
+				The model that reads your prompt never sees your picture. It gets your words, plus each
+				file's number, format and dimensions. That is enough to work out a resize or a crop, and it
+				explains one limit: it can't act on something only visible in the photo, such as "blur the
+				number plate".
+			</p>
+			<p class="mb-4">
+				Before anything runs, Mochify tells you what it understood. If it can only do part of what
+				you asked, it does that part and lists the rest as skipped.
+			</p>
+		</section>
 
-        <section class="my-8 bg-mochi-blush rounded-3xl p-6 md:p-8 border border-pink-100">
-            <h2 class="text-xl font-extrabold text-cocoa-ink mb-3">30-second summary</h2>
-            <p>You type something like "Instagram-ready WebP, strip location data" into the Mochify tool. Claude Haiku 5.5 parses that, chooses the right flags (format: webp, resize to 1080x1080, EXIF strip: on), and passes them to our squish engine. Your image comes back optimized exactly as described - without you touching a single dropdown.</p>
-        </section>
+		<section id="images" class="scroll-mt-24">
+			<SectionHeading>Compress, convert, resize and crop</SectionHeading>
+			<p class="mb-4">
+				These work on every plan. You can combine them in one sentence, and each file you get back
+				uses one image from your allowance.
+			</p>
+			{@render promptTable(imagePrompts)}
+			<p class="mb-4">
+				You can ask for WebP, AVIF, JPEG XL, JPEG or PNG. If you don't have a preference, WebP is a
+				safe choice for a website: <a
+					href="https://caniuse.com/webp"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					all major browsers support it
+				</a>.
+			</p>
+			<p class="mb-4">
+				Naming a marketplace sets the size, crop and format for you. Mochify knows eBay, Etsy,
+				Amazon, Shopify, Instagram, Vinted, Mercari, Poshmark and Depop. For Amazon it also removes
+				the background.
+			</p>
+			<GlassInfoBox type="note" title="Metadata comes off by default">
+				Location, camera model and other EXIF data are removed unless you ask to keep them. Add
+				"keep the metadata" if you need it. Our <a
+					href="/guides/exif-data-risks-image-compression-2026"
+				>
+					EXIF guide
+				</a> covers what is in there.
+			</GlassInfoBox>
+		</section>
 
-        <section id="what-is" class="scroll-mt-24">
-            <h2 class="text-[1.75rem] font-extrabold text-cocoa-ink mb-4">What is Mochify's natural language compression feature?</h2>
-            <p class="mb-4">Instead of manually selecting formats and settings, you describe what you want and Mochify figures out the technical details for you. We've connected an LLM - specifically Claude Haiku 5.5 - directly into the compression pipeline on the main tool at <a href="https://mochify.app">mochify.app</a>. It reads your intent and translates it into the right squish flags before processing your image.</p>
-            <p class="mb-4">This sits inside the existing tool interface. No separate mode to switch to, no new account needed. Type your description, upload your image, and the AI handles the settings layer.</p>
-        </section>
+		<section id="backgrounds" class="scroll-mt-24">
+			<SectionHeading>Backgrounds, faces and light</SectionHeading>
+			<p class="mb-4">These run on Mochify's own servers. All but the shadow work on every plan.</p>
+			{@render promptTable(backgroundPrompts)}
+			<p class="mb-4">
+				To keep a transparent background, ask for PNG, WebP, AVIF or JPEG XL. JPEG can't store
+				transparency, so a cut-out saved as JPEG gets a white background.
+			</p>
+		</section>
 
-        <section id="how-it-works" class="scroll-mt-24">
-            <h2 class="text-[1.75rem] font-extrabold text-cocoa-ink mb-4">How the AI picks your compression settings</h2>
-            <p class="mb-4">The core idea is simple: your plain-English description becomes a set of compression flags. Claude Haiku 5.5 parses the prompt, identifies what you need - format, dimensions, metadata handling - and calls our squish engine with those exact parameters.</p>
-            <p class="mb-4">Here's what that looks like in practice. "Best for the web" might produce <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">--format webp --quality 82</code>. "Tiny for mobile" could produce <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">--format avif --quality 65 --resize 800</code>. "Blog-post-ready, clean upload" might add <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">--strip-exif</code> on top of a balanced WebP output. The LLM doesn't guess randomly - it maps your language to a defined set of flags the squish engine understands.</p>
+		<section id="ai" class="scroll-mt-24">
+			<SectionHeading>AI scenes, edits and upscaling</SectionHeading>
+			<p class="mb-4">These requests make new pixels, so check the result before you use it.</p>
+			{@render promptTable(aiPrompts)}
+			<p class="mb-4">
+				You can also start with no file at all. Type something like <a
+					href={flowHref('a matte black mug on a white background, square')}
+				>
+					a matte black mug on a white background, square
+				</a> and Mochify makes the picture.
+			</p>
 
-            <GlassInfoBox type="tip" title="Pro tip">
-                You don't need to be precise. "Make it small for email" works just as well as "compress to AVIF at quality 60." The model handles the ambiguity.
-            </GlassInfoBox>
-        </section>
+			<h3 class="mt-8 mb-3">What they cost</h3>
+			<p class="mb-4">
+				Upscaling counts as one image. AI backgrounds, edits, extended photos and new AI images each
+				use 5 images from your allowance, plus 1 for every file you get back, so a single file uses
+				6. If one fails, you get the images back.
+			</p>
+			<p class="mb-4">
+				Those AI requests need an account. Free accounts and the Day Pass include up to 4 a month.
+				On Seller, Pro and Growth, the only limit is your monthly allowance. See <a href="/pricing">
+					pricing
+				</a> for the current numbers.
+			</p>
 
-        <section id="formats" class="scroll-mt-24">
-            <h2 class="text-[1.75rem] font-extrabold text-cocoa-ink mb-4">Format selection: WebP, AVIF, JXL, or JPEG</h2>
-            <p class="mb-4">The AI can choose from four output formats depending on how you describe your goal. AVIF delivers roughly 45% smaller files than JPEG at equivalent visual quality - making it the right pick when file size is the priority. WebP hits the sweet spot between compression and compatibility, supported by all major browsers since 2023 (<a href="https://caniuse.com/webp">caniuse.com</a>). JPEG XL (JXL) is the choice for lossless or near-lossless archival. Standard JPEG via our jpegli encoder remains the best option when universal compatibility is non-negotiable.</p>
+			<h3 class="mt-8 mb-3">When your photo goes to another company</h3>
+			<p class="mb-4">
+				Making a background or a new image sends only your words to Google's image model. Mochify
+				cuts out your product on its own servers and places it on the result.
+			</p>
+			<p class="mb-4">
+				Three requests need an AI model to see the photo itself. Blending a product into a scene
+				with matching light, and editing what is in the picture, both use Google. Extending a photo
+				uses a model that runs on Cloudflare. Mochify asks you first, and nothing is sent or charged
+				until you agree. You can change your answer in your dashboard.
+			</p>
+			<GlassInfoBox type="warning" title="Selling something?">
+				Don't use an AI edit to change the item's color, condition or shape. Some marketplaces also
+				require a real or unedited photo, and an AI-edited one doesn't count.
+			</GlassInfoBox>
+		</section>
 
-            <GuideTable class="my-6">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Prompt hint</th>
-                            <th>Likely format output</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>"Best for the web" / "web-ready"</td><td>WebP</td></tr>
-                        <tr><td>"Tiny," "mobile," "smallest possible"</td><td>AVIF</td></tr>
-                        <tr><td>"Lossless," "archive quality"</td><td>JPEG XL</td></tr>
-                        <tr><td>"Compatible everywhere," "email"</td><td>JPEG (jpegli)</td></tr>
-                        <tr><td>"Instagram," "social"</td><td>WebP or AVIF</td></tr>
-                    </tbody>
-                </table>
-            </GuideTable>
+		<section id="pdfs" class="scroll-mt-24">
+			<SectionHeading>PDFs</SectionHeading>
+			<p class="mb-4">Add a PDF instead of a photo and the same box works on documents.</p>
+			{@render promptTable(pdfPrompts)}
+			<p class="mb-4">
+				Working on an existing PDF needs a Day Pass or a paid plan. Going the other way is on every
+				plan: add your photos and type <a href={flowHref('combine into one PDF, A4')}>
+					combine into one PDF, A4
+				</a>. The free plan takes up to 3 images per PDF.
+			</p>
+		</section>
 
-            <p class="mb-4">The AI cross-references your described use case against format strengths. You don't need to know what AVIF is - just describe what the image is for.</p>
-        </section>
+		<section id="video" class="scroll-mt-24">
+			<SectionHeading>Video and audio</SectionHeading>
+			<p class="mb-4">
+				Video and audio files are converted in your browser, so they never leave your device. Speed
+				depends on your computer, and long clips take a while.
+			</p>
+			{@render promptTable(videoPrompts)}
+		</section>
 
-        <section id="resizing" class="scroll-mt-24">
-            <h2 class="text-[1.75rem] font-extrabold text-cocoa-ink mb-4">Smart resizing and cropping from plain English</h2>
-            <p class="mb-4">Dimension hints in your description translate directly to resize and crop flags. "Instagram square" tells the model to target 1080×1080 with appropriate cropping. "Thumbnail banner" produces a landscape crop scaled to a web-friendly width. "Full-size but compressed" keeps the original dimensions and only adjusts quality and format.</p>
-            <p class="mb-4">This removes the most common source of friction for content teams: looking up the "right" dimensions for every platform every time. The model maintains an understanding of common publishing contexts - social formats, email headers, blog post images - and maps those to real pixel dimensions before calling /squish.</p>
-        </section>
+		<section id="better-prompts" class="scroll-mt-24">
+			<SectionHeading>How to get what you meant</SectionHeading>
+			<ul class="my-4 list-disc space-y-3 pl-6">
+				<li>
+					<strong>Name the format if it matters.</strong> Otherwise you usually get back the format you
+					put in. "Best for the web" makes a web-friendly file but doesn't switch a JPEG to WebP.
+				</li>
+				<li>
+					<strong>Say "upscale" if you want it bigger.</strong> "Resize to 2000px" never enlarges a smaller
+					photo on its own. Mochify keeps the original size and offers to upscale it.
+				</li>
+				<li>
+					<strong>Give a file size, not a quality number.</strong> If an upload form says 2 MB, type "under
+					2 MB". Mochify tests the real size for each picture.
+				</li>
+				<li>
+					<strong>Say what a crop must keep.</strong> "Crop to 4:5, keep the full body" and "square, crop
+					to the face" give different results.
+				</li>
+				<li>
+					<strong>Say "without cropping" to keep everything.</strong> "800x500" on its own crops to that
+					shape. "800x500 without cropping" shrinks the whole picture to fit.
+				</li>
+				<li>
+					<strong>Put it all in one sentence.</strong> "Remove the background, square, 1600px, JPG" is
+					one request, not four.
+				</li>
+			</ul>
+		</section>
 
-        <section id="exif" class="scroll-mt-24">
-            <h2 class="text-[1.75rem] font-extrabold text-cocoa-ink mb-4">EXIF stripping on request</h2>
-            <p class="mb-4">Any prompt mentioning privacy, clean uploads, or sharing publicly will trigger EXIF metadata removal. Camera model, GPS coordinates, shooting time - all of it gets stripped before the file is returned. (For more on why this matters, see our <a href="/guides/exif-data-risks-image-compression-2026">EXIF risks guide</a>.)</p>
-            <p class="mb-4">Importantly, EXIF stripping only activates when relevant to your prompt. If you're compressing personal archive images and don't mention privacy, the metadata is left intact. The AI respects your intent rather than applying blanket rules.</p>
-        </section>
+		<section id="limits" class="scroll-mt-24">
+			<SectionHeading>What it can't do</SectionHeading>
+			<ul class="my-4 list-disc space-y-3 pl-6">
+				<li>
+					<strong>Hide a number plate, address or name.</strong> It can find faces, but not other
+					private details. Our guide to
+					<a href="/guides/blur-faces-license-plate-ai-assistant">
+						blurring faces and license plates
+					</a> shows a way that works.
+				</li>
+				<li>
+					<strong>Change a person.</strong> Requests to alter someone's face or body, or swap their clothes,
+					are refused. Changing the color of a garment is fine.
+				</li>
+				<li><strong>Add your logo, or remove a watermark.</strong></li>
+				<li>
+					<strong>Bring back lost detail.</strong> Upscaling gives cleaner edges than an ordinary resize,
+					but it can't recover what the camera never captured. Check small text closely.
+				</li>
+				<li>
+					<strong>Edit what a PDF or video says.</strong> There is no text recognition, password protection
+					or subtitles.
+				</li>
+			</ul>
+			<p class="mb-4">
+				If a request makes no difference to the file, Mochify stops before charging you and asks
+				whether to compress it anyway.
+			</p>
+		</section>
 
-        <section id="how-to-use" class="scroll-mt-24">
-            <h2 class="text-[1.75rem] font-extrabold text-cocoa-ink mb-4">How to use it right now</h2>
-            <ol class="list-decimal pl-6 mb-6 space-y-3 marker:text-mochi-pink marker:font-bold">
-                <li>Go to <a href="https://mochify.app">mochify.app</a></li>
-                <li>Upload your image (or drop it in)</li>
-                <li>In the natural language field, describe your goal - a single sentence is enough</li>
-                <li>Hit squish - the AI handles format, size, and metadata settings automatically</li>
-                <li>Download your optimized image</li>
-            </ol>
-            <p class="mb-4">No account required. Zero retention - your image is processed in memory and never stored.</p>
-        </section>
+		<GlassFAQs items={faqItems} />
 
-        <section id="cheat-sheet" class="scroll-mt-24">
-            <h2 class="text-[1.75rem] font-extrabold text-cocoa-ink mb-4">Cheat sheet: prompt examples and what they produce</h2>
+		<RelatedGuidesGrid guides={related} />
 
-            <GuideTable class="my-6">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Your description</th>
-                            <th>Format</th>
-                            <th>Resize</th>
-                            <th>EXIF strip</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>"Instagram square, web-ready"</td><td>WebP</td><td>1080×1080</td><td>No</td></tr>
-                        <tr><td>"Tiny for mobile, strip location"</td><td>AVIF</td><td>~800px wide</td><td>Yes</td></tr>
-                        <tr><td>"Blog post hero, fast load"</td><td>WebP</td><td>~1200px wide</td><td>No</td></tr>
-                        <tr><td>"Email thumbnail, clean"</td><td>JPEG (jpegli)</td><td>~600px wide</td><td>Yes</td></tr>
-                        <tr><td>"Archive quality, no compression"</td><td>JPEG XL</td><td>Original</td><td>No</td></tr>
-                        <tr><td>"Social banner"</td><td>WebP</td><td>~1200×630</td><td>No</td></tr>
-                    </tbody>
-                </table>
-            </GuideTable>
-        </section>
-
-        <section id="faq" class="scroll-mt-24">
-            <h2 class="text-[1.75rem] font-extrabold text-cocoa-ink mb-10">FAQ
-                <span class="block h-[5px] rounded-full bg-gradient-to-r from-mochi-pink to-mochi-pink/25 mt-3"></span>
-            </h2>
-
-            <div class="space-y-6">
-                <div class="faq-item bg-mochi-blush rounded-2xl p-5 border border-pink-100">
-                    <h3 class="text-lg font-bold text-cocoa-ink mb-2">What AI model does Mochify use for natural language compression?</h3>
-                    <p>We use Claude Haiku 5.5, a model from Anthropic. It parses your prompt and determines the appropriate compression flags before passing instructions to the squish engine.</p>
-                </div>
-
-                <div class="faq-item bg-mochi-blush rounded-2xl p-5 border border-pink-100">
-                    <h3 class="text-lg font-bold text-cocoa-ink mb-2">Do I need to write precise technical descriptions?</h3>
-                    <p>No. Casual descriptions like "make it small for my blog" work well. The model is built to handle vague intent and translate it into specific settings.</p>
-                </div>
-
-                <div class="faq-item bg-mochi-blush rounded-2xl p-5 border border-pink-100">
-                    <h3 class="text-lg font-bold text-cocoa-ink mb-2">What formats can the AI choose from?</h3>
-                    <p>WebP, AVIF, JPEG XL, and JPEG (encoded with jpegli for better efficiency). The choice depends on what you describe.</p>
-                </div>
-
-                <div class="faq-item bg-mochi-blush rounded-2xl p-5 border border-pink-100">
-                    <h3 class="text-lg font-bold text-cocoa-ink mb-2">Does the AI always strip EXIF data?</h3>
-                    <p>Only when your prompt indicates a privacy or clean-upload intent. If you don't mention it, metadata is left untouched.</p>
-                </div>
-
-                <div class="faq-item bg-mochi-blush rounded-2xl p-5 border border-pink-100">
-                    <h3 class="text-lg font-bold text-cocoa-ink mb-2">Is my image stored after processing?</h3>
-                    <p>No. Mochify processes images in memory only - zero retention. This applies whether you use the standard tool or the natural language feature.</p>
-                </div>
-
-                <div class="faq-item bg-mochi-blush rounded-2xl p-5 border border-pink-100">
-                    <h3 class="text-lg font-bold text-cocoa-ink mb-2">Can I use this for batch compression?</h3>
-                    <p>The natural language feature on the homepage applies the same settings to your upload. For high-volume batch workflows, see our CLI and MCP options.</p>
-                </div>
-
-                <div class="faq-item bg-mochi-blush rounded-2xl p-5 border border-pink-100">
-                    <h3 class="text-lg font-bold text-cocoa-ink mb-2">What if the AI picks the wrong format?</h3>
-                    <p>You can specify the format explicitly in your description ("give me a WebP") and the model will follow that instruction directly.</p>
-                </div>
-            </div>
-        </section>
-
-        <section id="related" class="scroll-mt-24">
-            <h2 class="text-[1.75rem] font-extrabold text-cocoa-ink mb-6">Related guides</h2>
-            <ul class="space-y-3">
-                <li>
-                    <a href="/guides/2026-guide-next-gen-formats" class="group flex items-center justify-between p-5 rounded-2xl bg-white border border-pink-50 shadow-sm hover:shadow-md hover:shadow-pink-100 hover:-translate-y-0.5 transition-all duration-300 no-underline">
-                        <span class="text-sm text-cocoa-deep font-bold group-hover:text-mochi-pink transition-colors">The 2026 Guide to Next-Gen Formats: WebP, AVIF, and JPEG XL <span class="font-normal opacity-70">: Which format is right for which job, with benchmarks</span></span>
-                        <svg class="w-4 h-4 text-pink-300 group-hover:text-mochi-pink group-hover:translate-x-1 transition-all shrink-0 ml-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg>
-                    </a>
-                </li>
-                <li>
-                    <a href="/guides/exif-data-risks-image-compression-2026" class="group flex items-center justify-between p-5 rounded-2xl bg-white border border-pink-50 shadow-sm hover:shadow-md hover:shadow-pink-100 hover:-translate-y-0.5 transition-all duration-300 no-underline">
-                        <span class="text-sm text-cocoa-deep font-bold group-hover:text-mochi-pink transition-colors">The Risks of EXIF Data in Image Compression (2026) <span class="font-normal opacity-70">: Why stripping metadata matters</span></span>
-                        <svg class="w-4 h-4 text-pink-300 group-hover:text-mochi-pink group-hover:translate-x-1 transition-all shrink-0 ml-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg>
-                    </a>
-                </li>
-                <li>
-                    <a href="/guides/privacy-image-optimization" class="group flex items-center justify-between p-5 rounded-2xl bg-white border border-pink-50 shadow-sm hover:shadow-md hover:shadow-pink-100 hover:-translate-y-0.5 transition-all duration-300 no-underline">
-                        <span class="text-sm text-cocoa-deep font-bold group-hover:text-mochi-pink transition-colors">Privacy & Image Optimization: A Comprehensive Guide (2026) <span class="font-normal opacity-70">: Zero-retention explained</span></span>
-                        <svg class="w-4 h-4 text-pink-300 group-hover:text-mochi-pink group-hover:translate-x-1 transition-all shrink-0 ml-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg>
-                    </a>
-                </li>
-                <li>
-                    <a href="/guides/self-hosting-image-optimization-docker" class="group flex items-center justify-between p-5 rounded-2xl bg-white border border-pink-50 shadow-sm hover:shadow-md hover:shadow-pink-100 hover:-translate-y-0.5 transition-all duration-300 no-underline">
-                        <span class="text-sm text-cocoa-deep font-bold group-hover:text-mochi-pink transition-colors">How to Self-Host an Image Optimization API with Docker <span class="font-normal opacity-70">: For teams who want full control</span></span>
-                        <svg class="w-4 h-4 text-pink-300 group-hover:text-mochi-pink group-hover:translate-x-1 transition-all shrink-0 ml-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg>
-                    </a>
-                </li>
-                <li>
-                    <a href="/guides/ai-image-compression-conversion" class="group flex items-center justify-between p-5 rounded-2xl bg-white border border-pink-50 shadow-sm hover:shadow-md hover:shadow-pink-100 hover:-translate-y-0.5 transition-all duration-300 no-underline">
-                        <span class="text-sm text-cocoa-deep font-bold group-hover:text-mochi-pink transition-colors">AI Image Compression and Conversion: Describe the Result, Skip the Settings <span class="font-normal opacity-70">: Describe the result you want and skip the settings</span></span>
-                        <svg class="w-4 h-4 text-pink-300 group-hover:text-mochi-pink group-hover:translate-x-1 transition-all shrink-0 ml-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg>
-                    </a>
-                </li>
-            </ul>
-        </section>
-
-        <div class="my-12 bg-mochi-blush p-8 md:p-10 rounded-3xl border border-pink-100 text-center relative overflow-hidden group shadow-sm hover:shadow-md transition-shadow">
-            <div class="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-pink-100 rounded-full blur-3xl opacity-50 group-hover:opacity-70 transition-opacity"></div>
-
-            <div class="relative z-10 mb-6">
-                <span class="inline-block px-3 py-1 rounded-full bg-white text-mochi-pink text-[10px] font-black uppercase tracking-widest border border-pink-100 shadow-sm">
-                    Free Tool
-                </span>
-            </div>
-
-            <h3 class="text-2xl md:text-3xl font-extrabold text-cocoa-ink relative z-10 mb-3 flex items-center justify-center gap-3">
-                Try it yourself - just describe what you need
-            </h3>
-
-            <p class="text-cocoa-deep text-lg max-w-lg mx-auto relative z-10 mb-8 leading-relaxed">
-                No account. No dropdowns. Type your goal, upload your image, and let the AI handle the rest.
-            </p>
-
-            <a href="/" class="relative z-10 inline-flex items-center gap-3 px-8 py-4 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black text-lg rounded-2xl shadow-lg hover:shadow-pink-300/50 hover:-translate-y-1 transition-all duration-300 no-underline">
-                <span>Start Optimizing Free</span>
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-            </a>
-        </div>
-
-    </div>
+		<GuideCTA
+			heading="Say what you need"
+			href="/flow"
+			label="Open Magic Flow"
+			secondaryHref="/pricing"
+			secondaryLabel="See plans"
+		>
+			Add a photo, a PDF or a video and type it the way you'd say it. Three images a month are free
+			without signing up.
+		</GuideCTA>
+	</div>
 </article>

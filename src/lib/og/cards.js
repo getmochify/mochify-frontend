@@ -137,7 +137,7 @@ export const cards = [
 	{
 		path: '/guides/ai-image-compression-natural-language-2026',
 		eyebrow: 'GUIDE',
-		title: 'AI Image Compression with Natural Language - Mochify 2026'
+		title: 'AI Image Compression in Plain English: What You Can Ask Mochify to Do'
 	},
 	{
 		path: '/guides/avif-to-jpg',
