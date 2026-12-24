@@ -247,7 +247,7 @@
         </section>
 
         <section class="mt-20 max-w-4xl mx-auto">
-            <FaqAccordion {faqs} class="grid md:grid-cols-2 gap-4 items-start" />
+            <FaqAccordion {faqs} twoColumns />
         </section>
 
         <!-- Also available -->

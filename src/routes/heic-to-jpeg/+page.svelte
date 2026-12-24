@@ -248,7 +248,7 @@
 
         <section class="mt-20 max-w-4xl mx-auto">
             <h2 class="text-2xl font-extrabold text-cocoa-ink mb-6">FAQ</h2>
-            <FaqAccordion {faqs} class="grid md:grid-cols-2 gap-4 items-start" />
+            <FaqAccordion {faqs} twoColumns />
         </section>
 
         <!-- Also available -->

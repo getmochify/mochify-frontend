@@ -232,7 +232,7 @@
 
 	<section class="mx-auto mt-20 max-w-4xl">
 		<h2 class="mb-6 text-2xl font-extrabold text-cocoa-ink">Frequently asked questions</h2>
-		<FaqAccordion {faqs} class="grid items-start gap-4 md:grid-cols-2" />
+		<FaqAccordion {faqs} twoColumns />
 	</section>
 
 	<section class="mx-auto mt-16 max-w-4xl">

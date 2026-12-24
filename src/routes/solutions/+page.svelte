@@ -112,6 +112,15 @@
             ]
         },
         {
+            heading: 'HDR',
+            items: [
+                {
+                    text: 'Give a photo Ultra HDR highlights on HDR screens: {0}.',
+                    links: [{ href: '/solutions/sdr-to-hdr', label: 'SDR to HDR' }]
+                }
+            ]
+        },
+        {
             heading: 'Modern formats for the web',
             items: [
                 {
@@ -155,15 +164,6 @@
                 {
                     text: 'eBay says "file not supported" or the file is too big: {0}.',
                     links: [{ href: '/solutions/ebay-image-converter', label: 'eBay Image Resizer and Converter' }]
-                }
-            ]
-        },
-        {
-            heading: 'HDR',
-            items: [
-                {
-                    text: 'Give a photo Ultra HDR highlights on HDR screens: {0}.',
-                    links: [{ href: '/solutions/sdr-to-hdr', label: 'SDR to HDR' }]
                 }
             ]
         },
@@ -352,9 +352,11 @@
 
         <section class="mt-8">
             <h2 class="text-3xl font-extrabold text-cocoa-ink mb-8">Which tool do I need?</h2>
-            <div class="grid md:grid-cols-2 gap-6 items-start">
+            <!-- Columns, not a grid: the boxes differ in height, and grid rows left
+                 a hole beside every short one. The order in `chooser` balances the two. -->
+            <div class="-mb-6 gap-6 md:columns-2">
                 {#each chooser as block (block.heading)}
-                    <div class="bg-white p-7 rounded-2xl border border-pink-50 shadow-sm">
+                    <div class="mb-6 break-inside-avoid bg-white p-7 rounded-2xl border border-pink-50 shadow-sm">
                         <h3 class="font-bold text-cocoa-ink mb-4">{block.heading}</h3>
                         <ul class="space-y-3">
                             {#each block.items as item}
@@ -391,7 +393,7 @@
 
         <section class="mt-20">
             <h2 class="text-2xl font-extrabold text-cocoa-ink mb-6">Frequently asked questions</h2>
-            <FaqAccordion {faqs} class="grid md:grid-cols-2 gap-4 items-start" />
+            <FaqAccordion {faqs} twoColumns />
         </section>
 
         <div class="mt-16 text-center">

@@ -5,13 +5,21 @@
     // to the page's heading outline instead of being a flat run of <span>s
     // (design-specs/mochify-guides-html-spec.md 4.5). Answers render inside the
     // <details>, so they are in the served HTML rather than injected on click.
-    // `class` replaces the default stack entirely, so a page that wants the
-    // two-column grid layout can pass its own container classes.
-    let { faqs, class: className = 'space-y-4' }: { faqs: FaqItem[]; class?: string } = $props();
+    // `class` replaces the default stack entirely. `twoColumns` is two separate
+    // stacks side by side, not a grid or CSS columns: grid rows left a hole beside
+    // every open or two-line question, and CSS columns would move questions to the
+    // other side when one opens. The first half goes left, so a phone, where the
+    // stacks sit one above the other, keeps the written order.
+    let {
+        faqs,
+        class: className = 'space-y-4',
+        twoColumns = false
+    }: { faqs: FaqItem[]; class?: string; twoColumns?: boolean } = $props();
+    const half = $derived(Math.ceil(faqs.length / 2));
 </script>
 
-<div class={className}>
-    {#each faqs as faq}
+{#snippet list(items: FaqItem[])}
+    {#each items as faq}
         <details class="group bg-white border border-pink-50 rounded-2xl shadow-sm hover:shadow-md open:shadow-md transition-all">
             <summary class="flex items-center justify-between p-6 cursor-pointer list-none select-none gap-4">
                 <h3 class="m-0 text-base font-bold text-cocoa-ink">{faq.q}</h3>
@@ -24,7 +32,16 @@
             </div>
         </details>
     {/each}
-</div>
+{/snippet}
+
+{#if twoColumns}
+    <div class="grid items-start gap-4 md:grid-cols-2">
+        <div class="min-w-0 space-y-4">{@render list(faqs.slice(0, half))}</div>
+        <div class="min-w-0 space-y-4">{@render list(faqs.slice(half))}</div>
+    </div>
+{:else}
+    <div class={className}>{@render list(faqs)}</div>
+{/if}
 
 <style>
     summary::-webkit-details-marker {
