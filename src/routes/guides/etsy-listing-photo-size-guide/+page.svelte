@@ -16,7 +16,7 @@
         category: "Image Optimization",
         readTime: "9 min read",
         date: "August 3, 2026",
-        lastUpdated: "September 22, 2026"
+        lastUpdated: "December 24, 2026"
     };
 
     const faqItems = [
@@ -96,7 +96,7 @@
         },
         "image": "https://mochify.app/og/guides-etsy-listing-photo-size-guide.png",
         "datePublished": "2026-08-03T12:00:00+00:00",
-        "dateModified": "2026-09-22T12:00:00+00:00",
+        "dateModified": "2026-12-24T12:00:00+00:00",
         "inLanguage": "en",
         "author": {
             "@type": "Organization",
@@ -177,7 +177,7 @@
         url="https://mochify.app/guides/etsy-listing-photo-size-guide"
         description={metadata.description}
         datePublished="2026-08-03"
-        dateModified="2026-09-22"
+        dateModified="2026-12-24"
     />
 </svelte:head>
 
@@ -240,7 +240,7 @@
             <p>Etsy recompresses every photo you upload, and that recompression is usually what makes crisp photos turn soft. This isn't speculation; it's in Etsy's own documentation: "Images may appear less sharp after being uploaded due to compression of the image files. We do this in order to improve the overall performance of the page."</p>
             <p>Two upload habits make the recompression visibly worse:</p>
             <ol class="list-decimal pl-6 space-y-2 my-4">
-                <li><strong class="text-cocoa-ink">Uploading too small.</strong> Anything under 2000px gets displayed at sizes it can't support, especially once zoom is involved. Etsy notes that downsizing a large image is safe, but enlarging a small one causes pixelation. There's no fix for missing pixels; re-shoot or re-export from the original.</li>
+                <li><strong class="text-cocoa-ink">Uploading too small.</strong> Anything under 2000px gets displayed at sizes it can't support, especially once zoom is involved. Etsy notes that downsizing a large image is safe, but enlarging a small one causes pixelation. Missing detail can't be put back, so re-shoot or re-export from the original if you can. If you can't, a <a href="https://mochify.app/solutions/enlarge-product-photos">photo enlarger</a> can double a small photo's width and height with cleaner edges than an ordinary resize; check fine texture and small text before you list.</li>
                 <li><strong class="text-cocoa-ink">Uploading an already heavily compressed JPEG.</strong> Compression stacks. A JPEG exported at aggressive quality settings, or saved repeatedly through messaging apps, goes through Etsy's compressor a second time, and the artifacts compound. Sellers report this constantly as "my photos looked fine until I uploaded them."</li>
             </ol>
             <p>The fix for the second problem is quality-per-byte: deliver a file that's small and clean, so Etsy's pass has good material to work with. This is exactly the trade the jpegli encoder is built for; our <a href="https://mochify.app/guides/jpeg-in-2026-jpegli">Jpegli quality-per-byte guide</a> covers why it produces roughly 35% smaller files than older JPEG encoders with no visible quality loss. A 2000-3000px photo, encoded well, lands comfortably under Etsy's 1MB threshold without looking like it was squeezed there. The broader principle - optimize before you upload rather than trusting a platform's compressor - applies to <a href="https://mochify.app/guides/should-i-optimize-images-before-upload">every upload destination</a>, not just Etsy.</p>

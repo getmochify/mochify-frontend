@@ -7,7 +7,7 @@
 	// Limits quoted here live in core's Upscale.h (2x, 2.1 MP) and are repeated in
 	// ImageUpload (UPSCALE_MAX_PIXELS). Change the copy if either changes.
 	const metaDescription =
-		'Photo too small for a listing? Enlarge product photos up to 2x, or to 1,000 or 1,600 pixels, and get a clean JPG. Free to try, no signup.';
+		'Free online photo enlarger for product images too small to list. Make them up to 2x bigger, or 1,000 or 1,600 pixels, as a JPG. No signup.';
 
 	const faqs: FaqItem[] = [
 		{
@@ -95,7 +95,7 @@
 </script>
 
 <svelte:head>
-	<title>Enlarge Product Photos up to 2x - Free, No Signup | Mochify</title>
+	<title>Product Photo Enlarger - Up to 2x, Free, No Signup | Mochify</title>
 	<meta name="description" content={metaDescription} />
 	<meta property="og:description" content={metaDescription} />
 	<meta name="twitter:description" content={metaDescription} />
@@ -116,18 +116,18 @@
 		</div>
 
 		<h1 class="text-4xl font-black tracking-tight text-cocoa-ink sm:text-5xl">
-			Enlarge
+			Product
 			<span
 				class="bg-gradient-to-r from-mochi-pink-soft to-mochi-pink bg-clip-text text-transparent"
 			>
-				Product Photos
+				Photo Enlarger
 			</span>
 		</h1>
 
 		<p class="mx-auto max-w-2xl text-lg leading-relaxed font-medium text-balance text-cocoa-deep">
-			For the photo that is too small to list: an old supplier picture, a screenshot, a saved crop.
-			Make it up to twice as big with cleaner edges than ordinary resizing, and download a JPG that
-			is ready to upload.
+			For the photo of your item that is too small to list: one from an old phone, a tight crop, a
+			copy saved from a past listing. Make it up to twice as big with cleaner edges than ordinary
+			resizing, and download a JPG that is ready to upload.
 		</p>
 	</div>
 

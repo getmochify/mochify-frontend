@@ -189,7 +189,7 @@ export const guides: Guide[] = [
 		category: 'Image Formats',
 		readTime: '17 min read',
 		date: 'August 6, 2026',
-		lastUpdated: 'October 29, 2026'
+		lastUpdated: 'December 24, 2026'
 	},
 	{
 		title: 'Cross-Listing for Resellers: One Set of Photos, Every Marketplace',
@@ -208,7 +208,8 @@ export const guides: Guide[] = [
 		url: '/guides/etsy-listing-photo-size-guide',
 		category: 'Image Optimization',
 		readTime: '9 min read',
-		date: 'August 3, 2026'
+		date: 'August 3, 2026',
+		lastUpdated: 'December 24, 2026'
 	},
 	{
 		title: 'Can Safari Open HEIC Images on the Web?',
@@ -308,7 +309,7 @@ export const guides: Guide[] = [
 		category: 'AI & Automation',
 		readTime: '12 min read',
 		date: 'June 30, 2026',
-		lastUpdated: 'October 7, 2026',
+		lastUpdated: 'December 24, 2026',
 		featured: true
 	},
 	{

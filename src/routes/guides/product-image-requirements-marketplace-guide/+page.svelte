@@ -14,7 +14,7 @@
         category: "Image Formats",
         readTime: "17 min read",
         datePublished: "August 6, 2026",
-        lastUpdated: "October 29, 2026"
+        lastUpdated: "December 24, 2026"
     };
 
     const toc = [
@@ -59,7 +59,7 @@
         url="https://mochify.app/guides/product-image-requirements-marketplace-guide"
         description={metadata.description}
         datePublished="2026-08-06"
-        dateModified="2026-10-29"
+        dateModified="2026-12-24"
         article={{
             about: ['Amazon image requirements', 'Shopify product images', 'Etsy image requirements', 'eBay photo requirements', 'WooCommerce image sizes', 'product photography'],
             keywords:
@@ -186,7 +186,7 @@
                 <li>190203: Unsupported file format (e.g., PSD) - convert to JPEG or PNG first</li>
                 <li>190204: Image URL not HTTPS or not accessible - direct file uploads avoid this</li>
             </ul>
-            <p>If you're prepping eBay photos at scale, the <a href="https://mochify.app/solutions/ebay-image-converter">eBay Image Resizer and Converter</a> at Mochify resizes each one to eBay's recommended 1,600 px and converts HEIC, HIF, WebP, AVIF and PNG files to high-quality JPEG in one step. For the size, background and crop together, the <a href="https://mochify.app/ebay-seller">eBay photo page</a> shows the single Magic Flow prompt that does all three.</p>
+            <p>If you're prepping eBay photos at scale, the <a href="https://mochify.app/solutions/ebay-image-converter">eBay Image Resizer and Converter</a> at Mochify resizes each one to eBay's recommended 1,600 px and converts HEIC, HIF, WebP, AVIF and PNG files to high-quality JPEG in one step. It does not enlarge, so if a photo is under the 500-pixel minimum, run it through the <a href="https://mochify.app/solutions/enlarge-product-photos">product photo enlarger</a> first, which can make it up to twice as big. For the size, background and crop together, the <a href="https://mochify.app/ebay-seller">eBay photo page</a> shows the single Magic Flow prompt that does all three.</p>
         </section>
 
         <section id="woocommerce-your-theme-your-rules" class="scroll-mt-24">

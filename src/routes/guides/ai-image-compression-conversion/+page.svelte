@@ -16,7 +16,7 @@
         category: 'AI & Automation',
         readTime: '12 min read',
         date: 'June 30, 2026',
-        lastUpdated: 'October 7, 2026'
+        lastUpdated: 'December 24, 2026'
     };
 
     const toc = [
@@ -59,7 +59,7 @@
         },
         {
             q: 'How do I compress images for my website without making them look blurry?',
-            a: 'Pick an efficient modern format such as AVIF or WebP, resize each image to no larger than the size it actually displays at, and compress at a moderate quality while checking a few key images by eye. Never upscale a low-resolution original, and use lossless settings for logos and UI rather than photographic compression.',
+            a: 'Pick an efficient modern format such as AVIF or WebP, resize each image to no larger than the size it actually displays at, and compress at a moderate quality while checking a few key images by eye. Do not stretch a small original with an ordinary resize, because that adds pixels without adding detail, and use lossless settings for logos and UI rather than photographic compression.',
         },
         {
             q: 'How can I bulk-compress images for a website or shop?',
@@ -112,7 +112,7 @@
       "publisher": { "@type": "Organization", "name": "Mochify", "url": "https://mochify.app", "logo": { "@type": "ImageObject", "url": "https://mochify.app/logo.png" } },
       "image": "https://mochify.app/og/guides-ai-image-compression-conversion.png",
       "datePublished": "2026-06-30T12:00:00+00:00",
-      "dateModified": "2026-10-07T12:00:00+00:00",
+      "dateModified": "2026-12-24T12:00:00+00:00",
       "inLanguage": "en",
       "mainEntityOfPage": { "@type": "WebPage", "@id": "https://mochify.app/guides/ai-image-compression-conversion" },
       "about": [
@@ -146,7 +146,7 @@
         {
           "@type": "Question",
           "name": "How do I compress images for my website without making them look blurry?",
-          "acceptedAnswer": {"@type": "Answer", "text": "Pick an efficient modern format such as AVIF or WebP, resize each image to no larger than the size it actually displays at, and compress at a moderate quality while checking a few key images by eye. Never upscale a low-resolution original, and use lossless settings for logos and UI rather than photographic compression."}
+          "acceptedAnswer": {"@type": "Answer", "text": "Pick an efficient modern format such as AVIF or WebP, resize each image to no larger than the size it actually displays at, and compress at a moderate quality while checking a few key images by eye. Do not stretch a small original with an ordinary resize, because that adds pixels without adding detail, and use lossless settings for logos and UI rather than photographic compression."}
         },
         {
           "@type": "Question",
@@ -181,7 +181,7 @@
         url="https://mochify.app/guides/ai-image-compression-conversion"
         description={metadata.description}
         datePublished="2026-06-30"
-        dateModified="2026-10-07"
+        dateModified="2026-12-24"
     />
 </svelte:head>
 
