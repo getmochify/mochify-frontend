@@ -23,7 +23,7 @@
 		category: 'Data Privacy',
 		readTime: '28 min read',
 		date: 'November 17, 2026',
-		lastUpdated: 'November 19, 2026',
+		lastUpdated: 'December 24, 2026',
 		bylineNote:
 			'Figures come from six live API calls and an exiftool 12.76 run on November 9, 2026: what each built-in route leaves behind, and what a re-encode removes.'
 	};
@@ -151,7 +151,7 @@
 		url={pageUrl}
 		description={metadata.description}
 		datePublished="2026-11-17"
-		dateModified="2026-11-19"
+		dateModified="2026-12-24"
 		article={{
 			about: [
 				'EXIF',
@@ -646,10 +646,12 @@
 				<a href="https://mochify.app/solutions/hif-to-jpg">the HIF to JPG converter</a>, built for
 				Canon, Sony and Fujifilm <code>.HIF</code> files, the Strip EXIF switch starts
 				<strong>off</strong>, so your ISO, shutter and lens data survive the conversion by default
-				and you switch it on to remove them. On the API, <code>stripExif=false</code> keeps the EXIF block:
-				in our test it carried every camera tag, the maker note and all 13 GPS tags across, rewrote Orientation
-				to 1 to match the upright pixels, and did not carry the thumbnail, the profile or the gain map.
-				"Keep metadata" means the EXIF block, not the whole header.
+				and you switch it on to remove them. On the API, <code>stripExif=false</code> keeps the EXIF block
+				and any XMP block: in our tests it carried every camera tag, the maker note and all 13 GPS tags
+				across, rewrote Orientation to 1 to match the upright pixels, and did not carry the thumbnail,
+				the camera's color profile or the gain map. A PNG also keeps its text chunks, which is where AI
+				image tools store prompts. "Keep metadata" means those blocks, not the whole header, so use it
+				only on files whose contents you know.
 			</p>
 			<h3>When you do not need any of this</h3>
 			<p class="mb-4">
@@ -689,7 +691,7 @@
 				<li>
 					<strong>A re-encode.</strong> We ran that sample through Mochify as JPEG, WebP and PNG, and
 					also as JPEG with "keep metadata" switched on. The manifest was gone in all four outputs, including
-					the keep-metadata one: the encoder carries the EXIF block when asked and never carries a manifest.
+					the keep-metadata one: the encoder carries the EXIF and XMP blocks when asked and never carries a manifest.
 					So any Mochify conversion removes Content Credentials, whichever setting you use.
 				</li>
 				<li>
@@ -924,7 +926,7 @@
 							<code>POST /v1/squish?type=jpg</code> on <code>api.mochify.app</code>, authenticated
 							with
 							<code>Authorization: Bearer &lt;key&gt;</code>, strips metadata by default; add
-							<code>stripExif=false</code> to keep the EXIF block (camera, dates, GPS, maker note).
+							<code>stripExif=false</code> to keep the EXIF block (camera, dates, GPS, maker note) and any XMP.
 							All of them are clients over the same API.
 							<a href="https://mochify.app/guides/agent-built-website-image-optimization"
 								>Your AI agent built your website</a

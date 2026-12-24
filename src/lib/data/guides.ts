@@ -229,7 +229,7 @@ export const guides: Guide[] = [
 		category: 'Data Privacy',
 		readTime: '28 min read',
 		date: 'November 17, 2026',
-		lastUpdated: 'November 19, 2026'
+		lastUpdated: 'December 24, 2026'
 	},
 	{
 		title: 'What Is a JFIF File? Why Windows Saves .jfif, and How to Get a JPG or PNG Back',
@@ -269,7 +269,7 @@ export const guides: Guide[] = [
 		category: 'Quick Guides',
 		readTime: '3 min read',
 		date: 'October 27, 2026',
-		lastUpdated: 'November 9, 2026'
+		lastUpdated: 'December 24, 2026'
 	},
 	{
 		title: 'What Is an AVIF File? (And How to Open One)',

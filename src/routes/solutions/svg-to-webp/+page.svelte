@@ -38,7 +38,7 @@
         },
         {
             q: "Can I convert an animated SVG?",
-            a: "Yes, but the animation is ignored. The WebP shows the SVG as it looks before anything moves."
+            a: "Yes, but the animation is ignored and you get one still image, not an animated WebP. The WebP shows the SVG as it is written, before anything moves, so a shape that starts hidden and fades in will be missing from the result. If part of your image is missing, set that shape to its final, visible state in the SVG and convert again."
         },
         {
             q: "What happens to my files?",

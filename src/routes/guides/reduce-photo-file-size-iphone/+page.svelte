@@ -793,7 +793,7 @@
 				<a href="/solutions/compress-image-to-20kb">20KB</a>,
 				<a href="/solutions/compress-image-to-50kb">50KB</a>,
 				<a href="/solutions/compress-image-to-100kb">100KB</a> and
-				<a href="/solutions/compress-image-to-200kb">200KB</a>. Where they do not, a
+				<a href="/solutions/compress-image-to-200kb">200KB</a>. Where a form gives no limit, a
 				JPEG around 2048 pixels on the long side is a safe default: sharp on any screen, and a
 				fraction of the original's pixels.
 			</p>

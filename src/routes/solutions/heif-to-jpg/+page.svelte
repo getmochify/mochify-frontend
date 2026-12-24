@@ -47,7 +47,7 @@
         },
         {
             platform: 'Linux',
-            detail: 'Depends entirely on whether libheif is installed and built with an HEVC decoder. Distributions increasingly ship it, but plenty of image viewers still hand you a grey box.'
+            detail: 'Depends entirely on whether libheif is installed and built with an HEVC decoder. Distributions increasingly ship it, but plenty of image viewers still hand you a gray box.'
         },
         {
             platform: 'Older software',

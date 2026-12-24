@@ -33,6 +33,10 @@
             a: 'Yes. WebP stores a full alpha channel, like PNG, so a cut-out keeps soft edges and sits on whatever is behind it. The file this page returns has the removed background as that alpha channel, with no white box added. If it shows up on white or black somewhere else, the site or app it passed through flattened it, usually by re-encoding it as a JPEG.'
         },
         {
+            q: 'How do I make a WebP image transparent?',
+            a: 'Drop the WebP into the box at the top of this page. The background is removed for you and the file comes back as a WebP with a transparent background, with no detour through PNG. It works best on a picture with one clear subject, such as a product, a person or an object. It is free for 3 images a month with no signup, or 25 a month with a free account.'
+        },
+        {
             q: 'Can I remove the background from a WebP file?',
             a: 'Yes. Drop the .webp in as it is. WebP, AVIF, JPG, PNG, HEIC, HEIF and HIF files are all accepted, and the cut-out comes back as a transparent WebP, so there is no conversion to PNG on the way in or the way out.'
         },

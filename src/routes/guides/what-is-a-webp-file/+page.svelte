@@ -18,7 +18,7 @@
 		category: 'Quick Guides',
 		readTime: '3 min read',
 		date: 'October 27, 2026',
-		lastUpdated: 'November 9, 2026',
+		lastUpdated: 'December 24, 2026',
 		bylineNote:
 			"Based on Google's WebP documentation, Apple, Microsoft and Adobe support pages, MDN and caniuse.com data current to October 2026."
 	};
@@ -71,7 +71,7 @@
 		url={pageUrl}
 		description={metadata.description}
 		datePublished="2026-10-27"
-		dateModified="2026-11-09"
+		dateModified="2026-12-24"
 		article={{
 			about: ['WebP', 'WebP file format', 'image formats', 'browser support', 'image conversion'],
 			keywords
@@ -215,7 +215,10 @@
 				<a href="https://mochify.app/solutions/webp-to-png">WebP to PNG converter</a> keeps the
 				transparent background pixel for pixel. On both pages a switch appears after upload that
 				removes the hidden camera data (EXIF), on by default, and an animated WebP comes back as a
-				still of its first frame. Files travel over HTTPS to <code>api.mochify.app</code>, are
+				still of its first frame. Several WebP images that need to go out as one document go to PDF
+				instead: the <a href="https://mochify.app/solutions/webp-to-pdf">WebP to PDF converter</a>
+				combines them into a single file, 3 images per PDF on the Free plan and 20 on a paid plan or
+				the Day Pass. Files travel over HTTPS to <code>api.mochify.app</code>, are
 				converted in memory and discarded as soon as your download is ready; nothing is written to
 				disk.
 			</p>
