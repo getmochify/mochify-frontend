@@ -3,10 +3,12 @@
     import { page } from '$app/state';
     import { LOCALES, localeForPath, localisedPath } from '$lib/i18n/locales';
 
-    // `minimal` drops the marketing block (Popular Tools + Solutions/Guides CTAs)
-    // for surfaces like /flow where the focus is the tool, not routing to content.
-    // Leaves the legal links, address and attribution intact.
-    let { minimal = false } = $props();
+    // `minimal` drops the brand block and the link columns for surfaces like
+    // /flow where the focus is the tool, not routing to content. The bottom
+    // section stays, and there it also carries the company links, which live in
+    // a column otherwise. `wide` matches Navigation's prop of the same name (the
+    // homepage), so the footer lines up with the logo and the content edges.
+    let { minimal = false, wide = false }: { minimal?: boolean; wide?: boolean } = $props();
 
     // "Ask AI about Mochify" row. Plain GET links that hand the visitor a
     // pre-filled, neutrally worded question about Mochify. Only engines that run
@@ -41,34 +43,92 @@
         }
     ];
 
-    // The footer's link columns. Install is last: on phones the grid is two
-    // wide, so the last column spans both and sits centred underneath.
-    const linkColumns = [
+    const companyLinks = [
+        { href: '/about', label: 'About' },
+        { href: '/contact', label: 'Contact' },
+        { href: '/sustainability', label: 'Sustainability' },
+        // With the transparency links rather than the legal ones: it is the page
+        // that lets someone check the zero-retention claim against the design.
+        { href: '/architecture', label: 'Architecture' }
+    ];
+
+    const legalLinks = [
+        { href: '/service-terms', label: 'Terms of Service' },
+        { href: '/privacy', label: 'Privacy Policy' },
+        { href: '/terms', label: 'Terms & Conditions' },
+        { href: '/dpa', label: 'Data Processing Agreement' }
+    ];
+
+    // Four columns: two of tools, one for the product, one for the company. A
+    // new link lengthens a column; keep each at eight or fewer.
+    const locale = $derived(localeForPath(page.url.pathname));
+    const linkColumns = $derived([
         {
-            heading: 'Popular Tools',
+            heading: 'Convert',
             links: [
                 { href: '/heic-to-jpeg', label: 'HEIC to JPG' },
                 { href: '/solutions/hif-to-jpg', label: 'HIF to JPG' },
                 { href: '/avif-to-jpg', label: 'AVIF to JPG' },
                 { href: '/solutions/webp-to-pdf', label: 'WebP to PDF' },
-                { href: '/comparison', label: 'Quality Comparison' }
-            ]
-        },
-        {
-            heading: 'Video',
-            links: [
                 { href: '/solutions/mov-to-mp4', label: 'MOV to MP4' },
                 { href: '/solutions/mp4-to-webm', label: 'MP4 to WebM' },
                 { href: '/solutions/webm-to-mp4', label: 'WebM to MP4' }
             ]
         },
         {
-            heading: 'Install',
+            heading: 'Compress and edit',
             links: [
-                { href: '/chrome-extension', label: 'Chrome extension' },
-                { href: '/mcp', label: 'CLI and MCP server' },
-                { href: '/docs', label: 'API docs' }
+                { href: '/solutions/reduce-image-size-in-kb', label: 'Reduce image size' },
+                { href: '/solutions/compress-image-to-100kb', label: 'Compress to 100KB' },
+                { href: '/solutions/compress-image-to-50kb', label: 'Compress to 50KB' },
+                { href: '/solutions/enlarge-product-photos', label: 'Enlarge photos' },
+                { href: '/solutions/exif-remover', label: 'EXIF remover' },
+                { href: '/solutions/exif-viewer', label: 'EXIF viewer' },
+                { href: '/solutions', label: 'All tools' }
             ]
+        },
+        {
+            heading: 'Product',
+            links: [
+                { href: `${locale.prefix}/flow`, label: 'Magic Flow' },
+                { href: `${locale.prefix}/pricing`, label: 'Pricing' },
+                { href: '/docs', label: 'API docs' },
+                { href: '/chrome-extension', label: 'Chrome extension' },
+                { href: '/mcp', label: 'CLI and MCP server' }
+            ]
+        },
+        {
+            heading: 'Company',
+            links: [
+                ...companyLinks,
+                { href: '/guides', label: 'Guides' },
+                { href: '/comparison', label: 'Quality comparison' }
+            ]
+        }
+    ]);
+    const bottomLinks = $derived(minimal ? [...companyLinks, ...legalLinks] : legalLinks);
+    const year = new Date().getFullYear();
+
+    const socialLinks = [
+        {
+            label: 'GitHub',
+            href: 'https://github.com/getmochify',
+            path: 'M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z'
+        },
+        {
+            label: 'LinkedIn',
+            href: 'https://www.linkedin.com/company/mochify/',
+            path: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z'
+        },
+        {
+            label: 'YouTube',
+            href: 'https://www.youtube.com/@GetMochify',
+            path: 'M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'
+        },
+        {
+            label: 'TikTok',
+            href: 'https://www.tiktok.com/@getmochify',
+            path: 'M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z'
         }
     ];
 
@@ -102,165 +162,123 @@
         LOCALES.map((l) => ({
             ...l,
             href: localisedPath(l, page.url.pathname),
-            isCurrent: l.code === localeForPath(page.url.pathname).code
+            isCurrent: l.code === locale.code
         }))
     );
 </script>
 
-<footer class="relative z-10 w-full max-w-5xl mx-auto px-4 pb-12 sm:px-6 lg:px-8 text-center">
-
-    {#if !minimal}
-    <!-- Titled columns rather than one wrapping row. The single row outgrew its
-         line once the video and install links arrived: it wrapped, stranded a
-         separator at the line end and left one link alone on the next line.
-         A vertical list has no separators to strand, and a new link lengthens
-         a column instead of breaking the layout. -->
-    <nav aria-label="Popular tools and install options" class="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-10 max-w-2xl mx-auto mb-12">
-        {#each linkColumns as column (column.heading)}
-            <div class="last:col-span-2 sm:last:col-span-1">
-                <p class="text-sm font-bold text-cocoa-milk uppercase tracking-widest mb-4">
-                    {column.heading}
-                </p>
-                <ul class="space-y-3">
-                    {#each column.links as link (link.href)}
-                        <li>
-                            <a href={link.href} class="text-cocoa-deep hover:text-mochi-pink transition-colors font-semibold text-sm">
-                                {link.label}
-                            </a>
-                        </li>
-                    {/each}
-                </ul>
-            </div>
+{#snippet social()}
+    <ul class="-ml-2 flex items-center">
+        {#each socialLinks as link (link.label)}
+            <li>
+                <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Mochify on {link.label}"
+                    class="flex h-9 w-9 items-center justify-center text-cocoa-milk transition-colors hover:text-mochi-pink-deep"
+                >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d={link.path} />
+                    </svg>
+                </a>
+            </li>
         {/each}
-    </nav>
+    </ul>
+{/snippet}
 
-    <div class="flex flex-wrap justify-center items-center gap-4 mb-12">
-        <a href="/solutions" class="px-5 py-2 rounded-2xl bg-white border border-pink-100 text-[#C2185B] font-bold text-xs shadow-sm hover:shadow-md hover:bg-pink-50 hover:-translate-y-0.5 transition-all">
-            View All Solutions
-        </a>
-        <a href="/guides" class="px-5 py-2 rounded-2xl bg-mochi-pink hover:bg-[#E91E63] text-white font-bold text-xs shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
-            Read Guides
-        </a>
-    </div>
+<!-- Link padding is the tap target: a bare 12px or 14px line is 16-20px tall,
+     under the 24px minimum. -->
+<footer class="relative z-10 mx-auto w-full px-4 pb-10 text-left {wide ? 'max-w-6xl sm:px-6' : 'max-w-5xl'}">
+    {#if !minimal}
+        <div class="grid gap-8 border-t border-pink-100 pt-8 sm:gap-10 sm:pt-12 lg:grid-cols-[13rem_1fr] lg:gap-12">
+            <!-- On a phone the social icons share the logo's row. -->
+            <div class="flex flex-wrap items-center justify-between lg:block">
+                <a href="/" class="inline-flex items-center gap-2">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-mochi-pink text-xl font-black text-white shadow-sm" aria-hidden="true">M</span>
+                    <span class="text-xl font-black tracking-tight text-cocoa-ink">Mochify</span>
+                </a>
+                <p class="order-last mt-2 w-full text-sm lg:mt-3 leading-relaxed text-cocoa-milk">
+                    Convert, compress and edit images. Processed in memory, never saved to disk.
+                </p>
+                <div class="lg:mt-3">{@render social()}</div>
+            </div>
+
+            <nav aria-label="Footer" class="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
+                {#each linkColumns as column (column.heading)}
+                    <div>
+                        <p class="mb-1 text-sm font-extrabold sm:mb-2 text-cocoa-ink">{column.heading}</p>
+                        <ul>
+                            {#each column.links as link (link.href)}
+                                <li>
+                                    <a
+                                        href={link.href}
+                                        class="inline-block py-1 text-sm font-medium text-cocoa-deep transition-colors hover:text-mochi-pink-deep"
+                                    >
+                                        {link.label}
+                                    </a>
+                                </li>
+                            {/each}
+                        </ul>
+                    </div>
+                {/each}
+            </nav>
+        </div>
     {/if}
 
-    <div class="space-y-5">
-        <div class="grid grid-cols-2 justify-items-center gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:justify-center sm:items-center sm:gap-x-7 sm:gap-y-3 text-xs">
-            <a href="/about" class="text-cocoa-deep hover:text-mochi-pink hover:underline transition-colors">
-                About
-            </a>
-            <a href="/contact" class="text-cocoa-deep hover:text-mochi-pink hover:underline transition-colors">
-                Contact
-            </a>
-            <a href="/sustainability" class="text-cocoa-deep hover:text-mochi-pink hover:underline transition-colors">
-                Sustainability
-            </a>
-            <!-- Sits with the transparency links rather than the legal ones: it
-                 is the page that lets someone check the zero-retention claim
-                 against the design. Its only other inbound internal link is one
-                 line in /about. -->
-            <a href="/architecture" class="text-cocoa-deep hover:text-mochi-pink hover:underline transition-colors">
-                Architecture
-            </a>
-            <a href="/service-terms" class="text-cocoa-deep hover:text-mochi-pink hover:underline transition-colors">
-                Terms of Service
-            </a>
-            <a href="/privacy" class="text-cocoa-deep hover:text-mochi-pink hover:underline transition-colors">
-                Privacy Policy
-            </a>
-            <a href="/terms" class="text-cocoa-deep hover:text-mochi-pink hover:underline transition-colors">
-                Terms &amp; Conditions
-            </a>
-            <a href="/dpa" class="text-cocoa-deep hover:text-mochi-pink hover:underline transition-colors">
-                Data Processing Agreement
-            </a>
+    <div class="space-y-3 border-t border-pink-100 pt-6 text-xs text-cocoa-milk {minimal ? '' : 'mt-8 sm:mt-10'}">
+        <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+            <ul class="flex flex-wrap items-center gap-x-5">
+                {#each bottomLinks as link (link.href)}
+                    <li>
+                        <a
+                            href={link.href}
+                            class="inline-block py-1.5 text-cocoa-deep transition-colors hover:text-mochi-pink-deep hover:underline"
+                        >
+                            {link.label}
+                        </a>
+                    </li>
+                {/each}
+            </ul>
+
+            <!-- Its own group: navigation between versions of the site, not policy
+                 documents. Gaps rather than separator elements, which strand at the
+                 end of a line when the row wraps. -->
+            <nav aria-label="Language" class="flex flex-wrap items-center gap-x-4">
+                {#each localeLinks as link (link.code)}
+                    {#if link.isCurrent}
+                        <span aria-current="true" lang={link.code} class="py-1.5 font-bold text-cocoa-ink">
+                            {link.label}
+                        </span>
+                    {:else}
+                        <a
+                            href={link.href}
+                            hreflang={link.code}
+                            lang={link.code}
+                            class="inline-block py-1.5 text-cocoa-deep transition-colors hover:text-mochi-pink-deep hover:underline"
+                        >
+                            {link.label}
+                        </a>
+                    {/if}
+                {/each}
+            </nav>
         </div>
 
-        <!-- Its own row. These are navigation between versions of the site, not
-             policy documents, and mixing them into the legal links left Español
-             and 日本語 orphaned on a wrapped second line.
-
-             Gaps rather than separator elements, deliberately: a styled separator
-             strands at the end of a line when the row wraps, which is the bug
-             this footer already had once. -->
-        <nav aria-label="Language" class="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-xs">
-            {#each localeLinks as link (link.code)}
-                {#if link.isCurrent}
-                    <span aria-current="true" lang={link.code} class="text-cocoa-milk font-bold">
-                        {link.label}
-                    </span>
-                {:else}
-                    <a href={link.href} hreflang={link.code} lang={link.code} class="text-cocoa-deep hover:text-mochi-pink hover:underline transition-colors">
-                        {link.label}
-                    </a>
-                {/if}
-            {/each}
-        </nav>
-
-        <p class="text-cocoa-milk text-xs">
-            Suite RA01, 195-197 Wood Street, London, E17 3NU
-        </p>
-
-        <div class="flex flex-col items-center gap-3">
-            <p class="text-cocoa-milk text-xs font-medium">
-                Made with <span class="inline-block animate-pulse text-mochi-pink">💗</span> by
-                <a href="https://github.com/tliesnham" target="_blank" rel="noopener noreferrer" class="text-mochi-pink hover:text-[#C2185B] hover:underline transition-colors">tliesnham</a>
-            </p>
-            <div class="flex items-center gap-4">
-                <a href="https://github.com/getmochify" target="_blank" rel="noopener noreferrer" class="text-cocoa-milk hover:text-cocoa-deep transition-colors" aria-label="Mochify on GitHub">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
-                    </svg>
-                </a>
-                <a href="https://www.linkedin.com/company/mochify/" target="_blank" rel="noopener noreferrer" class="text-cocoa-milk hover:text-[#0077B5] transition-colors" aria-label="Mochify on LinkedIn">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                    </svg>
-                </a>
-                <a href="https://www.youtube.com/@GetMochify" target="_blank" rel="noopener noreferrer" class="text-cocoa-milk hover:text-[#FF0000] transition-colors" aria-label="Mochify on YouTube">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                    </svg>
-                </a>
-                <a href="https://www.tiktok.com/@getmochify" target="_blank" rel="noopener noreferrer" class="text-cocoa-milk hover:text-[#010101] transition-colors" aria-label="Mochify on TikTok">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/>
-                    </svg>
-                </a>
-            </div>
-        </div>
-
-        <!-- Badges are self-hosted in /img rather than hot-linked: each directory's
-             own CDN would otherwise cost a DNS + TLS handshake on every page, and
-             /img/* already carries the one-year immutable Cache-Control from
-             _headers. Both are sized at their true aspect ratio (the TAAFT PNG is
-             300x63, so the old 150x53 was stretching it) and height-matched at 40. -->
-        <div class="flex flex-wrap justify-center items-center gap-5">
-            <a href="https://theresanaiforthat.com/ai/mochify/?ref=featured&v=10637185" target="_blank" rel="nofollow noopener">
-                <img width="190" height="40" loading="lazy" src="/img/badge-taaft.png" alt="Featured on There's An AI For That" />
-            </a>
-            <a href="https://alternativeto.net/software/mochify/about/?utm_source=badge&utm_medium=referral" target="_blank" rel="nofollow noopener">
-                <img width="118" height="40" loading="lazy" src="/img/badge-alternativeto.svg" alt="Mochify on AlternativeTo" />
-            </a>
-        </div>
-
-        <nav class="flex flex-wrap justify-center items-center gap-x-3 gap-y-2 text-xs" aria-label="Ask an AI assistant about Mochify">
-            <a
-                href={askAiLinks[0].href}
-                title={askAiLinks[0].title}
-                target="_blank"
-                rel="nofollow noopener noreferrer"
-                onclick={() => trackAskAi(askAiLinks[0].id)}
-                class="font-bold text-mochi-pink hover:text-mochi-pink-deep hover:underline transition-colors"
-            >
-                Ask AI about Mochify
-            </a>
-            <ul class="flex flex-wrap justify-center items-center gap-x-3 gap-y-2 list-none m-0 p-0">
-                {#each askAiLinks as link, i (link.id)}
-                    <li class="flex items-center gap-x-3">
-                        {#if i > 0}
-                            <span aria-hidden="true" class="text-[#D4A0B5] font-bold">•</span>
-                        {/if}
+        <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+            <div class="space-y-1.5">
+                <p>&copy; {year} Mochify. Suite RA01, 195-197 Wood Street, London, E17 3NU</p>
+                <p>
+                    Made with <span aria-hidden="true">💗</span> by
+                    <a
+                        href="https://github.com/tliesnham"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-block py-1 font-semibold text-mochi-pink-deep hover:underline">tliesnham</a
+                    >
+                </p>
+                <nav class="flex flex-wrap items-center gap-x-3" aria-label="Ask an AI assistant about Mochify">
+                    <span>Ask AI about Mochify:</span>
+                    {#each askAiLinks as link (link.id)}
                         <a
                             href={link.href}
                             title={link.title}
@@ -268,13 +286,28 @@
                             rel="nofollow noopener noreferrer"
                             aria-label={`Ask ${link.label} about Mochify`}
                             onclick={() => trackAskAi(link.id)}
-                            class="text-cocoa-milk hover:text-mochi-pink hover:underline transition-colors"
+                            class="inline-block py-1 text-cocoa-deep transition-colors hover:text-mochi-pink-deep hover:underline"
                         >
                             {link.label}
                         </a>
-                    </li>
-                {/each}
-            </ul>
-        </nav>
+                    {/each}
+                </nav>
+                {#if minimal}{@render social()}{/if}
+            </div>
+
+            <!-- Badges are self-hosted in /img rather than hot-linked: each
+                 directory's own CDN would otherwise cost a DNS + TLS handshake on
+                 every page, and /img/* already carries the one-year immutable
+                 Cache-Control from _headers. Both at their true aspect ratio,
+                 height-matched. -->
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="https://theresanaiforthat.com/ai/mochify/?ref=featured&v=10637185" target="_blank" rel="nofollow noopener">
+                    <img width="152" height="32" loading="lazy" src="/img/badge-taaft.png" alt="Featured on There's An AI For That" />
+                </a>
+                <a href="https://alternativeto.net/software/mochify/about/?utm_source=badge&utm_medium=referral" target="_blank" rel="nofollow noopener">
+                    <img width="94" height="32" loading="lazy" src="/img/badge-alternativeto.svg" alt="Mochify on AlternativeTo" />
+                </a>
+            </div>
+        </div>
     </div>
 </footer>

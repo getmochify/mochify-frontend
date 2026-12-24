@@ -49,6 +49,21 @@
 	let mobileMenuOpen = $state(false);
 	let userMenuOpen = $state(false);
 	let signingOut = $state(false);
+	let userMenu = $state<HTMLElement>();
+	let userMenuButton = $state<HTMLButtonElement>();
+
+	// The account menu is a plain disclosure (a button and the links it reveals),
+	// so it needs Escape and "focus moved on" by hand; the phone menu gets the
+	// first from the Popover API.
+	function onUserMenuKey(e: KeyboardEvent) {
+		if (e.key !== 'Escape' || !userMenuOpen) return;
+		userMenuOpen = false;
+		userMenuButton?.focus();
+	}
+	function onUserMenuFocusOut(e: FocusEvent) {
+		const to = e.relatedTarget as Node | null;
+		if (to && !userMenu?.contains(to)) userMenuOpen = false;
+	}
 
 	// The drawer is a native Popover API element (popover="auto") rather than an
 	// {#if}-gated block, so it stays mounted whether it's open or closed and the
@@ -149,6 +164,8 @@
 	);
 </script>
 
+<svelte:window onkeydown={onUserMenuKey} />
+
 <nav
 	class="relative z-20 mx-auto flex w-full items-center justify-between px-4 py-6 {wide
 		? 'max-w-6xl sm:px-6'
@@ -199,11 +216,18 @@
 					Launch app
 				</a>
 			{/if}
-			<div class="relative {hideLaunch ? 'ml-2' : ''}">
+			<div
+				class="relative {hideLaunch ? 'ml-2' : ''}"
+				bind:this={userMenu}
+				onfocusout={onUserMenuFocusOut}
+			>
 				<button
+					bind:this={userMenuButton}
+					aria-expanded={userMenuOpen}
+					aria-controls="user-menu"
 					onclick={() => (userMenuOpen = !userMenuOpen)}
 					class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-linear-to-br from-mochi-pink-light to-mochi-pink text-sm font-black text-white shadow-sm transition-all hover:shadow-md"
-					aria-label="User menu"
+					aria-label="Account menu"
 				>
 					{initials}
 				</button>
@@ -211,14 +235,13 @@
 				{#if userMenuOpen}
 					<div
 						class="absolute top-11 right-0 z-50 w-44 overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-xl"
-						role="menu"
+						id="user-menu"
 					>
 						{#if !onDashboard}
 							<a
 								href="/dashboard"
 								data-sveltekit-preload-data="hover"
 								class="block px-4 py-3 text-sm font-medium text-cocoa-deep transition-colors hover:bg-mochi-blush"
-								role="menuitem"
 							>
 								Dashboard
 							</a>
@@ -233,7 +256,6 @@
 							class="w-full px-4 py-3 text-left text-sm font-medium text-cocoa-milk/70 transition-colors hover:bg-mochi-blush hover:text-mochi-pink disabled:cursor-wait disabled:opacity-50 {onDashboard
 								? ''
 								: 'border-t border-pink-50'}"
-							role="menuitem"
 						>
 							{signingOut ? 'Signing out…' : 'Sign out'}
 						</button>
@@ -251,7 +273,7 @@
 			{#if showSignIn}
 				<a
 					href="/auth/login"
-					class="auth-out ml-2 cursor-pointer text-sm font-semibold text-cocoa-deep/60 transition-colors hover:text-mochi-pink"
+					class="auth-out ml-2 cursor-pointer text-sm font-semibold text-cocoa-deep transition-colors hover:text-mochi-pink"
 				>
 					Sign in
 				</a>

@@ -1479,7 +1479,7 @@
 	</main>
 
 	<div class="relative z-10 mt-8 md:mt-12">
-		<Footer />
+		<Footer wide />
 	</div>
 
 	{#if showIosTooltip}
