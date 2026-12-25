@@ -2,6 +2,7 @@
     import { imageTools, videoTools, solutionCategories, type SolutionTool } from '$lib/data/solutions';
     import FaqAccordion from '$lib/components/FaqAccordion.svelte';
     import ListFilter from '$lib/components/ListFilter.svelte';
+    import LazyMochi from '$lib/components/mochi/LazyMochi.svelte';
     import { matchesQuery } from '$lib/listFilter';
     import { faqSchema, type FaqItem } from '$lib/faq';
 
@@ -334,6 +335,7 @@
 
         {#if shownCount === 0}
             <div class="mb-16 text-center text-sm text-cocoa-milk">
+                <LazyMochi pose="sheepish" size={56} class="mx-auto mb-3" />
                 <p class="mb-2 font-bold text-cocoa-ink">No tool page for "{query.trim()}" yet.</p>
                 <p class="m-0">
                     <a href="/flow" class="font-bold text-mochi-pink">Magic Flow</a> handles most conversions from a plain sentence, like "convert to JPG under 1MB".

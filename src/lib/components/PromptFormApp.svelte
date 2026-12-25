@@ -138,10 +138,13 @@
 	// svelte-ignore state_referenced_locally
 	let prompt: string = $state(initialPrompt);
 	let files: File[] = $state([]);
-	// Fetch the mascot once there is something to send, so the send button has
-	// it by the time a run starts. Visits that never attach a file never load it.
+	// Fetch the mascot once the visitor attaches a file or types a prompt (so
+	// text-only AI prompts also have it ready by submit). Pre-seeded initialPrompt
+	// visits stay lazy until interaction so initial load stays untouched.
 	$effect(() => {
-		if (files.length > 0) void loadMochi();
+		if (files.length > 0 || (prompt.trim().length > 0 && prompt !== initialPrompt)) {
+			void loadMochi();
+		}
 	});
 
 	// Recent prompts (localStorage, /flow only). `historyIndex` is -1 when not
@@ -3735,19 +3738,7 @@
 			{#if statusMessage.type === 'error'}
 				<LazyMochi pose="dizzy" size={32} class="-my-0.5" />
 			{:else}
-				<svg
-					class="mt-0.5 h-5 w-5 flex-shrink-0 text-green-500"
-					fill="none"
-					stroke="currentColor"
-					viewBox="0 0 24 24"
-					stroke-width="2.5"
-				>
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-					/>
-				</svg>
+				<LazyMochi pose="done" size={32} class="-my-0.5" />
 			{/if}
 
 			<div class="flex min-w-0 flex-col gap-1">
@@ -4532,41 +4523,48 @@
 					<div class="h-4 w-px flex-shrink-0 bg-white/40"></div>
 					<!-- Status text -->
 					<span
-						class="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-medium tracking-wide text-cocoa-milk/50 {userPlan ===
+						class="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium tracking-wide text-cocoa-milk/50 {userPlan ===
 							'free' &&
 						files.length === 0 &&
 						!isProcessing
 							? 'leading-snug'
-							: 'truncate'}"
+							: isProcessing
+								? ''
+								: 'truncate'}"
 					>
 						{#if isProcessing}
-							{#if displayPhase === 'thinking'}
-								<span class="flex-shrink-0 animate-pulse">✨</span>
-								{#key thinkingText}<span class="animate-fade-in truncate">
-										{thinkingText}
-									</span>{/key}
-								{#if speculating && uploadPercent > 0}
-									<span class="flex-shrink-0 text-cocoa-milk/40">
-										· {uploadPercent < 100 ? `${uploadPercent}% uploaded` : 'uploaded'}
-									</span>
+							<!-- The mascot squishing beside the live phase text (outer span
+							     stays overflow-visible so the squash never clips). -->
+							<LazyMochi pose="squish" size={28} />
+							<span class="flex min-w-0 flex-1 items-center gap-1.5 truncate">
+								{#if displayPhase === 'thinking'}
+									{#key thinkingText}<span class="animate-fade-in truncate">
+											{thinkingText}
+										</span>{/key}
+									{#if speculating && uploadPercent > 0}
+										<span class="flex-shrink-0 text-cocoa-milk/40">
+											· {uploadPercent < 100 ? `${uploadPercent}% uploaded` : 'uploaded'}
+										</span>
+									{/if}
+								{:else if displayPhase === 'working'}
+									{#if uploadPercent < 100}
+										<span class="truncate">
+											{uploadMode === 'video' ? 'Converting' : 'Uploading'}{(inputCount ||
+												totalFiles) > 1
+												? ` ${inputCount || totalFiles} ${uploadMode === 'pdf' ? 'PDFs' : uploadMode === 'video' ? 'files' : 'images'}`
+												: '…'}{uploadMode !== 'video'
+												? ` (${uploadPercent}%)`
+												: uploadPercent < 100
+													? ` (${uploadPercent}%)`
+													: '…'}
+										</span>
+									{:else}
+										<span class="truncate">{processingLabel}</span>
+									{/if}
+								{:else if displayPhase === 'packing'}
+									<span class="truncate">Packing your zip file…</span>
 								{/if}
-							{:else if displayPhase === 'working'}
-								{#if uploadPercent < 100}
-									{uploadMode === 'video' ? 'Converting' : 'Uploading'}{(inputCount || totalFiles) >
-									1
-										? ` ${inputCount || totalFiles} ${uploadMode === 'pdf' ? 'PDFs' : uploadMode === 'video' ? 'files' : 'images'}`
-										: '…'}{uploadMode !== 'video'
-										? ` (${uploadPercent}%)`
-										: uploadPercent < 100
-											? ` (${uploadPercent}%)`
-											: '…'}
-								{:else}
-									<span class="flex-shrink-0 animate-pulse text-matcha-leaf">⬡</span>
-									{processingLabel}
-								{/if}
-							{:else if displayPhase === 'packing'}
-								Packing your zip file…
-							{/if}
+							</span>
 						{:else if bucketStored > 0}
 							Saved {bucketStored}
 							{bucketStored === 1 ? 'image' : 'images'} to {destinationName}
@@ -4620,12 +4618,31 @@
 						class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl font-bold transition-all duration-300
                         {prompt.trim() && !isProcessing
 							? 'cursor-pointer bg-gradient-to-br from-mochi-pink-light to-mochi-pink text-white shadow-[0_2px_8px_rgba(240,98,146,0.4)] hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(240,98,146,0.6)]'
-							: 'cursor-not-allowed border border-mochi-pink/25 bg-white/70 text-mochi-pink/45'}"
+							: isProcessing
+								? 'cursor-wait border border-mochi-pink/30 bg-mochi-pink/15 text-mochi-pink'
+								: 'cursor-not-allowed border border-mochi-pink/25 bg-white/70 text-mochi-pink/45'}"
 					>
 						{#if isProcessing}
-							<!-- The mascot squishing in place of a spinner, for every run
-							     shape (prompt, upload, a batch of 25). -->
-							<LazyMochi pose="squish" size={24} />
+							<svg
+								class="h-4 w-4 animate-spin"
+								fill="none"
+								viewBox="0 0 24 24"
+								aria-hidden="true"
+							>
+								<circle
+									class="opacity-25"
+									cx="12"
+									cy="12"
+									r="10"
+									stroke="currentColor"
+									stroke-width="3"
+								></circle>
+								<path
+									class="opacity-85"
+									fill="currentColor"
+									d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"
+								></path>
+							</svg>
 						{:else}
 							<svg
 								class="h-4 w-4 translate-x-[1px]"
@@ -4716,11 +4733,11 @@
 					</svg>
 				{:else if agentOutcome === 'error'}
 					<LazyMochi pose="dizzy" size={32} class="-my-1" />
+				{:else if isProcessing}
+					<LazyMochi pose="squish" size={32} class="self-center" />
 				{:else}
 					<svg
-						class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-mochi-pink {isProcessing
-							? 'animate-pulse'
-							: ''}"
+						class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-mochi-pink"
 						fill="currentColor"
 						viewBox="0 0 24 24"
 						aria-hidden="true"
@@ -4929,20 +4946,7 @@
 			<div
 				class="flex items-start gap-3 rounded-2xl border border-l-[3px] border-amber-200 border-l-amber-400 bg-amber-50 py-3.5 pr-5 pl-4"
 			>
-				<svg
-					class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-amber-500"
-					fill="none"
-					viewBox="0 0 24 24"
-					stroke="currentColor"
-					stroke-width="2.5"
-					aria-hidden="true"
-				>
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
-					/>
-				</svg>
+				<LazyMochi pose="sheepish" size={28} class="-my-0.5" />
 				<div>
 					<p class="mb-1 text-xs font-bold text-amber-800">
 						{failedFiles.length === 1 ? '1 file' : `${failedFiles.length} files`} couldn't be processed.
@@ -5079,18 +5083,8 @@
 					<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
 				</svg>
 			</button>
-			<div
-				class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFD6E5] to-mochi-pink/20"
-			>
-				<svg
-					class="h-6 w-6 text-mochi-pink"
-					fill="none"
-					stroke="currentColor"
-					viewBox="0 0 24 24"
-					stroke-width="2"
-				>
-					<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-				</svg>
+			<div class="mb-4">
+				<LazyMochi pose="sheepish" size={64} />
 			</div>
 			{#if upgradeCtaMode === 'ai_images'}
 				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">
@@ -5163,18 +5157,8 @@
 					<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
 				</svg>
 			</button>
-			<div
-				class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFD6E5] to-mochi-pink/20"
-			>
-				<svg
-					class="h-6 w-6 text-mochi-pink"
-					fill="none"
-					stroke="currentColor"
-					viewBox="0 0 24 24"
-					stroke-width="2"
-				>
-					<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-				</svg>
+			<div class="mb-4">
+				<LazyMochi pose={signupCtaMode === 'ai' ? 'celebrate' : 'sheepish'} size={64} />
 			</div>
 			{#if signupCtaMode === 'ai'}
 				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">Try AI images free</h3>

@@ -4,6 +4,7 @@
 	import { saveBlob } from '$lib/saveBlob';
 	import type { Report, Field, SectionId } from '$lib/exif/report';
 	import { verdict, LEVEL_LABELS, LEVEL_ORDER, type Level } from '$lib/exif/levels';
+	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
 
 	// The EXIF viewer: one photo, read in this tab. Rule 2 of the build brief
 	// (content-ops 2026-11-18): no byte of the file and no value read from it
@@ -117,6 +118,7 @@
 
 	async function read(file: File) {
 		reset();
+		void loadMochi();
 		if (file.size > MAX_BYTES) {
 			errorMessage = 'That file is over 200 MB. This viewer reads photos up to 200 MB.';
 			posthog.capture('exif_viewer_file_failed', { reason: 'too-large', ext: extOf(file.name) });
@@ -381,12 +383,13 @@
 			</span>
 		</label>
 		{#if errorMessage}
-			<p
-				class="mt-4 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+			<div
+				class="mt-4 flex items-start gap-2.5 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
 				role="alert"
 			>
-				{errorMessage}
-			</p>
+				<LazyMochi pose="dizzy" size={28} class="-my-0.5 shrink-0" />
+				<p>{errorMessage}</p>
+			</div>
 		{/if}
 	{:else}
 		<div class="ph-no-capture space-y-6">
@@ -451,10 +454,13 @@
 
 			{#if cleaned}
 				<div class="space-y-3 rounded-2xl border border-pink-100 bg-mochi-blush p-4">
-					<p class="text-sm font-bold text-cocoa-ink">
-						Done. Below is what is left in the cleaned file, read back from it. The picture itself
-						was not changed: same pixels, same dimensions.
-					</p>
+					<div class="flex items-start gap-3">
+						<LazyMochi pose="done" size={32} class="mt-0.5 shrink-0" />
+						<p class="text-sm font-bold text-cocoa-ink">
+							Done. Below is what is left in the cleaned file, read back from it. The picture itself
+							was not changed: same pixels, same dimensions.
+						</p>
+					</div>
 					<div class="flex flex-wrap gap-2">
 						<button
 							type="button"
@@ -477,9 +483,13 @@
 							type="button"
 							onclick={() => remove('selected')}
 							disabled={isRemoving || !selectedIds.length}
-							class="rounded-full bg-mochi-pink px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-mochi-pink-deep disabled:cursor-not-allowed disabled:opacity-50"
-							>{isRemoving ? 'Removing…' : 'Remove selected'}</button
+							class="inline-flex items-center gap-2 rounded-full bg-mochi-pink px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-mochi-pink-deep disabled:cursor-not-allowed disabled:opacity-50"
 						>
+							{#if isRemoving}
+								<LazyMochi pose="squish" size={24} />
+							{/if}
+							<span>{isRemoving ? 'Removing…' : 'Remove selected'}</span>
+						</button>
 						{#if outcome?.level === 'red'}
 							<button
 								type="button"
@@ -501,12 +511,13 @@
 				</div>
 			{/if}
 			{#if errorMessage}
-				<p
-					class="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+				<div
+					class="flex items-start gap-2.5 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
 					role="alert"
 				>
-					{errorMessage}
-				</p>
+					<LazyMochi pose="dizzy" size={28} class="-my-0.5 shrink-0" />
+					<p>{errorMessage}</p>
+				</div>
 			{/if}
 
 			{#each found as section (section.id)}

@@ -5,6 +5,7 @@
 	import { zipBlobs } from '$lib/zipWorker';
 	import { SECTIONS } from '$lib/exif/sections';
 	import type { SectionId } from '$lib/exif/report';
+	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
 
 	// The bulk EXIF remover (build brief 2026-11-18, section 4): many photos,
 	// one step. Same rule as the viewer: no byte of a file and no value read
@@ -125,6 +126,7 @@
 			fits.push(f);
 		}
 		if (!fits.length) return;
+		void loadMochi();
 
 		isReading = true;
 		const { buildReport } = await import('$lib/exif/report');
@@ -350,12 +352,13 @@
 	{/if}
 
 	{#if notice}
-		<p
-			class="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
+		<div
+			class="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
 			role="status"
 		>
-			{notice}
-		</p>
+			<LazyMochi pose="sheepish" size={28} class="-my-0.5 shrink-0" />
+			<p>{notice}</p>
+		</div>
 	{/if}
 
 	{#if items.length}
@@ -373,13 +376,18 @@
 						type="button"
 						onclick={run}
 						disabled={isReading || isRemoving || !readable.length}
-						class="rounded-full bg-mochi-pink px-6 py-3 font-bold text-white shadow-sm transition-colors hover:bg-mochi-pink-deep disabled:cursor-not-allowed disabled:opacity-50"
+						class="inline-flex items-center gap-2 rounded-full bg-mochi-pink px-6 py-3 font-bold text-white shadow-sm transition-colors hover:bg-mochi-pink-deep disabled:cursor-not-allowed disabled:opacity-50"
 					>
-						{isRemoving
-							? `Removing ${progress} of ${readable.length}…`
-							: locationOnly
-								? 'Remove location'
-								: 'Remove metadata'}
+						{#if isRemoving}
+							<LazyMochi pose="squish" size={24} />
+						{/if}
+						<span
+							>{isRemoving
+								? `Removing ${progress} of ${readable.length}…`
+								: locationOnly
+									? 'Remove location'
+									: 'Remove metadata'}</span
+						>
 					</button>
 					<label
 						class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-cocoa-ink"
@@ -409,13 +417,16 @@
 				</p>
 			{:else}
 				<div class="space-y-3 rounded-2xl border border-pink-100 bg-mochi-blush p-4">
-					<p class="font-bold text-cocoa-ink" aria-live="polite">
-						Done. {done.length}
-						{done.length === 1 ? 'photo' : 'photos'} ready{#if savedTotal > 0}, {fmtBytes(
-								savedTotal
-							)}
-							smaller in total{/if}. The pictures were not changed: same pixels, same dimensions.
-					</p>
+					<div class="flex items-start gap-3">
+						<LazyMochi pose="done" size={32} class="mt-0.5 shrink-0" />
+						<p class="font-bold text-cocoa-ink" aria-live="polite">
+							Done. {done.length}
+							{done.length === 1 ? 'photo' : 'photos'} ready{#if savedTotal > 0}, {fmtBytes(
+									savedTotal
+								)}
+								smaller in total{/if}. The pictures were not changed: same pixels, same dimensions.
+						</p>
+					</div>
 					<div class="flex flex-wrap gap-2">
 						{#if done.length > 1}
 							<button

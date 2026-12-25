@@ -342,7 +342,8 @@
             class="mt-6 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black shadow-md hover:shadow-pink-300/50 hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-60 disabled:hover:translate-y-0"
         >
             {#if isProcessing}
-                {phase === 'uploading' ? `Uploading… ${uploadPercent}%` : phase === 'processing' ? 'Building your PDF…' : 'Downloading…'}
+                <LazyMochi pose="squish" size={28} />
+                <span>{phase === 'uploading' ? `Uploading… ${uploadPercent}%` : phase === 'processing' ? 'Building your PDF…' : 'Downloading…'}</span>
             {:else}
                 Create PDF{files.length > 1 ? ` from ${files.length} images` : ''}
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>

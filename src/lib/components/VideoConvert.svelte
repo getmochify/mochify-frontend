@@ -284,7 +284,8 @@
 			class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-mochi-pink px-6 py-3.5 font-black text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-mochi-pink-deep hover:shadow-pink-300/50 disabled:opacity-60 disabled:hover:translate-y-0"
 		>
 			{#if isProcessing}
-				Converting {current}/{files.length}… {percent}%
+				<LazyMochi pose="squish" size={28} />
+				<span>Converting {current}/{files.length}… {percent}%</span>
 			{:else}
 				Convert to {outLabel}{files.length > 1 ? ` (${files.length} files)` : ''}
 				<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"

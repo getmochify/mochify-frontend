@@ -4074,7 +4074,7 @@
 				class="group flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-bold transition-all duration-300
                 {shaking ? 'animate-shake' : ''}
                 {isLoading
-					? 'cursor-wait border border-cocoa-milk/15 bg-white/40 text-cocoa-milk/60'
+					? 'cursor-wait border border-mochi-pink/25 bg-mochi-blush text-cocoa-deep/80'
 					: insufficientTokens || blockedByFileSize
 						? 'cursor-pointer bg-gradient-to-br from-[#FFD54F] to-[#FFCA28] text-[#5D4037] shadow-[0_4px_16px_rgba(255,202,40,0.35)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(255,202,40,0.5)]'
 						: stagedCount > 0

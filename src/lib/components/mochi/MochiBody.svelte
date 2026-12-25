@@ -13,7 +13,11 @@
 	// rasterize per frame when anything above them animates, and at 40px the
 	// softening they add is not visible anyway.
 
-	let { uid, lite = false }: { uid: string; lite?: boolean } = $props();
+	let {
+		uid,
+		lite = false,
+		blushShift = { x: 0, y: 0 }
+	}: { uid: string; lite?: boolean; blushShift?: { x: number; y: number } } = $props();
 
 	const BODY =
 		'M12 142 C8 104 40 46 100 46 C160 46 192 104 188 142 C186 162 160 166 100 166 C40 166 14 162 12 142 Z';
@@ -41,7 +45,9 @@
      which is most of what makes it read as soft. -->
 <path d={BODY} fill="url(#{uid}-g)" />
 <!-- Shading inside the body instead of an outline, clipped to the silhouette so
-     it fades into the edge rather than drawing one. -->
+     it fades into the edge rather than drawing one. At small sizes (`lite`),
+     a crisp unblurred inner rim keeps the pale dome visible on light buttons
+     and banners without paying a blur filter per frame. -->
 <g clip-path="url(#{uid}-c)">
 	<ellipse
 		cx="100"
@@ -49,10 +55,12 @@
 		rx="96"
 		ry="30"
 		fill="#F4B3C8"
-		opacity={lite ? 0.3 : 0.45}
+		opacity={lite ? 0.38 : 0.45}
 		filter={f(9)}
 	/>
-	{#if !lite}
+	{#if lite}
+		<path d={BODY} fill="none" stroke="#E49AB4" stroke-width="9" opacity="0.75" />
+	{:else}
 		<path d={BODY} fill="none" stroke="#F0AEC4" stroke-width="5" opacity="0.6" filter={f(3)} />
 	{/if}
 </g>
@@ -80,6 +88,13 @@
 <circle cx="146" cy="78" r="1.1" fill="#FFFFFF" />
 <circle cx="54" cy="100" r="1.1" fill="#FFFFFF" />
 
-{#each [60, 140] as cx (cx)}
-	<ellipse {cx} cy="126" rx="15" ry="9" fill="#F7A1BE" opacity="0.55" filter={f(3)} />
-{/each}
+<g
+	class="blush"
+	style={blushShift.x || blushShift.y
+		? `transform: translate(${blushShift.x}px, ${blushShift.y}px)`
+		: undefined}
+>
+	{#each [60, 140] as cx (cx)}
+		<ellipse {cx} cy="126" rx="15" ry="9" fill="#F7A1BE" opacity="0.55" filter={f(3)} />
+	{/each}
+</g>
