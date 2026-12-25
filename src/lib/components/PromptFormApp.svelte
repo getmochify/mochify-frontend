@@ -4372,7 +4372,9 @@
 					{/if}
 				{/if}
 			</div>
-			<div class="border-t border-white/40 bg-white/20 backdrop-blur-md">
+			<!-- A container, so the bar below fits the card rather than the screen: on
+			     the homepage the card is a narrow column on a tablet too. -->
+			<div class="@container border-t border-white/40 bg-white/20 backdrop-blur-md">
 				{#if isProcessing && isRetrying}
 					<div
 						class="flex items-center gap-2 bg-amber-50/80 px-3 py-2 text-xs font-medium text-amber-800 sm:px-4"
@@ -4435,10 +4437,16 @@
 							/>
 						</svg>
 					</label>
+					<!-- In a narrow card the two toggles together push the send button past
+					     the edge. They choose how the next run goes, so they step aside
+					     while one is running, and the first gets a shorter label. -->
 					{#if showAiStyle}
-						<div class="h-4 w-px flex-shrink-0 bg-white/40"></div>
+						<div
+							class="h-4 w-px flex-shrink-0 bg-white/40 {isProcessing ? 'hidden @xl:block' : ''}"
+						></div>
 						<button
 							type="button"
+							aria-label={aiStyle === 'blend' ? 'Background: blend' : 'Background: exact'}
 							onclick={() => {
 								setAiStyle(aiStyle === 'blend' ? 'exact' : 'blend');
 								posthog.capture('ai_background_style_changed', { style: aiStyle });
@@ -4446,15 +4454,22 @@
 							title={aiStyle === 'blend'
 								? 'AI backgrounds: Google blends your product into the scene. Click to keep the product exact instead.'
 								: 'AI backgrounds: your product stays pixel for pixel and your photo is not sent to Google. Click to blend instead.'}
-							class="flex-shrink-0 cursor-pointer text-[10px] font-extrabold tracking-widest whitespace-nowrap text-[#AD1457] uppercase underline decoration-dotted underline-offset-2 transition-colors hover:text-mochi-pink"
+							class="flex-shrink-0 cursor-pointer text-[10px] font-extrabold tracking-widest whitespace-nowrap text-[#AD1457] uppercase underline decoration-dotted underline-offset-2 transition-colors hover:text-mochi-pink {isProcessing
+								? 'hidden @xl:block'
+								: ''}"
 						>
-							{aiStyle === 'blend' ? 'Background: blend' : 'Background: exact'}
+							<span class="@xl:hidden">Bg:</span><span class="hidden @xl:inline">Background:</span>
+							{aiStyle === 'blend' ? 'blend' : 'exact'}
 						</button>
 					{/if}
 					{#if canSaveRemote && files.length > 0}
-						<div class="h-4 w-px flex-shrink-0 bg-white/40"></div>
+						<div
+							class="h-4 w-px flex-shrink-0 bg-white/40 {isProcessing ? 'hidden @xl:block' : ''}"
+						></div>
 						<label
-							class="flex flex-shrink-0 cursor-pointer items-center gap-1.5"
+							class="flex-shrink-0 cursor-pointer items-center gap-1.5 {isProcessing
+								? 'hidden @xl:flex'
+								: 'flex'}"
 							title={savingRemote
 								? `Save results to ${destinationName} instead of downloading`
 								: `Save results to ${bucketConnected ? (bucketName ?? 'your bucket') : driveFolder} instead of downloading`}
