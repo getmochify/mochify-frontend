@@ -509,7 +509,9 @@
 	// caught here. userPlan is 'free' for guests too; null (still loading)
 	// passes, and core's 403 remains the backstop.
 	const pdfGated = $derived(uploadMode === 'pdf' && userPlan === 'free');
-	const dayPassPrice = $derived(formatPrice(localPrices?.prices?.dayPass ?? USD_PRICES.dayPass, priceCurrency));
+	const dayPassPrice = $derived(
+		formatPrice(localPrices?.prices?.dayPass ?? USD_PRICES.dayPass, priceCurrency)
+	);
 	const dayPassPlusPrice = $derived(
 		formatPrice(localPrices?.prices?.dayPassPlus ?? USD_PRICES.dayPassPlus, priceCurrency)
 	);
@@ -1386,7 +1388,9 @@
 			files.length > 0 &&
 			(aiStyle === 'exact' ||
 				blendedThisSession ||
-				/\b(background|backdrop|scene|setting|place (it|this|them)|put (it|this|them))\b/i.test(prompt))
+				/\b(background|backdrop|scene|setting|studio|place (it|this|them)|put (it|this|them)|on a |in a |fondo|escena|ponlo|coloca|fond|arrière-plan|scène|mets|fundo|cenário|coloque|hintergrund|szene)\b|背景|シーン/i.test(
+					prompt
+				))
 	);
 	async function checkTokenLimit() {
 		try {
@@ -1535,7 +1539,8 @@
 		} else {
 			agentOutcome = null;
 			agentOutcomeText = '';
-			agentMessage = 'OK, I left it alone. Your photo was not sent to Google and nothing was charged.';
+			agentMessage =
+				'OK, I left it alone. Your photo was not sent to Google and nothing was charged.';
 		}
 	}
 
@@ -2909,8 +2914,7 @@
 			// its bytes never reach this counter, so they have to come back out of
 			// the denominator or the bar tops out short of 100% for the whole run.
 			let totalBytes = files.reduce(
-				(sum, f, i) =>
-					sum + f.size * uploadsFor(fileMap[f.name] ?? fileArrayByIndex[i]),
+				(sum, f, i) => sum + f.size * uploadsFor(fileMap[f.name] ?? fileArrayByIndex[i]),
 				0
 			);
 			// Bytes already on the wire from the speculative pass. Seeding the
@@ -3202,9 +3206,7 @@
 						];
 						// This file contributes no bytes to the run; drop it from the
 						// denominator so the remaining files can still reach 100%.
-						totalBytes -=
-							file.size *
-							uploadsFor(fileMap[file.name] ?? fileArrayByIndex[fileIdx]);
+						totalBytes -= file.size * uploadsFor(fileMap[file.name] ?? fileArrayByIndex[fileIdx]);
 						posthog.capture('speculative_file_rejected');
 						continue;
 					}
@@ -3968,9 +3970,9 @@
 						<span class="flex min-w-0 flex-col">
 							<span class="text-sm font-bold text-cocoa-ink sm:text-base">{t.uploadButton}</span>
 							<!-- Nothing to drag on a touch screen. -->
-							<span class="text-xs font-medium text-cocoa-milk sm:text-sm pointer-coarse:hidden"
-								>{t.dropHint}</span
-							>
+							<span class="text-xs font-medium text-cocoa-milk sm:text-sm pointer-coarse:hidden">
+								{t.dropHint}
+							</span>
 						</span>
 					{/if}
 				</label>
@@ -4104,8 +4106,9 @@
 												source: 'batch_cap_box'
 											})}
 										class="font-bold text-mochi-pink underline underline-offset-2 hover:text-mochi-pink-hot"
-										>Seller is {SELLER_OPS} uploads a month.</a
 									>
+										Seller is {SELLER_OPS} uploads a month.
+									</a>
 								</p>
 							{/if}
 						{/if}
@@ -4238,12 +4241,13 @@
 							stroke="currentColor"
 							viewBox="0 0 24 24"
 							stroke-width="2.5"
-							><path
+						>
+							<path
 								stroke-linecap="round"
 								stroke-linejoin="round"
 								d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
-							/></svg
-						>
+							/>
+						</svg>
 						Back
 					</button>
 					<!-- Sub-options -->
@@ -4279,12 +4283,13 @@
 								stroke="currentColor"
 								viewBox="0 0 24 24"
 								stroke-width="2"
-								><path
+							>
+								<path
 									stroke-linecap="round"
 									stroke-linejoin="round"
 									d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"
-								/></svg
-							>
+								/>
+							</svg>
 							<span class="truncate">{r.text}</span>
 						</button>
 					{/each}
@@ -4301,12 +4306,9 @@
 								stroke="currentColor"
 								viewBox="0 0 24 24"
 								stroke-width="2.5"
-								><path
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									d="M6 18L18 6M6 6l12 12"
-								/></svg
 							>
+								<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+							</svg>
 						</button>
 						<span class="mx-1 h-5 w-px flex-shrink-0 self-center bg-cocoa-milk/10"></span>
 					{/if}
@@ -4335,12 +4337,13 @@
 								stroke="currentColor"
 								viewBox="0 0 24 24"
 								stroke-width="2.5"
-								><path
+							>
+								<path
 									stroke-linecap="round"
 									stroke-linejoin="round"
 									d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3"
-								/></svg
-							>
+								/>
+							</svg>
 							{t.convertToLabel}
 						</button>
 						<!-- Rotate… expander -->
@@ -4357,12 +4360,13 @@
 								stroke="currentColor"
 								viewBox="0 0 24 24"
 								stroke-width="2.5"
-								><path
+							>
+								<path
 									stroke-linecap="round"
 									stroke-linejoin="round"
 									d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
-								/></svg
-							>
+								/>
+							</svg>
 							{t.rotateLabel}
 						</button>
 					{/if}
@@ -4504,8 +4508,9 @@
 									class="text-[10px] font-extrabold tracking-widest uppercase transition-colors duration-300 {savingRemote
 										? 'text-[#AD1457]'
 										: 'text-cocoa-milk/50'}"
-									>{savingRemote ? destinationLabel : bucketConnected ? 'Bucket' : 'Drive'}</span
 								>
+									{savingRemote ? destinationLabel : bucketConnected ? 'Bucket' : 'Drive'}
+								</span>
 							{/if}
 						</label>
 					{/if}
@@ -4522,12 +4527,13 @@
 						{#if isProcessing}
 							{#if displayPhase === 'thinking'}
 								<span class="flex-shrink-0 animate-pulse">✨</span>
-								{#key thinkingText}<span class="animate-fade-in truncate">{thinkingText}</span
-									>{/key}
+								{#key thinkingText}<span class="animate-fade-in truncate">
+										{thinkingText}
+									</span>{/key}
 								{#if speculating && uploadPercent > 0}
-									<span class="flex-shrink-0 text-cocoa-milk/40"
-										>· {uploadPercent < 100 ? `${uploadPercent}% uploaded` : 'uploaded'}</span
-									>
+									<span class="flex-shrink-0 text-cocoa-milk/40">
+										· {uploadPercent < 100 ? `${uploadPercent}% uploaded` : 'uploaded'}
+									</span>
 								{/if}
 							{:else if displayPhase === 'working'}
 								{#if uploadPercent < 100}
@@ -4690,8 +4696,9 @@
 						stroke-width="3"
 						viewBox="0 0 24 24"
 						aria-hidden="true"
-						><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg
 					>
+						<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+					</svg>
 				{:else if agentOutcome === 'error'}
 					<LazyMochi pose="dizzy" size={32} class="-my-1" />
 				{:else}
@@ -4702,8 +4709,9 @@
 						fill="currentColor"
 						viewBox="0 0 24 24"
 						aria-hidden="true"
-						><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" /></svg
 					>
+						<path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
+					</svg>
 				{/if}
 				<div class="min-w-0 flex-1">
 					<p
@@ -4718,8 +4726,10 @@
 					</p>
 					<p class="text-sm leading-relaxed font-medium text-cocoa-ink/80">
 						{typedMessage}{#if typedMessage.length < agentMessage.length}<span
-								class="animate-pulse text-mochi-pink">▍</span
-							>{/if}
+								class="animate-pulse text-mochi-pink"
+							>
+								▍
+							</span>{/if}
 					</p>
 					{#if agentOutcomeText}
 						<p
@@ -4796,10 +4806,14 @@
 									: aiPhotoAsk === 'extend'
 										? 'An image model on Cloudflare (FLUX.2 from Black Forest Labs) paints the new edges. Your own pixels are put back exactly as they were.'
 										: 'Google’s image model makes the edit from your photo.'}
-								Only send photos you have the right to share. We’ll remember this, and you can change it
-								in your
-								<a href="/dashboard" target="_blank" class="font-bold text-mochi-pink underline">dashboard</a>.
-								<a href="/privacy" target="_blank" class="font-bold text-mochi-pink underline">Privacy policy</a>
+								Only send photos you have the right to share. We’ll remember this, and you can change
+								it in your
+								<a href="/dashboard" target="_blank" class="font-bold text-mochi-pink underline">
+									dashboard
+								</a>.
+								<a href="/privacy" target="_blank" class="font-bold text-mochi-pink underline">
+									Privacy policy
+								</a>
 							</p>
 							<p class="mt-1 text-xs font-bold text-cocoa-ink">
 								Paused: nothing has gone to {aiPhotoAsk === 'extend' ? 'the model' : 'Google'} and nothing
@@ -4887,8 +4901,9 @@
 						viewBox="0 0 24 24"
 						stroke-width="2.5"
 						aria-hidden="true"
-						><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg
 					>
+						<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+					</svg>
 				</button>
 			</div>
 		</div>
@@ -4988,11 +5003,11 @@
 							/>
 							<div class="flex items-center justify-between gap-1 px-2 py-1.5">
 								<span class="min-w-0 flex-1 truncate text-[10px] font-bold text-cocoa-milk">
-									{#if g.isOriginal}<span class="text-mochi-pink"
-											>★
+									{#if g.isOriginal}<span class="text-mochi-pink">
+											★
 										</span>{/if}{g.label}{#if g.width}<span class="opacity-60">
-											· {g.width}×{g.height}</span
-										>{/if}
+											· {g.width}×{g.height}
+										</span>{/if}
 								</span>
 								<button
 									onclick={() => downloadGen(g)}
@@ -5068,8 +5083,8 @@
 				</h3>
 				<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
 					{#if userPlan === 'day'}A Day Pass doesn't add more.{/if}
-					Seller gives you up to 50 a month, in 2K instead of 1K. Compressing and converting still
-					work as normal with what you have left.
+					Seller gives you up to 50 a month, in 2K instead of 1K. Compressing and converting still work
+					as normal with what you have left.
 				</p>
 			{:else if upgradeCtaMode === 'ai_credits'}
 				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">Not enough credits for that</h3>
@@ -5166,7 +5181,15 @@
 			>
 				Create free account
 			</a>
-			<div class="mb-3"><GoogleSignupInline next={page.url.pathname + page.url.search} newTab={files.length > 0} trigger="limit_reached_modal" source="limit_modal" block /></div>
+			<div class="mb-3">
+				<GoogleSignupInline
+					next={page.url.pathname + page.url.search}
+					newTab={files.length > 0}
+					trigger="limit_reached_modal"
+					source="limit_modal"
+					block
+				/>
+			</div>
 			<a
 				href="/pricing"
 				class="block w-full rounded-2xl border border-cocoa-milk/15 py-3 text-center font-bold text-cocoa-milk transition-all duration-200 hover:bg-cocoa-milk/5"
