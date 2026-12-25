@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { zipBlobs } from '$lib/zipWorker';
 	import { saveBlob } from '$lib/saveBlob';
 	import { SvelteSet } from 'svelte/reactivity';
@@ -529,11 +530,23 @@
 	let ingesting = $state(0);
 
 	$effect(() => {
-		Promise.all([getPlanSnapshot(), getSessionToken()]).then(([snapshot, jwt]) => {
-			plan = snapshot.plan;
-			planQuota = snapshot.quota;
+		// Untracked: a Day Pass activation refreshes page data, and re-running this
+		// would set the paid tier before recheckTier() sees it change, so the
+		// waiting files would never start.
+		const sessionToken = untrack(() => page.data.session?.token as string | undefined);
+		const sessionPromise = sessionToken ? Promise.resolve(sessionToken) : getSessionToken();
+		void sessionPromise.then(async (jwt) => {
 			isAuthed = !!jwt;
 			lastJwt = jwt;
+			if (!jwt) {
+				plan = 'free';
+				planQuota = FREE_PLAN_QUOTA;
+				tierResolved = true;
+				return;
+			}
+			const snapshot = await getPlanSnapshot();
+			plan = snapshot.plan;
+			planQuota = snapshot.quota;
 			tierResolved = true;
 			// Signed-in only, deliberately. For someone with an account the
 			// remaining count is a budget they already know they have, and
@@ -542,8 +555,8 @@
 			// more likely to close the tab than to convert; their count is
 			// fetched on first drop instead (see processFiles). It also keeps
 			// the anonymous majority of landing-page traffic, bots and bounces
-			// included, from costing a /v1/usage call per pageview.
-			if (jwt) void checkTokenLimit();
+			// included, from costing a /v1/usage or /api/usage call per pageview.
+			void checkTokenLimit();
 		});
 	});
 
@@ -961,15 +974,20 @@
 		// mount-time tier is no staler than what this used to wait for. A drop
 		// before mount settles still waits. userTier/batchLimit/maxFileSize are
 		// derived, so they re-read the moment the refresh lands.
-		const tierRefresh = Promise.all([getPlanSnapshot(), getSessionToken()]).then(
-			([snapshot, jwt]) => {
-				plan = snapshot.plan;
-				planQuota = snapshot.quota;
-				isAuthed = !!jwt;
-				lastJwt = jwt;
+		const tierRefresh = getSessionToken().then(async (jwt) => {
+			isAuthed = !!jwt;
+			lastJwt = jwt;
+			// A failed session check also reads as null, so a plan already known
+			// to be paid is looked up again rather than dropped to free.
+			if (!jwt && plan === 'free') {
+				planQuota = FREE_PLAN_QUOTA;
 				return jwt;
 			}
-		);
+			const snapshot = await getPlanSnapshot();
+			plan = snapshot.plan;
+			planQuota = snapshot.quota;
+			return jwt;
+		});
 		if (!tierResolved) await tierRefresh;
 
 		// A fresh ingest supersedes the previous one's trim notice.
@@ -2502,11 +2520,17 @@
 			const before = userTier;
 			const wasBlocked = insufficientTokens;
 			invalidatePlanCache();
-			const [snapshot, jwt] = await Promise.all([getPlanSnapshot(), getSessionToken()]);
-			plan = snapshot.plan;
-			planQuota = snapshot.quota;
+			const jwt = await getSessionToken();
 			isAuthed = !!jwt;
 			lastJwt = jwt;
+			// As in ingestFiles: null can be a failed check, not a signed-out user.
+			if (jwt || plan !== 'free') {
+				const snapshot = await getPlanSnapshot();
+				plan = snapshot.plan;
+				planQuota = snapshot.quota;
+			} else {
+				planQuota = FREE_PLAN_QUOTA;
+			}
 			// Re-read the allowance even on an unchanged tier: a subscriber who
 			// topped up with a pass stays 'pro' but is no longer blocked.
 			await checkTokenLimit();

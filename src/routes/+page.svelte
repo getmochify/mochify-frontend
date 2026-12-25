@@ -10,6 +10,8 @@
 	// Honoured by the constellation pulses and the demo loops. Set on mount so
 	// SSR output stays static and the first paint never animates unexpectedly.
 	let reduceMotion = $state(false);
+	let constellationEl: HTMLDivElement | undefined = $state();
+	let constellationVisible = $state(false);
 
 	// The hub gives a small mochi squish as each pulse lands. Driven by the
 	// pulse's own animationiteration, which fires the moment it reaches the
@@ -270,6 +272,14 @@
 		);
 		document.querySelectorAll('.js-demo').forEach((el) => videoObserver.observe(el));
 
+		const constellationObserver = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) constellationVisible = entry.isIntersecting;
+			},
+			{ rootMargin: '100px 0px', threshold: 0 }
+		);
+		if (constellationEl) constellationObserver.observe(constellationEl);
+
 		const onBeforeInstall = (e: Event) => {
 			e.preventDefault();
 			installPrompt = e as BeforeInstallPromptEvent;
@@ -285,6 +295,7 @@
 		return () => {
 			observer.disconnect();
 			videoObserver.disconnect();
+			constellationObserver.disconnect();
 			window.removeEventListener('beforeinstallprompt', onBeforeInstall);
 		};
 	});
@@ -666,7 +677,11 @@
 				<!-- Surface map. Lines live in a stretched viewBox, which is fine for straight
                  strokes once they are non-scaling; the travelling pulses are HTML dots so
                  they stay round instead of squashing with the box. -->
-				<div class="relative mx-auto mb-14 hidden max-w-3xl md:block" style="height: 320px;">
+				<div
+					bind:this={constellationEl}
+					class="relative mx-auto mb-14 hidden max-w-3xl md:block"
+					style="height: 320px;"
+				>
 					<div
 						class="surface-glow pointer-events-none absolute inset-0 rounded-full bg-gradient-to-br from-white/70 via-transparent to-transparent blur-3xl"
 					></div>
@@ -703,13 +718,16 @@
 						{/each}
 					</svg>
 
-					{#if !reduceMotion}
+					{#if !reduceMotion && constellationVisible}
 						{#each surfaceNodes as n, i}
 							<span
-								class="pulse"
-								style={`left:${n.x}%; top:${n.y}%; animation-delay:${i * 0.45}s;`}
+								class="pulse-track"
+								style={`--sx:${n.x - 50}%; --sy:${n.y - 50}%; animation-delay:${i * 0.45}s;`}
 								onanimationiteration={squishHub}
-							></span>
+								aria-hidden="true"
+							>
+								<span class="pulse-dot"></span>
+							</span>
 						{/each}
 					{/if}
 
@@ -740,7 +758,9 @@
 					>
 						<div class="relative">
 							<div
-								class="pointer-events-none absolute -inset-4 animate-pulse rounded-[1.75rem] bg-mochi-pink/30 blur-xl"
+								class="pointer-events-none absolute -inset-4 rounded-[1.75rem] bg-mochi-pink/30 blur-xl {constellationVisible && !reduceMotion
+									? 'animate-pulse'
+									: ''}"
 							></div>
 							<div
 								bind:this={hubEl}
@@ -1576,23 +1596,31 @@
 			inset 0 1px 0 rgba(255, 255, 255, 0.7);
 	}
 
-	/* Travelling pulses along each spoke. HTML rather than SVG so the dots stay
-       circular inside the non-uniformly scaled diagram box. Animating left/top
-       lets one keyframe serve every node: the start value comes from the
-       element's own inline position. */
-	.pulse {
+	/* Travelling pulses along each spoke. Each track spans the full diagram box
+       so translate3d percentages map directly to box coordinates (avoiding
+       layout-triggering left/top animation) while the centered dot stays a
+       crisp 7px circle. Only mounted while the constellation is on screen. */
+	.pulse-track {
 		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		opacity: 0;
+		will-change: transform, opacity;
+		animation: travel 2.8s linear infinite;
+	}
+	.pulse-dot {
+		position: absolute;
+		left: 50%;
+		top: 50%;
 		width: 7px;
 		height: 7px;
 		margin: -3.5px 0 0 -3.5px;
 		border-radius: 9999px;
 		background: #f06292;
-		opacity: 0;
-		pointer-events: none;
-		animation: travel 2.8s linear infinite;
 	}
 	@keyframes travel {
 		0% {
+			transform: translate3d(var(--sx), var(--sy), 0);
 			opacity: 0;
 		}
 		15% {
@@ -1602,8 +1630,7 @@
 			opacity: 1;
 		}
 		100% {
-			left: 50%;
-			top: 50%;
+			transform: translate3d(0, 0, 0);
 			opacity: 0;
 		}
 	}
@@ -1634,7 +1661,7 @@
 		:global(.animate-pulse) {
 			animation: none !important;
 		}
-		.pulse {
+		.pulse-track {
 			animation: none;
 		}
 		.animate-slide-up {

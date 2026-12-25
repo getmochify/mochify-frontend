@@ -28,41 +28,46 @@ export default defineConfig({
 			showMaximumFileSizeToCacheInBytesWarning: true,
 			workbox: {
 				navigateFallback: null,
-				// woff2-only: unicode-range keeps non-latin subsets inert, and no
-				// evergreen browser falls back to .woff. OG cards are scraper-only
-				// (og:image meta) and favicon.svg is unreferenced; neither belongs
-				// in the offline shell.
-				globPatterns: ['**/*.{js,css,ico,png,svg,webp,webmanifest,woff2}'],
-				globIgnores: [
-					'og/**',
-					'favicon.svg',
-					// pdf.js's wasm decoders and their no-wasm .js fallbacks, copied
-					// in by scripts/copy-pdfjs-assets.mjs. Fetched only when someone
-					// attaches a PDF that needs one (JBIG2 scans, JPEG 2000), so they
-					// have no business in the offline shell.
-					'pdfjs/**',
-					// Libraries only the workers import, fetched on first use:
-					// mediabunny and the LAME MP3 encoder. They share code, so Rollup
-					// splits them into pieces, and a piece under the size cap below
-					// would otherwise slip into the precache.
-					'_app/immutable/workers/chunks/**',
-					// Non-latin @fontsource subsets: unicode-range means the
-					// browser only pulls these if matching glyphs render.
-					'**/*cyrillic*',
-					'**/*vietnamese*',
-					'**/*latin-ext*'
+				// Precache only the core shell (manifest, favicons, entry bootstrap, root
+				// stylesheet and Latin variable fonts). Previously a broad `**/*.{js,…}`
+				// glob precached 325 files (~6.2 MB) on every first visit, including all
+				// ~170 route nodes (even `csr = false` guides), lazy libraries (posthog,
+				// exifr, jxl) and single-page images. Route chunks and other immutable
+				// build assets are cached on demand via runtimeCaching below instead.
+				// The install icons are left out: the browser fetches them itself when
+				// someone installs the app.
+				globPatterns: [
+					'site.webmanifest',
+					'favicon.ico',
+					'favicon-96x96.png',
+					'register-sw.js',
+					'_app/immutable/entry/*.js',
+					// Workers start on demand, the zip one only after a batch has been
+					// charged. An open tab must still find its own build's copy after
+					// a deploy has removed it from the CDN. The heavy libraries in
+					// workers/chunks/ are deliberately not matched.
+					'_app/immutable/workers/*.js',
+					'_app/immutable/assets/0.*.css',
+					'_app/immutable/assets/*-latin-wght-normal*.woff2'
 				],
-				// Precache the app shell, not the heavy optional libraries. Every first
-				// visit downloads the whole precache in the background, and files
-				// this size are only for some users, such as the 1280x800 share
-				// image that only crawlers read (the video converter's libraries are
-				// excluded by path above). They are still
-				// served with a year-long immutable cache header when needed.
+				globIgnores: ['**/*latin-ext*'],
 				maximumFileSizeToCacheInBytes: 400 * 1024,
 				runtimeCaching: [
 					{
 						urlPattern: ({ url }) => url.origin === 'https://api.mochify.app',
 						handler: 'NetworkOnly'
+					},
+					{
+						urlPattern: ({ url, sameOrigin }) =>
+							sameOrigin && url.pathname.startsWith('/_app/immutable/'),
+						handler: 'CacheFirst',
+						options: {
+							cacheName: 'app-immutable',
+							expiration: {
+								maxEntries: 150,
+								maxAgeSeconds: 30 * 24 * 60 * 60
+							}
+						}
 					}
 				]
 			}

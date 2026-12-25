@@ -5,7 +5,6 @@
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { posthog } from '$lib/analytics';
 	import { registerWebMcp } from '$lib/webmcp';
-	import { ogImageFor, ogAltFor, ogSizeFor } from '$lib/og/cards.js';
 	import BlobBackground from '$lib/components/BlobBackground.svelte';
 	let { children, data } = $props();
 
@@ -100,14 +99,6 @@
 			page.error !== null
 	);
 
-	// Build-time OG card for this route (falls back to the generic card).
-	// Pages set their own og:description; og:title is mirrored from <title> in
-	// hooks.server.ts, and the shared image is injected here
-	// so we don't have to repeat it across ~90 routes. See src/lib/og/cards.js.
-	const ogImage = $derived(ogImageFor(page.url.pathname));
-	const ogAlt = $derived(ogAltFor(page.url.pathname));
-	const ogSize = $derived(ogSizeFor(page.url.pathname));
-
 	// Variable fonts: one file per face covers every weight, so font-black and
 	// font-extrabold get the real 800/900 instead of a browser-faked bold (the
 	// static Nunito set stopped at 700). Nothing is preloaded: four preloads
@@ -121,12 +112,9 @@
 
 <svelte:head>
 	<link rel="canonical" href="https://mochify.app{page.url.pathname}" />
-	<meta property="og:image" content={ogImage} />
-	<meta property="og:image:width" content={String(ogSize.width)} />
-	<meta property="og:image:height" content={String(ogSize.height)} />
-	<meta property="og:image:type" content="image/png" />
-	<meta property="og:image:alt" content={ogAlt} />
-	<meta name="twitter:image" content={ogImage} />
+	<!-- og:title, twitter:title, og:image* and twitter:image are injected
+	     server-side in src/hooks.server.ts so src/lib/og/cards.js stays out of
+	     the client bundle. -->
 	<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
 	<link rel="shortcut icon" href="/favicon.ico" />
 	<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -135,8 +123,11 @@
 	<meta name="apple-mobile-web-app-title" content="Mochify" />
 	<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
-	<link rel="dns-prefetch" href="https://api.mochify.app" />
-	<link rel="preconnect" href="https://api.mochify.app" crossorigin="anonymous" />
+	<!-- Guide articles ship no app code and never call the API. -->
+	{#if !page.url.pathname.startsWith('/guides/')}
+		<link rel="dns-prefetch" href="https://api.mochify.app" />
+		<link rel="preconnect" href="https://api.mochify.app" crossorigin="anonymous" />
+	{/if}
 
 	<script type="application/ld+json">
 		{

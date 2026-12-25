@@ -1,5 +1,6 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit';
 import { localeForPath } from '$lib/i18n/locales';
+import { ogImageFor, ogAltFor, ogSizeFor } from '$lib/og/cards.js';
 import { building } from '$app/environment';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 import { createAuth } from '$lib/auth';
@@ -13,6 +14,7 @@ import { DEVICE_COOKIE, deviceIdFromCookies } from '$lib/server/deviceAccounts';
 const DISCOVERY_LINK_HEADER = [
 	'<https://mochify.app/sitemap.xml>; rel="sitemap"',
 	'<https://mochify.app/.well-known/api-catalog>; rel="api-catalog"',
+	'<https://mochify.app/.well-known/ai-catalog.json>; rel="ai-catalog"',
 	'<https://mochify.app/docs>; rel="service-doc"'
 ].join(', ');
 
@@ -81,26 +83,60 @@ function langFor(pathname: string): string {
  */
 const TITLE_RE = /<title[^>]*>([\s\S]*?)<\/title>/;
 
-function mirrorTitleToSocial(html: string): string {
-	const match = TITLE_RE.exec(html);
+function escapeAttr(value: string): string {
+	return value
+		.replace(/&/g, '&amp;')
+		.replace(/"/g, '&quot;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;');
+}
+
+/**
+ * Inject social-card meta tags (`og:title`, `twitter:title`, `og:image*`,
+ * `twitter:image`) server-side before `</head>`, outside Svelte's hydration
+ * comment markers. Putting the OG image lookup here instead of `+layout.svelte`
+ * keeps the ~19 kB `src/lib/og/cards.js` route manifest out of the client JS
+ * bundle on every page while still emitting identical tags for crawlers on both
+ * prerendered and SSR routes.
+ */
+function injectSocialMeta(html: string, pathname: string): string {
 	const close = html.indexOf('</head>');
-	if (!match || close === -1) return html;
-	// Already entity-escaped as title text; an attribute also needs its quotes
-	// escaped (a title can carry rel="preload").
-	const content = match[1].trim().replace(/"/g, '&quot;');
-	if (!content) return html;
-	const tags =
-		`<meta property="og:title" content="${content}">` +
-		`<meta name="twitter:title" content="${content}">`;
+	if (close === -1) return html;
+
+	let tags = '';
+	const match = TITLE_RE.exec(html);
+	if (match) {
+		// Already entity-escaped as title text; an attribute also needs its quotes
+		// escaped (a title can carry rel="preload").
+		const content = match[1].trim().replace(/"/g, '&quot;');
+		if (content) {
+			tags +=
+				`<meta property="og:title" content="${content}">` +
+				`<meta name="twitter:title" content="${content}">`;
+		}
+	}
+
+	const ogImage = escapeAttr(ogImageFor(pathname));
+	const ogAlt = escapeAttr(ogAltFor(pathname));
+	const ogSize = ogSizeFor(pathname);
+	tags +=
+		`<meta property="og:image" content="${ogImage}">` +
+		`<meta property="og:image:width" content="${ogSize.width}">` +
+		`<meta property="og:image:height" content="${ogSize.height}">` +
+		`<meta property="og:image:type" content="image/png">` +
+		`<meta property="og:image:alt" content="${ogAlt}">` +
+		`<meta name="twitter:image" content="${ogImage}">`;
+
 	return html.slice(0, close) + tags + html.slice(close);
 }
 
 export const handle: Handle = async ({ event, resolve: baseResolve }) => {
 	const lang = langFor(event.url.pathname);
+	const pathname = event.url.pathname;
 	const resolve: typeof baseResolve = (ev, opts) =>
 		baseResolve(ev, {
 			...opts,
-			transformPageChunk: ({ html }) => mirrorTitleToSocial(html.replace('%lang%', lang))
+			transformPageChunk: ({ html }) => injectSocialMeta(html.replace('%lang%', lang), pathname)
 		});
 
 	let db: D1Database | undefined;

@@ -240,7 +240,7 @@
 						{#if !onDashboard}
 							<a
 								href="/dashboard"
-								data-sveltekit-preload-data="hover"
+								data-sveltekit-preload-data="tap"
 								class="block px-4 py-3 text-sm font-medium text-cocoa-deep transition-colors hover:bg-mochi-blush"
 							>
 								Dashboard
@@ -400,7 +400,7 @@
 			{#if !onDashboard}
 				<a
 					href="/dashboard"
-					data-sveltekit-preload-data="hover"
+					data-sveltekit-preload-data="tap"
 					class="rounded-2xl border-t border-pink-50 px-6 py-4 font-medium text-cocoa-deep transition-all hover:bg-mochi-blush active:scale-95"
 				>
 					Dashboard

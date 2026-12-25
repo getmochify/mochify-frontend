@@ -1,6 +1,6 @@
 <script lang="ts">
 	import GoogleSignupInline from '$lib/components/GoogleSignupInline.svelte';
-	import { tick, onMount, onDestroy } from 'svelte';
+	import { tick, onMount, onDestroy, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { unzipSync, zipSync } from 'fflate';
 	import { generatedNames, subjectSlug } from '$lib/generatedNames';
@@ -453,8 +453,11 @@
 	let isFocused = $state(false);
 
 	onMount(() => {
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (reduceMotion) return;
 		let fadeId: ReturnType<typeof setTimeout>;
 		const intervalId = setInterval(() => {
+			if (document.hidden || isFocused || prompt.length > 0) return;
 			placeholderVisible = false;
 			fadeId = setTimeout(() => {
 				placeholderIndex = (placeholderIndex + 1) % placeholders.length;
@@ -537,43 +540,69 @@
 		}
 	}
 	$effect(() => {
-		Promise.all([getBucketConnection(), getDriveConnection()]).then(([b, d]) => {
-			bucketConnected = b.connected && b.status === 'ok';
-			bucketName = b.bucket;
-			driveConnected = d.connected && d.status === 'ok';
-			driveFolder = d.folderName;
-
-			// Restore the last choice, but never default it on: writing to
-			// someone's storage should be something they asked for this session
-			// or explicitly asked for before, not a surprise.
-			//
-			// The legacy key held '1'/'0' when bucket was the only destination.
-			// Read it once and translate, so an existing preference survives.
-			let saved = localStorage.getItem(DEST_PREF_KEY);
-			if (!saved && localStorage.getItem(LEGACY_BUCKET_PREF_KEY) === '1') {
-				saved = 'bucket';
-				localStorage.setItem(DEST_PREF_KEY, saved);
-			}
-
-			// Never restore a destination that is no longer connected — a stale
-			// preference must not silently send results somewhere the user has
-			// since disconnected.
-			if (saved === 'bucket' && bucketConnected) destination = 'bucket';
-			else if (saved === 'drive' && driveConnected) destination = 'drive';
-		});
 		try {
 			if (localStorage.getItem(AI_STYLE_KEY) === 'exact') aiStyle = 'exact';
 		} catch {
 			// Storage blocked: blend stays the default.
 		}
 		if (rememberPrompts) promptHistory = loadPromptHistory();
-		getPlan().then((plan) => {
-			userPlan = plan;
-			MAX_FILE_SIZE =
-				plan === 'pro' || plan === 'day' || plan === 'seller' || plan === 'growth'
-					? 75 * 1024 * 1024
-					: 20 * 1024 * 1024;
-			MAX_FILES = plan === 'free' ? 3 : 25;
+
+		// Resolve session before querying user-specific endpoints. Guests have no
+		// plan, bucket or Drive state, so skipping /api/usage, /api/bucket and
+		// /api/drive keeps anonymous pageviews from firing 3 wasted worker calls.
+		// Bucket and Drive are paid-storage features (seller/pro/growth), so Free
+		// and Day Pass accounts skip those two calls as well.
+		// Untracked: this is mount-time setup, not something to redo each time page
+		// data refreshes.
+		const sessionToken = untrack(() => page.data.session?.token as string | undefined);
+		const sessionPromise = sessionToken ? Promise.resolve(sessionToken) : getSessionToken();
+
+		void sessionPromise.then((jwt) => {
+			isAuthed = !!jwt;
+			if (!jwt) {
+				userPlan = 'free';
+				MAX_FILE_SIZE = 20 * 1024 * 1024;
+				MAX_FILES = 3;
+				return;
+			}
+			void getPlan().then((plan) => {
+				userPlan = plan;
+				MAX_FILE_SIZE =
+					plan === 'pro' || plan === 'day' || plan === 'seller' || plan === 'growth'
+						? 75 * 1024 * 1024
+						: 20 * 1024 * 1024;
+				MAX_FILES = plan === 'free' ? 3 : 25;
+
+				if (plan !== 'seller' && plan !== 'pro' && plan !== 'growth') return;
+				void Promise.all([getBucketConnection(), getDriveConnection()]).then(([b, d]) => {
+					bucketConnected = b.connected && b.status === 'ok';
+					bucketName = b.bucket;
+					driveConnected = d.connected && d.status === 'ok';
+					driveFolder = d.folderName;
+
+					// Restore the last choice, but never default it on: writing to
+					// someone's storage should be something they asked for this session
+					// or explicitly asked for before, not a surprise.
+					//
+					// The legacy key held '1'/'0' when bucket was the only destination.
+					// Read it once and translate, so an existing preference survives.
+					try {
+						let saved = localStorage.getItem(DEST_PREF_KEY);
+						if (!saved && localStorage.getItem(LEGACY_BUCKET_PREF_KEY) === '1') {
+							saved = 'bucket';
+							localStorage.setItem(DEST_PREF_KEY, saved);
+						}
+
+						// Never restore a destination that is no longer connected — a stale
+						// preference must not silently send results somewhere the user has
+						// since disconnected.
+						if (saved === 'bucket' && bucketConnected) destination = 'bucket';
+						else if (saved === 'drive' && driveConnected) destination = 'drive';
+					} catch {
+						// Storage blocked: leave default download destination.
+					}
+				});
+			});
 		});
 	});
 
