@@ -813,3 +813,36 @@ html[data-theme='dark'] .theme-root ::selection {
 html[data-theme='dark'] .theme-root .open\:bg-\[\#FFFAFB\]:is([open], :popover-open) {
   background-color: #35252b;
 }
+
+/* The soft pink glows in card corners. Safari on iPad can cut a large blur()
+   off with a hard edge partway through the fade, so these circles are faded
+   by a gradient mask instead. The stops follow the curve the blur gave, and
+   `scale` covers the area it spread over; `scale` is separate from
+   `transform`, so the floating ones still float. The homepage's surface-glow
+   is not a plain circle and keeps its blur. */
+.rounded-full:is(.blur-2xl, .blur-3xl, .blur-\[70px\], .blur-\[80px\], .blur-\[100px\]):not(.surface-glow) {
+  filter: none;
+  scale: 2.6;
+  mask-image: radial-gradient(
+    closest-side,
+    rgb(0 0 0 / 0.54), rgb(0 0 0 / 0.51), rgb(0 0 0 / 0.435), rgb(0 0 0 / 0.33),
+    rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.13), rgb(0 0 0 / 0.065), rgb(0 0 0 / 0.025), transparent
+  );
+}
+/* A blur smaller than the circle leaves a stronger middle. */
+.rounded-full.blur-2xl.w-32 {
+  scale: 2.25;
+  mask-image: radial-gradient(
+    closest-side,
+    rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.69), rgb(0 0 0 / 0.59), rgb(0 0 0 / 0.45),
+    rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.175), rgb(0 0 0 / 0.085), rgb(0 0 0 / 0.03), transparent
+  );
+}
+.rounded-full:is(.blur-3xl.w-72, .blur-\[70px\], .blur-\[80px\], .blur-\[100px\]):not(.surface-glow) {
+  scale: 1.75;
+  mask-image: radial-gradient(
+    closest-side,
+    rgb(0 0 0 / 0.96), rgb(0 0 0 / 0.94), rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.75),
+    rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.33), rgb(0 0 0 / 0.155), rgb(0 0 0 / 0.05), transparent
+  );
+}
