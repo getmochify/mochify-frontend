@@ -59,7 +59,7 @@ export const JA_PRICING: PricingStrings = {
 	],
 	growthFeatures: [
 		'1か月<strong>5,000枚</strong>',
-		'<strong>すべてのPDFツールで最大200ページ</strong> <span class="text-cocoa-deep/50">（他のプランは10ページ、画像抽出は200ページまで）</span>',
+		'<strong>すべてのPDFツールで最大200ページ</strong> <span class="text-cocoa-deep/50">（他のプランは10ページ、圧縮と画像抽出は200ページまで）</span>',
 		'<strong>最大200枚の画像</strong>からPDFを作成 <span class="text-cocoa-deep/50">（API経由。他のプランは20枚まで）</span>'
 	],
 	freeFeatures: [
@@ -118,7 +118,7 @@ export const JA_PRICING: PricingStrings = {
 	tblQueuePriority: '優先',
 	tblQueueTop: '最優先',
 	tblNotIncluded: 'なし',
-	tblPdfFree: '画像抽出（10ページ）、画像→PDF（3ページ）',
+	tblPdfFree: '圧縮・画像抽出（10ページ）、画像→PDF（3ページ）',
 	tblPdfUnlimited: '✓ すべて最大200ページ',
 	faqHeading: 'よくある質問',
 	faqSub: '上限、お支払い、プラン変更で変わることについて。',

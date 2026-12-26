@@ -60,7 +60,7 @@ export const ES_PRICING: PricingStrings = {
 	],
 	growthFeatures: [
 		'<strong>5000 imágenes</strong> al mes',
-		'<strong>Todas las herramientas PDF hasta 200 páginas</strong> <span class="text-cocoa-deep/50">(10 en el resto de planes, o 200 para extraer imágenes)</span>',
+		'<strong>Todas las herramientas PDF hasta 200 páginas</strong> <span class="text-cocoa-deep/50">(10 en el resto de planes, o 200 para comprimir o extraer imágenes)</span>',
 		'<strong>PDF creados con 200 imágenes</strong> <span class="text-cocoa-deep/50">(vía API, 20 como máximo en el resto de planes)</span>'
 	],
 	freeFeatures: [
@@ -119,7 +119,7 @@ export const ES_PRICING: PricingStrings = {
 	tblQueuePriority: 'Prioritaria',
 	tblQueueTop: 'Máxima prioridad',
 	tblNotIncluded: 'no',
-	tblPdfFree: 'extraer imágenes (10 páginas), imágenes→PDF (3 páginas)',
+	tblPdfFree: 'comprimir, extraer imágenes (10 páginas), imágenes→PDF (3 páginas)',
 	tblPdfUnlimited: '✓ todas hasta 200 páginas',
 	faqHeading: 'Preguntas frecuentes',
 	faqSub: 'Límites, facturación y qué cambia cuando cambias de plan.',

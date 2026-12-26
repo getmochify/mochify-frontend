@@ -56,17 +56,18 @@ export type PdfPreviewResult = {
  * here and in `static/llms.txt`/`/docs` together.
  */
 export const PDF_MAX_PAGES = 200;
-/** What the paid plans below Growth get per PDF, for every op but extract. */
+/** What the paid plans below Growth get per PDF, for split, merge and rasterize. */
 export const PDF_PAGE_CAP_STANDARD = 10;
-/** op=extract is open to Free and to guests, for a PDF within both of these. */
-export const PDF_FREE_EXTRACT_PAGES = 10;
-export const PDF_FREE_EXTRACT_BYTES = 20 * 1024 * 1024;
+/** The ops open to Free and to guests, for a PDF within both of the limits below. */
+export const PDF_OPEN_OPS = ['extract', 'optimize'];
+export const PDF_FREE_PAGES = 10;
+export const PDF_FREE_BYTES = 20 * 1024 * 1024;
 
 type Plan = 'free' | 'seller' | 'pro' | 'day' | 'growth';
 
 /**
- * Pages this plan may send through a PDF-in op. Extract gets the full ceiling
- * on every paid plan and a small document on Free. The other ops are paid-only,
+ * Pages this plan may send through a PDF-in op. The open ops get the full
+ * ceiling on every paid plan and a small document on Free. The other ops are paid-only,
  * so Free gets no number for them: core answers 403 long before a page count
  * matters. An unresolved plan (null) is treated the same way: say nothing
  * rather than guess a limit at somebody.
@@ -74,7 +75,7 @@ type Plan = 'free' | 'seller' | 'pro' | 'day' | 'growth';
 export function pdfPageCap(plan: Plan | null, op: string): number | null {
 	if (plan === null) return null;
 	if (plan === 'growth') return PDF_MAX_PAGES;
-	if (op === 'extract') return plan === 'free' ? PDF_FREE_EXTRACT_PAGES : PDF_MAX_PAGES;
+	if (PDF_OPEN_OPS.includes(op)) return plan === 'free' ? PDF_FREE_PAGES : PDF_MAX_PAGES;
 	return plan === 'free' ? null : PDF_PAGE_CAP_STANDARD;
 }
 

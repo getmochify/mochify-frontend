@@ -172,6 +172,10 @@
             heading: 'PDFs',
             items: [
                 {
+                    text: 'A PDF is too big to email or upload: {0} shrinks the pictures inside and leaves the text alone, free up to 10 pages.',
+                    links: [{ href: '/solutions/compress-pdf', label: 'Compress PDF' }]
+                },
+                {
                     text: 'Get the pictures out of a PDF: {0} returns them in one ZIP, free up to 10 pages.',
                     links: [{ href: '/solutions/extract-images-from-pdf', label: 'Extract Images from PDF' }]
                 },

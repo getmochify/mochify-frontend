@@ -16,6 +16,7 @@
         'heif-to-pdf': 'HEIC and HEIF to PDF',
         'jxl-to-pdf': 'JXL to PDF',
         'webp-to-pdf': 'WebP to PDF',
+        'compress-pdf': 'Compress PDF',
         'extract-images-from-pdf': 'Extract Images from PDF',
         'jfif-to-pdf': 'JFIF to PDF',
         'png-to-jxl': 'PNG to JXL',

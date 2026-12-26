@@ -94,7 +94,7 @@ export const EN_PROMPT_FORM_STRINGS: PromptFormStrings = {
 	infoFormatsLabel: 'Accepted formats',
 	infoPdfLabel: 'PDF tools',
 	infoPdfBody:
-		'Pull the images out of a PDF, free up to 10 pages. Compress, merge, split or turn pages into images with a Day Pass or a paid plan.',
+		'Compress a PDF or pull the images out of it, free up to 10 pages. Merge, split or turn pages into images with a Day Pass or a paid plan.',
 	infoAvLabel: 'Video & audio',
 	infoAvBody: '— converted entirely in your browser, nothing uploaded.',
 	imageSuggestions: [

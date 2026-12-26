@@ -544,7 +544,7 @@ export const pdfOps = [
 		op: 'optimize',
 		returns: 'PDF',
 		description:
-			'Recompress the images inside a PDF, in place, and return a smaller PDF. Text, fonts, vector art, links and layout are untouched, so the document stays searchable.'
+			'Recompress the images inside a PDF, in place, and return a smaller PDF. Text, fonts, vector art, links and layout are untouched, so the document stays searchable. Available on every plan, within the <a href="#pdf">limits</a> below.'
 	},
 	{
 		op: 'extract',
@@ -718,16 +718,16 @@ export const pdfLimits = [
 	{
 		name: 'Plan access',
 		description:
-			'<code>optimize</code>, <code>rasterize</code>, <code>split</code> and <code>merge</code> require a paid plan (Seller, Pro, Growth, or Day Pass). <code>extract</code> and <code>create</code> are available on every plan, including Free.'
+			'<code>rasterize</code>, <code>split</code> and <code>merge</code> require a paid plan (Seller, Pro, Growth, or Day Pass). <code>optimize</code>, <code>extract</code> and <code>create</code> are available on every plan, including Free.'
 	},
 	{
 		name: 'Request body',
-		description: '100 MB maximum. For <code>extract</code> on Free, 20 MB.'
+		description: '100 MB maximum. For <code>optimize</code> and <code>extract</code> on Free, 20 MB.'
 	},
 	{
 		name: 'Pages',
 		description:
-			'200 absolute. <code>extract</code> takes up to that on every paid plan, and up to 10 on Free. For the other PDF-in operations, Growth takes up to 200 and other paid plans cap at 10. For <code>merge</code> the count is the merged document, every input together.'
+			'200 absolute. <code>optimize</code> and <code>extract</code> take up to that on every paid plan, and up to 10 on Free. For the other PDF-in operations, Growth takes up to 200 and other paid plans cap at 10. For <code>merge</code> the count is the merged document, every input together.'
 	},
 	{
 		name: 'Images per <code>create</code>',
@@ -772,7 +772,7 @@ export const pdfResponseHeaders = [
 	{
 		name: 'X-Mochify-Saved-Pct',
 		description:
-			'Percentage saved, as a whole number. <code>0</code> means the original was returned unchanged. <code>optimize</code>.'
+			'Percentage saved, as a whole number, rounded down. <code>0</code> means the original came back unchanged, or that the saving was under 1%. <code>optimize</code>.'
 	}
 ];
 
@@ -981,7 +981,7 @@ export const errors = [
 		status: '403',
 		tone: 'warn',
 		description:
-			'Your plan does not include this operation. On <code>/v1/pdf</code>, <code>optimize</code>, <code>rasterize</code>, <code>split</code> and <code>merge</code> require a paid plan. <a href="/pricing">Upgrade</a> to enable them.'
+			'Your plan does not include this operation. On <code>/v1/pdf</code>, <code>rasterize</code>, <code>split</code> and <code>merge</code> require a paid plan. <a href="/pricing">Upgrade</a> to enable them.'
 	},
 	{
 		status: '413',

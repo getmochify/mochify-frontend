@@ -79,7 +79,7 @@
 		},
 		{
 			q: 'Can ChatGPT compress a PDF or a video?',
-			a: "We tested photos only, so we cannot say what the upload step does to a PDF or a video on any chat platform. On Mochify, PDF compression (recompressing the images inside a PDF while the text stays searchable) is available on the paid plans and the Day Pass, and each PDF compressed counts as one image against the plan's monthly allowance, however many images are inside it. Video compression is a web app feature that runs entirely in your browser, so the video never leaves your device."
+			a: "We tested photos only, so we cannot say what the upload step does to a PDF or a video on any chat platform. On Mochify, PDF compression (recompressing the images inside a PDF while the text stays searchable) is free for PDFs up to 10 pages and 20 MB, with longer ones on the paid plans and the Day Pass, and each PDF compressed counts as one image against the plan's monthly allowance, however many images are inside it. Video compression is a web app feature that runs entirely in your browser, so the video never leaves your device."
 		},
 		{
 			q: 'Does the ".zip trick" keep the full resolution in ChatGPT?',

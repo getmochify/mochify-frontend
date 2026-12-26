@@ -80,6 +80,7 @@
             heading: 'Compress and edit',
             links: [
                 { href: '/solutions/reduce-image-size-in-kb', label: 'Reduce image size' },
+                { href: '/solutions/compress-pdf', label: 'Compress PDF' },
                 { href: '/solutions/compress-image-to-100kb', label: 'Compress to 100KB' },
                 { href: '/solutions/compress-image-to-50kb', label: 'Compress to 50KB' },
                 { href: '/solutions/enlarge-product-photos', label: 'Enlarge photos' },

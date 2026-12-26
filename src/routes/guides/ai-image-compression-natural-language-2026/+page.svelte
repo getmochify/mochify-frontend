@@ -422,8 +422,8 @@
 			<p class="mb-4">Add a PDF instead of a photo and the same box works on documents.</p>
 			{@render promptTable(pdfPrompts)}
 			<p class="mb-4">
-				Working on an existing PDF needs a Day Pass or a paid plan. Going the other way is on every
-				plan: add your photos and type <a href={flowHref('combine into one PDF, A4')}>
+				Compressing a PDF or taking its images out is free up to 10 pages. Splitting it or turning
+				its pages into images needs a Day Pass or a paid plan. Going the other way is on every plan: add your photos and type <a href={flowHref('combine into one PDF, A4')}>
 					combine into one PDF, A4
 				</a>. The free plan takes up to 3 images per PDF.
 			</p>

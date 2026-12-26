@@ -16,7 +16,7 @@
     const faqs: FaqItem[] = [
         {
             q: 'Is the Mochify MCP server free?',
-            a: 'Yes, on every plan, with a free account giving 25 images a month. Compressing, converting, cropping, hiding faces and areas, extracting the images from a PDF (up to 10 pages on Free), building a PDF from images and checking your usage are on every plan. Erasing an object, recoloring an object and the other PDF operations (compress, rasterize, split) need a paid plan or the $2.99 Day Pass (a Day Pass is used here on the free account you sign in with).'
+            a: 'Yes, on every plan, with a free account giving 25 images a month. Compressing, converting, cropping, hiding faces and areas, compressing a PDF or extracting its images (up to 10 pages on Free), building a PDF from images and checking your usage are on every plan. Erasing an object, recoloring an object and the other PDF operations (rasterize, split) need a paid plan or the $2.99 Day Pass (a Day Pass is used here on the free account you sign in with).'
         },
         {
             q: 'Which assistants can I use it with?',
@@ -44,7 +44,7 @@
         },
         {
             q: 'Can it compress a PDF?',
-            a: 'Yes, on a paid plan or the Day Pass. It recompresses the images inside the PDF and leaves text, fonts and vectors alone, so the document stays searchable and the output is never larger than the input. Each PDF compressed counts as one image against your allowance. Seller, Pro and the Day Pass take PDFs of up to 10 pages; Growth goes further. Building a PDF from images works on every plan.'
+            a: 'Yes, on every plan. It recompresses the images inside the PDF and leaves text, fonts and vectors alone, so the document stays searchable and the output is never larger than the input. Each PDF compressed counts as one image against your allowance. Free takes PDFs of up to 10 pages and 20 MB; the Day Pass and every paid plan take up to 200 pages and 100 MB. Building a PDF from images works on every plan.'
         },
         {
             q: 'Does using the MCP server use my monthly allowance?',
@@ -353,8 +353,8 @@ mochify auth login`;
     <section class="mt-16 max-w-4xl mx-auto space-y-4">
         <h2 id="pdf" class={h2Class}>PDFs</h2>
         <p class={promptClass}>"Compress this PDF so it will go by email." or "Split this into one PDF per page." or "Make a PDF from these three photos."</p>
-        <p class={pClass}>Building a PDF from images works on every plan, including Free: up to 3 images per PDF on Free, 20 on paid plans. Extracting the images from a PDF works on every plan too: up to 10 pages and 20 MB on Free, 200 pages and 100 MB on paid plans. Compressing, rasterizing pages and splitting need a paid plan or the Day Pass.</p>
-        <p class={pClass}>Compression recompresses the images inside the PDF and leaves text, fonts and vectors untouched, so the document stays searchable and is never larger than it was. Each PDF you compress counts as one image against your monthly allowance, however many images are inside it. Seller, Pro and the Day Pass handle PDFs of up to 10 pages; Growth goes further. A PDF over your plan's limit is refused, not returned half done.</p>
+        <p class={pClass}>Building a PDF from images works on every plan, including Free: up to 3 images per PDF on Free, 20 on paid plans. Compressing a PDF and extracting its images work on every plan too: up to 10 pages and 20 MB on Free, 200 pages and 100 MB on paid plans. Rasterizing pages and splitting need a paid plan or the Day Pass.</p>
+        <p class={pClass}>Compression recompresses the images inside the PDF and leaves text, fonts and vectors untouched, so the document stays searchable and is never larger than it was. Each PDF you compress counts as one image against your monthly allowance, however many images are inside it. A PDF over your plan's limit is refused, not returned half done.</p>
         <!-- Pair 6 (PDF) goes here. -->
     </section>
 
@@ -374,9 +374,9 @@ mochify auth login`;
     <section class="mt-16 max-w-4xl mx-auto space-y-4">
         <h2 id="plans" class={h2Class}>Plans</h2>
         <ul class="list-disc space-y-2 pl-6 text-cocoa-deep leading-relaxed">
-            <li>Free account: 25 images a month, every tool except erase, recolor and compressing, rasterizing or splitting PDFs. Extracting images takes PDFs to 10 pages</li>
-            <li>Seller, Pro and Growth: the plan's monthly allowance, every tool, PDFs to 10 pages, or 200 for extracting images (Growth takes 200 for all of them)</li>
-            <li>Day Pass: 100 uploads in 24 hours for $2.99, every tool, PDFs to 10 pages, or 200 for extracting images (used from an assistant on a free account you are signed in with)</li>
+            <li>Free account: 25 images a month, every tool except erase, recolor and rasterizing or splitting PDFs. Compressing and extracting images take PDFs to 10 pages</li>
+            <li>Seller, Pro and Growth: the plan's monthly allowance, every tool, PDFs to 10 pages, or 200 for compressing and extracting images (Growth takes 200 for all of them)</li>
+            <li>Day Pass: 100 uploads in 24 hours for $2.99, every tool, PDFs to 10 pages, or 200 for compressing and extracting images (used from an assistant on a free account you are signed in with)</li>
             <li>Each file you get back counts as one image, and each PDF you compress counts as one</li>
         </ul>
         <p class={pClass}>Monthly plans and limits are on the <a href="https://mochify.app/pricing" class={linkClass}>pricing page</a>.</p>

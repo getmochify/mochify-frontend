@@ -12,8 +12,9 @@
 		releasePdfPreview,
 		pdfPageCap,
 		PDF_MAX_PAGES,
-		PDF_FREE_EXTRACT_PAGES,
-		PDF_FREE_EXTRACT_BYTES,
+		PDF_FREE_PAGES,
+		PDF_FREE_BYTES,
+		PDF_OPEN_OPS,
 		PDF_PAGE_CAP_STANDARD
 	} from '$lib/pdfPreview';
 	import { env } from '$env/dynamic/public';
@@ -532,8 +533,8 @@
 	let localPrices = $state<LocalPrices | null>(null);
 	let pricesRequested = false;
 	const priceCurrency = $derived(localPrices?.currency ?? 'usd');
-	// Free can pull the images out of a PDF, within the PDF_FREE_EXTRACT limits;
-	// every other PDF-in op is paid-only. Which one is being asked for is known
+	// Free can compress a PDF or pull the images out of it, within the PDF_FREE
+	// limits; every other PDF-in op is paid-only. Which one is being asked for is known
 	// only once the prompt is parsed, so this shows what Free covers, and the PDF
 	// branch of handleSubmit stops the paid ops before anything is uploaded.
 	// userPlan is 'free' for guests too; null (still loading) passes, and core's
@@ -715,8 +716,8 @@
 	const warnedLongPdfs = new WeakSet<File>();
 	function warnOnLongPdfs(current: File[], counts: (number | null)[]) {
 		// What to do with the PDF is not known yet, so this quotes the plan's
-		// extract limit on Free (the one op it has) and the shorter one elsewhere.
-		const cap = pdfPageCap(userPlan, userPlan === 'free' ? 'extract' : 'optimize');
+		// limit for the open ops on Free (all it has) and the shorter one elsewhere.
+		const cap = pdfPageCap(userPlan, userPlan === 'free' ? 'extract' : 'split');
 		const over: string[] = [];
 		let maxPages = 0;
 		for (const [i, f] of current.entries()) {
@@ -736,8 +737,8 @@
 			maxPages > PDF_MAX_PAGES
 				? `${what} over ${PDF_MAX_PAGES} pages, which is the most any plan can process.`
 				: userPlan === 'free'
-					? `${what} longer than the ${PDF_FREE_EXTRACT_PAGES} pages Free covers. The Day Pass and paid plans extract images from up to ${PDF_MAX_PAGES}.`
-					: `${what} longer than ${PDF_PAGE_CAP_STANDARD} pages. You can still extract the images; the other PDF tools need Growth above ${PDF_PAGE_CAP_STANDARD}.`
+					? `${what} longer than the ${PDF_FREE_PAGES} pages Free covers. The Day Pass and paid plans compress PDFs and extract images up to ${PDF_MAX_PAGES}.`
+					: `${what} longer than ${PDF_PAGE_CAP_STANDARD} pages. You can still compress it or extract the images; the other PDF tools need Growth above ${PDF_PAGE_CAP_STANDARD}.`
 		);
 	}
 
@@ -1096,8 +1097,9 @@
 			dot: 'bg-mochi-pink'
 		}
 	];
-	// The ones Free can run: extract is the only PDF-in op it has.
+	// The ones Free can run: see PDF_OPEN_OPS.
 	const pdfFreeSuggestions = [
+		{ label: 'Compress PDF', prompt: 'Compress this PDF', dot: 'bg-emerald-400' },
 		{ label: 'Extract images', prompt: 'Extract the embedded images', dot: 'bg-purple-400' },
 		{
 			label: 'Images as WebP',
@@ -2345,10 +2347,10 @@
 			if (uploadMode === 'pdf') {
 				const pdfConfig = parsedData.pdf!;
 
-				// Free covers extract only. Stopped here, before any upload: core
+				// Free covers compress and extract only. Stopped here, before any upload: core
 				// would refuse it with a 403 after the whole file had gone up. The
-				// plan's message ("Compressing your PDF") would read as if it ran.
-				if (userPlan === 'free' && pdfConfig.op !== 'extract') {
+				// plan's message ("Splitting your PDF") would read as if it ran.
+				if (userPlan === 'free' && !PDF_OPEN_OPS.includes(pdfConfig.op)) {
 					agentMessage = '';
 					upgradeCtaMode = 'pdf';
 					showUpgradeCta = true;
@@ -2373,7 +2375,7 @@
 				const pdfFiles: File[] = [];
 				let blockedByPlanCap = false;
 				for (const file of files) {
-					if (userPlan === 'free' && file.size > PDF_FREE_EXTRACT_BYTES) {
+					if (userPlan === 'free' && file.size > PDF_FREE_BYTES) {
 						blockedByPlanCap = true;
 						failedFiles = [
 							...failedFiles,
@@ -2585,6 +2587,8 @@
 						if (pdfConfig.dpi) params.set('maxDpi', String(pdfConfig.dpi));
 						// maxWidth carries "cap the longest side" for this op.
 						if (pdfConfig.maxWidth) params.set('maxDimension', String(pdfConfig.maxWidth));
+						// Core's own 2000 px cap would hold a full page near 170 dpi.
+						else if (pdfConfig.dpi > 150) params.set('maxDimension', '4000');
 					} else if (pdfConfig.op === 'extract') {
 						// type=original keeps each embedded image in the encoding it
 						// already has, so quality only matters when re-encoding.
@@ -4272,12 +4276,12 @@
 					role="status"
 				>
 					<p class="text-xs font-bold text-cocoa-ink sm:text-sm">
-						Free: ask for the images inside your PDF, and get them in a ZIP.
+						Free: compress your PDF, or get the images inside it in a ZIP.
 					</p>
 					<p class="text-xs font-medium text-cocoa-deep/70">
-						Up to {PDF_FREE_EXTRACT_PAGES} pages and 20 MB per PDF, and each PDF counts as one image.
-						Longer PDFs, and compressing, merging, splitting or turning pages into images, need a
-						Day Pass or a paid plan.
+						Up to {PDF_FREE_PAGES} pages and 20 MB per PDF, and each PDF counts as one image.
+						Longer PDFs, and merging, splitting or turning pages into images, need a Day Pass or a paid
+						plan.
 					</p>
 					<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
 						{#if dayPassEnabled()}
@@ -5271,20 +5275,20 @@
 					or wait for your allowance to reset.
 				</p>
 			{:else if upgradeCtaMode === 'pdf'}
-				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">PDF tools are on paid plans</h3>
+				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">This PDF tool is on paid plans</h3>
 				<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
-					Compressing, merging, splitting and rasterizing a PDF need a paid plan or a Day Pass. Pulling
-					the images out of a PDF is free up to {PDF_FREE_EXTRACT_PAGES} pages, and so is turning
+					Merging, splitting and rasterizing a PDF need a paid plan or a Day Pass. Compressing a PDF and
+					pulling the images out of one are free up to {PDF_FREE_PAGES} pages, and so is turning
 					images into a PDF.
 				</p>
 			{:else if upgradeCtaMode === 'pdf_limit'}
 				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">This PDF is too big for your plan</h3>
 				<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
 					{#if userPlan === 'free'}
-						Free pulls the images out of PDFs up to {PDF_FREE_EXTRACT_PAGES} pages and 20 MB. The Day
+						Free compresses PDFs and pulls their images out, up to {PDF_FREE_PAGES} pages and 20 MB. The Day
 						Pass and every paid plan take up to {PDF_MAX_PAGES} pages and 100 MB.
 					{:else}
-						Your plan extracts images from PDFs up to {PDF_MAX_PAGES} pages, but the other PDF tools
+						Your plan compresses PDFs and extracts images up to {PDF_MAX_PAGES} pages, but the other PDF tools
 						stop at {PDF_PAGE_CAP_STANDARD}. Growth runs all of them up to {PDF_MAX_PAGES}.
 					{/if}
 				</p>

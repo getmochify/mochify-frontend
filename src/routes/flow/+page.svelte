@@ -156,7 +156,7 @@
                 {/each}
             </div>
             <p class="mx-auto max-w-2xl text-balance text-center text-sm text-cocoa-deep/75 mt-6">
-                Image and video tools work on the free plan; AI-generated images and AI edits need a free account. Splitting, compressing or converting a PDF needs a Day Pass or a paid plan. <a href="/pricing" class="text-mochi-pink font-semibold hover:underline">Paid plans</a> raise the monthly allowance, file size and batch size.
+                Image and video tools work on the free plan; AI-generated images and AI edits need a free account. Compressing a PDF is free up to 10 pages; splitting, merging or converting one needs a Day Pass or a paid plan. <a href="/pricing" class="text-mochi-pink font-semibold hover:underline">Paid plans</a> raise the monthly allowance, file size and batch size.
             </p>
         </section>
 

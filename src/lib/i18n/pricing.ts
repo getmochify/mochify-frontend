@@ -160,7 +160,7 @@ export const EN_PRICING: PricingStrings = {
 	],
 	growthFeatures: [
 		'<strong>5,000 images</strong> per month',
-		'<strong>Every PDF tool up to 200 pages</strong> <span class="text-cocoa-deep/50">(others 10, or 200 to extract images)</span>',
+		'<strong>Every PDF tool up to 200 pages</strong> <span class="text-cocoa-deep/50">(others 10, or 200 to compress or extract images)</span>',
 		'<strong>Build PDFs from 200 images</strong> <span class="text-cocoa-deep/50">(via API, others cap at 20)</span>'
 	],
 	freeFeatures: [
@@ -222,7 +222,7 @@ export const EN_PRICING: PricingStrings = {
 	// sat unapplied until handoff 2026-09-24 E3 asked for zero em dashes in this
 	// page's rendered HTML. Applied now, which is what makes that scan pass.
 	tblNotIncluded: 'n/a',
-	tblPdfFree: 'extract images (10 pages), images→PDF (3 pages)',
+	tblPdfFree: 'compress, extract images (10 pages), images→PDF (3 pages)',
 	tblPdfUnlimited: '✓ all up to 200 pages',
 	faqHeading: 'Common questions',
 	faqSub: 'Limits, billing, and what changes when you upgrade.',

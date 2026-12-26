@@ -203,9 +203,9 @@
                     <p class="font-black text-cocoa-ink text-sm mb-0.5 group-hover:text-mochi-pink transition-colors">WebP to PDF →</p>
                     <p class="text-xs text-cocoa-milk">Go the other way: combine images into one PDF</p>
                 </a>
-                <a href="/guides/compress-pdf-on-mac" class="bg-white border border-pink-50 rounded-2xl px-5 py-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all no-underline group">
-                    <p class="font-black text-cocoa-ink text-sm mb-0.5 group-hover:text-mochi-pink transition-colors">How to compress a PDF on a Mac →</p>
-                    <p class="text-xs text-cocoa-milk">Make the PDF itself smaller</p>
+                <a href="/solutions/compress-pdf" class="bg-white border border-pink-50 rounded-2xl px-5 py-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all no-underline group">
+                    <p class="font-black text-cocoa-ink text-sm mb-0.5 group-hover:text-mochi-pink transition-colors">Compress a PDF →</p>
+                    <p class="text-xs text-cocoa-milk">Make the PDF itself smaller, with the text untouched</p>
                 </a>
                 <a href="/solutions/reduce-image-size-in-kb" class="bg-white border border-pink-50 rounded-2xl px-5 py-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all no-underline group">
                     <p class="font-black text-cocoa-ink text-sm mb-0.5 group-hover:text-mochi-pink transition-colors">Reduce image size in KB →</p>

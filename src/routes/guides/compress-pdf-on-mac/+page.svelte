@@ -21,7 +21,7 @@
 		category: 'Workflows',
 		readTime: '20 min read',
 		date: 'October 12, 2026',
-		lastUpdated: 'October 26, 2026',
+		lastUpdated: 'December 26, 2026',
 		bylineNote:
 			"The built-in filter's settings were read from the file itself on macOS 27.0, the iPhone steps were checked on iOS 27.0, and the Mochify figures come from our own test on the same photo, all on October 9, 2026."
 	};
@@ -68,7 +68,7 @@
 		},
 		{
 			title: 'Download the result',
-			html: `<p>Seller, Pro and the Day Pass handle PDFs of up to 10 pages per file; Growth has no page cap within a 200-page ceiling, and a PDF over your plan's cap is refused outright, with an error naming the page count and the cap, rather than returned half-done. Each PDF you compress counts as one image against your plan's monthly allowance, however many images are inside it (100 on a Day Pass, 300 a month on Seller, 1,200 on Pro, 5,000 on Growth). A PDF with no images, or whose images are already smaller than the target, comes back unchanged, never larger.</p>`
+			html: `<p>Free covers PDFs of up to 10 pages and 20 MB, with 3 a month before you sign up and 25 with a free account; the Day Pass and every paid plan take up to 200 pages and 100 MB, and a PDF over your plan's cap is refused outright, with an error naming the page count and the cap, rather than returned half-done. Each PDF you compress counts as one image against your plan's monthly allowance, however many images are inside it (100 on a Day Pass, 300 a month on Seller, 1,200 on Pro, 5,000 on Growth). A PDF with no images, or whose images are already smaller than the target, comes back unchanged, never larger.</p>`
 		}
 	];
 
@@ -154,7 +154,7 @@
 		url={pageUrl}
 		description={metadata.description}
 		datePublished="2026-10-12"
-		dateModified="2026-10-26"
+		dateModified="2026-12-26"
 		article={{
 			about: ['PDF compression', 'Apple Preview', 'Quartz filters', 'ColorSync Utility', 'macOS 27', 'iOS 27', 'Magic Flow', 'JPEG'],
 			keywords
@@ -597,8 +597,9 @@
 				Mochify's defaults, 93% smaller, with the photo stored at 1,653 px wide: 150 dpi at the size
 				it occupies on the A4 page. Pages' Best export placed the same photo at 598 ppi, so the
 				default brought it to 1,004 px; ask for 300 dpi when the PDF is going to print. PDF
-				compression is available on the paid plans (Seller, Pro and Growth) and on the Day Pass; it
-				is not on the Free plan.
+				compression is on every plan: free for PDFs up to 10 pages and 20 MB, and up to 200 pages
+				and 100 MB on the Day Pass and the paid plans. If you would rather pick a preset than type,
+				the <a href="/solutions/compress-pdf">compress PDF tool</a> does the same job.
 			</p>
 			<GlassPanel>
 				<StepList steps={workflowSteps} />
