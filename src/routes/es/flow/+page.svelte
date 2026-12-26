@@ -114,6 +114,7 @@
 		<PromptFormApp
 			bind:this={form}
 			rememberPrompts
+			pasteAnywhere
 			strings={ES_PROMPT_FORM_STRINGS}
 			initialPrompt={esFlowTool.defaultPrompt}
 			locale={parseLocale}

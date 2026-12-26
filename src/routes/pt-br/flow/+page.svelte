@@ -113,6 +113,7 @@
 		<PromptFormApp
 			bind:this={form}
 			rememberPrompts
+			pasteAnywhere
 			strings={PT_BR_PROMPT_FORM_STRINGS}
 			initialPrompt={ptBrFlowTool.defaultPrompt}
 			locale={parseLocale}

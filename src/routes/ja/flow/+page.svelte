@@ -109,6 +109,7 @@
 		<PromptFormApp
 			bind:this={form}
 			rememberPrompts
+			pasteAnywhere
 			strings={JA_PROMPT_FORM_STRINGS}
 			initialPrompt={jaFlowTool.defaultPrompt}
 			locale={parseLocale}

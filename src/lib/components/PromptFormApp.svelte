@@ -72,6 +72,7 @@
 	import { formatPrice, USD_PRICES } from '$lib/currency';
 	import { portal } from '$lib/portal';
 	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
+	import { filesFromPaste, nameIfUnnamed } from '$lib/pastedFiles';
 	import type { MochiPose } from '$lib/components/mochi/pose';
 	import { withoutMacMetadata, MAC_METADATA_ONLY_MESSAGE } from '$lib/macMetadata';
 	import {
@@ -119,6 +120,7 @@
 		onSuccess,
 		maxWidth = 'max-w-4xl',
 		rememberPrompts = false,
+		pasteAnywhere = false,
 		strings = {},
 		initialPrompt = '',
 		locale
@@ -126,6 +128,12 @@
 		onSuccess?: () => void;
 		maxWidth?: string;
 		rememberPrompts?: boolean;
+		/**
+		 * Take pasted images from anywhere on the page, not only the prompt box.
+		 * For pages where this form is the whole point; the homepage shares its
+		 * page with the Manual Settings uploader and leaves it off.
+		 */
+		pasteAnywhere?: boolean;
 		strings?: Partial<PromptFormStrings>;
 		initialPrompt?: string;
 		/**
@@ -1226,6 +1234,32 @@
 		isDragging = false;
 		const dropped = Array.from(e.dataTransfer?.files ?? []);
 		validateAndAddFiles(dropped);
+		tick().then(() => textareaEl?.focus());
+	}
+
+	// On the window, so /flow takes a screenshot without a click into the box
+	// first. A paste into any other field is that field's own.
+	function handlePaste(e: ClipboardEvent) {
+		if (e.defaultPrevented) return;
+		const target = e.target instanceof HTMLElement ? e.target : null;
+		const inPrompt = !!target && target === textareaEl;
+		if (!inPrompt) {
+			if (!pasteAnywhere || showUpgradeCta || showSignupCta) return;
+			if (target?.closest('input, textarea, select') || target?.isContentEditable) return;
+		}
+		const pasted = filesFromPaste(e.clipboardData);
+		if (pasted.length === 0) return;
+		// Before the busy check: otherwise a copied file's name lands in the box.
+		e.preventDefault();
+		if (isProcessing) return;
+		const named = pasted.map(nameIfUnnamed);
+		posthog.capture('files_pasted', {
+			count: named.length,
+			// Image data (a screenshot) rather than files copied from a folder.
+			unnamed: named.some((f, i) => f !== pasted[i]),
+			in_prompt: inPrompt
+		});
+		validateAndAddFiles(named);
 		tick().then(() => textareaEl?.focus());
 	}
 
@@ -3763,6 +3797,8 @@
 		}
 	}
 </script>
+
+<svelte:window onpaste={handlePaste} />
 
 {#if statusMessage.type}
 	<div

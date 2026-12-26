@@ -87,7 +87,7 @@
             <p class="text-base md:text-lg text-cocoa-milk max-w-2xl mx-auto leading-relaxed text-balance">Just describe it: convert, resize, upscale, swap a background, split a PDF.</p>
         </header>
 
-        <PromptFormApp bind:this={form} rememberPrompts initialPrompt={linkedPrompt} />
+        <PromptFormApp bind:this={form} rememberPrompts pasteAnywhere initialPrompt={linkedPrompt} />
 
         <!-- Capability / trust strip -->
         <div class="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-sm text-cocoa-deep">

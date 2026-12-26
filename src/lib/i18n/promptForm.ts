@@ -66,7 +66,7 @@ export type PromptFormStrings = {
 
 export const EN_PROMPT_FORM_STRINGS: PromptFormStrings = {
 	uploadButton: 'Add images, PDFs, or video',
-	dropHint: 'Click to browse, or drop them anywhere in this box',
+	dropHint: 'Click to browse, drop them in this box, or paste an image',
 	nextStep: 'Now say what you want, or pick one below',
 	imagePlaceholders: [
 		'remove bg, avif and webp, 1200px, 800px…',

@@ -103,6 +103,7 @@
 		<PromptFormApp
 			bind:this={form}
 			rememberPrompts
+			pasteAnywhere
 			strings={FR_PROMPT_FORM_STRINGS}
 			initialPrompt={frFlowTool.defaultPrompt}
 			locale="fr-FR"
