@@ -15,7 +15,7 @@
         category: "AI & Automation",
         readTime: "12 min read",
         date: "June 16, 2026",
-        lastUpdated: "October 12, 2026"
+        lastUpdated: "December 26, 2026"
     };
 
     const inlineCode = "bg-pink-50 text-pink-600 px-1.5 py-0.5 rounded text-sm font-bold border border-pink-100";
@@ -47,7 +47,7 @@
         },
         {
             q: "Can I use the PDF utility on the free tier?",
-            a: "Yes. MCP and API access are included on every tier, including Free, which allows 25 operations per month (or 3 a month with no signup) and a 20MB file-size limit. Seller and Pro raise the file-size limit to 75MB and batch size to 25 files."
+            a: "Partly. Extracting the images from a PDF works on every tier, including Free, for PDFs up to 10 pages and 20MB, and so does building a PDF from up to 3 images. Free allows 25 operations per month with an account, or 3 a month with no signup, and each PDF counts as one. Compressing, splitting and converting pages to images need a paid plan or a Day Pass, which also raises extraction to 200 pages and 100MB per PDF. MCP and API access are included on every tier."
         },
         {
             q: "WebP or AVIF for PDF page previews?",
@@ -83,7 +83,7 @@
         "url": "https://mochify.app/guides/extract-images-from-pdf-agent-workflows",
         "image": "https://mochify.app/og/guides-extract-images-from-pdf-agent-workflows.png",
         "datePublished": "2026-06-16T12:00:00+00:00",
-        "dateModified": "2026-10-12T12:00:00+00:00",
+        "dateModified": "2026-12-26T12:00:00+00:00",
         "inLanguage": "en",
         "author": {
             "@type": "Organization",
@@ -122,7 +122,7 @@
             { "@type": "Question", "name": "Why return file paths instead of the image bytes to my agent?", "acceptedAnswer": { "@type": "Answer", "text": "Images are billed as tokens (a 512x512 image is roughly 210 tokens in OpenAI's worked example), so piping every page through the model context is expensive at batch scale, and the MCP resources spec is built around returning URIs and metadata rather than blobs. Returning paths keeps cost down and lets the bytes enter context only when a step genuinely needs them. Mochify's local MCP server returns paths and metadata by default." } },
             { "@type": "Question", "name": "Is Mochify's PDF utility available to AI agents, or only in the web app?", "acceptedAnswer": { "@type": "Answer", "text": "It is available across the web app, the CLI, both MCP servers, and the REST API, all served by POST /v1/pdf. Video is the one capability that is web-app-only; the PDF utility is not. For agent work, the local MCP server is the surface to lead with because it returns paths, not bytes." } },
             { "@type": "Question", "name": "Is PDF processing on Mochify private? Does the file stay on my machine?", "acceptedAnswer": { "@type": "Answer", "text": "The file does not stay on your machine. PDFs travel to api.mochify.app over HTTPS exactly like images, are processed in RAM, and are wiped immediately with no source disk writes and no logs containing file data. That is zero-retention, which is a stronger and more honest claim than \"never leaves your device.\" Local CLI and local MCP paths are zero-retention end-to-end; the hosted MCP holds only the output behind a five-minute download URL." } },
-            { "@type": "Question", "name": "Can I use the PDF utility on the free tier?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. MCP and API access are included on every tier, including Free, which allows 25 operations per month (or 3 a month with no signup) and a 20MB file-size limit. Seller and Pro raise the file-size limit to 75MB and batch size to 25 files." } },
+            { "@type": "Question", "name": "Can I use the PDF utility on the free tier?", "acceptedAnswer": { "@type": "Answer", "text": "Partly. Extracting the images from a PDF works on every tier, including Free, for PDFs up to 10 pages and 20MB, and so does building a PDF from up to 3 images. Free allows 25 operations per month with an account, or 3 a month with no signup, and each PDF counts as one. Compressing, splitting and converting pages to images need a paid plan or a Day Pass, which also raises extraction to 200 pages and 100MB per PDF. MCP and API access are included on every tier." } },
             { "@type": "Question", "name": "WebP or AVIF for PDF page previews?", "acceptedAnswer": { "@type": "Answer", "text": "Default to WebP: it is widely supported and typically 25-34% smaller than JPEG at similar quality. Use AVIF where your tooling and audience support it for even smaller files, and keep a JPEG fallback in a picture element for older clients." } }
         ]
         }
@@ -132,7 +132,7 @@
         url="https://mochify.app/guides/extract-images-from-pdf-agent-workflows"
         description={metadata.description}
         datePublished="2026-06-16"
-        dateModified="2026-10-12"
+        dateModified="2026-12-26"
     />
 </svelte:head>
 
@@ -179,7 +179,7 @@
         <section id="how-to-extract-images-from-a-pdf" class="scroll-mt-24">
             <SectionHeading>How to extract images from a PDF</SectionHeading>
             <p>When you <strong class="text-cocoa-ink">extract images from PDF</strong> pages there are two genuinely different operations hiding under one phrase, and picking the wrong one is the most common mistake we see. You either pull <em>embedded</em> image objects straight out of the file, or you <em>render</em> the whole page to a new raster image. They produce different results and fail in different ways.</p>
-            <p><strong class="text-cocoa-ink">Embedded image extraction</strong> reads the PDF's internal object table and exports the original image streams, preserving the source format and resolution. This is the right call when a document contains a photo or a figure you want to reuse at its native quality, and tools like Poppler's <code class={inlineCode}>pdfimages</code> or PyMuPDF's <code class={inlineCode}>get_images</code>/<code class={inlineCode}>extract_image</code> are built for exactly this. The catch: it only sees objects that exist as discrete images. A text-only page, a vector chart, or a page that is itself one giant scanned bitmap will not give you the clean "logo.png" you were hoping for.</p>
+            <p><strong class="text-cocoa-ink">Embedded image extraction</strong> reads the PDF's internal object table and exports the original image streams, preserving the source format and resolution. This is the right call when a document contains a photo or a figure you want to reuse at its native quality, and tools like Poppler's <code class={inlineCode}>pdfimages</code> or PyMuPDF's <code class={inlineCode}>get_images</code>/<code class={inlineCode}>extract_image</code> are built for exactly this. The catch: it only sees objects that exist as discrete images. A text-only page, a vector chart, or a page that is itself one giant scanned bitmap will not give you the clean "logo.png" you were hoping for. To do this by hand for a single file, <a href="https://mochify.app/solutions/extract-images-from-pdf">extract the images from a PDF in your browser</a>, free up to 10 pages.</p>
             <p><strong class="text-cocoa-ink">Page rendering</strong> runs the page's full drawing model (text, vectors, images, fonts, transparency) and composites it into a bitmap at a resolution you choose. This is what you want for previews, thumbnails, and feeding a page to a vision model. The single most important parameter is DPI. Renderers commonly default to roughly 72 DPI, which is fine for a tiny thumbnail and visibly blurry for anything else. As a rule of thumb, set 150 DPI for legible on-screen page images, 300 DPI when the output may be printed, and only reach for 600 DPI for fine line art or archival work. Higher DPI is not free: file size and render time climb with it, and you cannot recover detail by upscaling a low-DPI render after the fact, so set the resolution at the initial rasterisation step, not in post.</p>
             <p>A second rule of thumb worth internalising: rendering quality is not only about DPI. Anti-aliasing, font hinting, and color-space handling all affect whether small text and thin lines come out crisp or jagged, which is why a mature rendering engine matters more than a high number in the DPI field.</p>
             <p>So the decision is: do you need the <em>asset that was placed on the page</em> (extract embedded) or <em>what the page looks like</em> (render)? Agent pipelines almost always want the second, because they are producing previews and model inputs rather than harvesting original artwork.</p>
