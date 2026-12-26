@@ -15,6 +15,7 @@
 		formatLabel = '',
 		videoCodec,
 		audioCodec,
+		audioBitrates,
 		copyFallback
 	}: {
 		output?: string;
@@ -25,6 +26,8 @@
 		videoCodec?: VideoCodec;
 		/** Preferred audio codec; the source audio is kept if the browser can't encode it. */
 		audioCodec?: AudioCodec;
+		/** With audioCodec set: bitrates in kbps to offer, the first being the default. */
+		audioBitrates?: { kbps: number; label: string }[];
 		/** With videoCodec set: source codecs to copy as-is when this browser can't decode them, instead of failing the file. */
 		copyFallback?: VideoCodec[];
 	} = $props();
@@ -44,6 +47,8 @@
 	const outLabel = $derived(formatLabel || output.toUpperCase());
 
 	let files: File[] = $state([]);
+	let chosenKbps: number | undefined = $state();
+	const kbps = $derived(chosenKbps ?? audioBitrates?.[0]?.kbps);
 	let isDragging = $state(false);
 	let isProcessing = $state(false);
 	let current = $state(0);
@@ -139,6 +144,7 @@
 						audioOnly: AUDIO_ONLY.has(output),
 						videoCodec,
 						audioCodec,
+						audioBitrate: kbps ? kbps * 1000 : undefined,
 						// A plain copy: a reactive prop array can't be structured-cloned.
 						copyFallback: copyFallback ? [...copyFallback] : undefined
 					},
@@ -181,6 +187,7 @@
 		posthog.capture('video_solution_completed', {
 			files: total,
 			output,
+			audio_kbps: kbps,
 			failed: failures.length,
 			kept_codec: kept.length ? kept.join(',') : undefined,
 			input_bytes: inputBytes,
@@ -232,9 +239,9 @@
 			</svg>
 		</span>
 		<span class="font-black text-cocoa-ink">Drop videos here, or click to choose</span>
-		<span class="text-xs text-cocoa-milk"
-			>Converted to {outLabel} in your browser · up to {maxFiles} files · never uploaded</span
-		>
+		<span class="text-xs text-cocoa-milk">
+			Converted to {outLabel} in your browser · up to {maxFiles} files · never uploaded
+		</span>
 		<input
 			bind:this={fileInputEl}
 			type="file"
@@ -253,8 +260,9 @@
 				>
 					<span
 						class="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg bg-mochi-strawberry text-xs font-black text-mochi-pink"
-						>{i + 1}</span
 					>
+						{i + 1}
+					</span>
 					<span class="flex-1 truncate text-sm font-semibold text-cocoa-ink">{f.name}</span>
 					<span class="flex-shrink-0 text-xs text-cocoa-milk">{fmtBytes(f.size)}</span>
 					<button
@@ -270,12 +278,40 @@
 							stroke="currentColor"
 							viewBox="0 0 24 24"
 							stroke-width="2.5"
-							><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg
 						>
+							<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+						</svg>
 					</button>
 				</li>
 			{/each}
 		</ul>
+
+		{#if audioBitrates}
+			<fieldset class="mt-5" disabled={isProcessing}>
+				<legend class="mb-2 text-xs font-black text-cocoa-ink">Sound quality</legend>
+				<div class="grid grid-cols-3 gap-2">
+					{#each audioBitrates as option (option.kbps)}
+						<label
+							class="cursor-pointer rounded-xl border px-2 py-2.5 text-center transition-colors has-focus-visible:ring-2 has-focus-visible:ring-mochi-pink {kbps ===
+							option.kbps
+								? 'border-mochi-pink bg-mochi-blush'
+								: 'border-pink-100 hover:border-mochi-pink'}"
+						>
+							<input
+								type="radio"
+								name="audio-kbps"
+								value={option.kbps}
+								checked={kbps === option.kbps}
+								onchange={() => (chosenKbps = option.kbps)}
+								class="sr-only"
+							/>
+							<span class="block text-sm font-black text-cocoa-ink">{option.label}</span>
+							<span class="block text-xs text-cocoa-milk">{option.kbps} kbps</span>
+						</label>
+					{/each}
+				</div>
+			</fieldset>
+		{/if}
 
 		<button
 			type="button"
@@ -288,9 +324,9 @@
 				<span>Converting {current}/{files.length}… {percent}%</span>
 			{:else}
 				Convert to {outLabel}{files.length > 1 ? ` (${files.length} files)` : ''}
-				<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"
-					><path d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg
-				>
+				<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+					<path d="M13 7l5 5m0 0l-5 5m5-5H6" />
+				</svg>
 			{/if}
 		</button>
 	{/if}

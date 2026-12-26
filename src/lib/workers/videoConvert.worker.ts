@@ -12,6 +12,9 @@ export type ConvertRequest = {
 	// copied as-is, e.g. VP9/Opus WebM remuxes into an MP4 few players open.
 	videoCodec?: VideoCodec;
 	audioCodec?: AudioCodec;
+	// Audio-only output: target bitrate in bits per second. Without it mediabunny picks, which
+	// for MP3 is 320 kbps: a long clip's MP3 can then outweigh the video.
+	audioBitrate?: number;
 	// With videoCodec pinned: source codecs to copy into the output untouched
 	// when this browser can't decode them (HEVC outside Safari and
 	// hardware-backed Chrome), instead of failing the file. A list, not a flag:
@@ -64,8 +67,17 @@ function post(message: WorkerResponse, transfer?: Transferable[]) {
 }
 
 self.onmessage = async (event: MessageEvent) => {
-	const { file, output, audioOnly, videoCodec, audioCodec, copyFallback, width, height } =
-		event.data as ConvertRequest;
+	const {
+		file,
+		output,
+		audioOnly,
+		videoCodec,
+		audioCodec,
+		audioBitrate,
+		copyFallback,
+		width,
+		height
+	} = event.data as ConvertRequest;
 	const resize: { width?: number; height?: number; fit?: 'contain' } = {};
 	if (width && width > 0) resize.width = width;
 	if (height && height > 0) resize.height = height;
@@ -123,6 +135,11 @@ self.onmessage = async (event: MessageEvent) => {
 	try {
 		const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(file) });
 
+		if (!(await input.canRead())) {
+			post({ type: 'error', message: "this file format can't be read in a browser" });
+			return;
+		}
+
 		if (audioOnly) {
 			const audioTracks = await input.getAudioTracks();
 			if (audioTracks.length === 0) {
@@ -177,7 +194,14 @@ self.onmessage = async (event: MessageEvent) => {
 				};
 			},
 			audio: async (track) => {
-				if (!audioCodec || (await track.getCodec()) === audioCodec) return undefined;
+				if (!audioCodec) return undefined;
+				// An audio-only file always gets the bitrate that was asked for. The
+				// check below would refuse surround or 96 kHz sound, which mediabunny
+				// mixes down and resamples to fit.
+				if (audioOnly && audioBitrate) {
+					return { codec: audioCodec, quality: new Quality({ bitrate: audioBitrate }) };
+				}
+				if ((await track.getCodec()) === audioCodec) return undefined;
 				// WebCodecs AAC encoding isn't available in every browser, so
 				// fall back to copying the source audio rather than dropping it.
 				const encodable = await canEncodeAudio(audioCodec, {
@@ -188,7 +212,12 @@ self.onmessage = async (event: MessageEvent) => {
 			}
 		});
 		if (!conversion.isValid) {
-			post({ type: 'error', message: 'unsupported conversion' });
+			post({
+				type: 'error',
+				message: audioOnly
+					? "your browser can't read the sound in this file"
+					: 'unsupported conversion'
+			});
 			return;
 		}
 		// A video track that can't be decoded or encoded is otherwise dropped

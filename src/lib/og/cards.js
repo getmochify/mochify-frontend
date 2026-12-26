@@ -607,6 +607,11 @@ export const cards = [
 		alt: 'Mochify JXL to PDF converter'
 	},
 	{
+		path: '/solutions/extract-audio-from-video',
+		eyebrow: 'TOOL',
+		title: 'Extract Audio from Video to MP3 - Free, In Your Browser'
+	},
+	{
 		path: '/solutions/mov-to-mp4',
 		eyebrow: 'TOOL',
 		title: 'MOV to MP4 - Free & Private In-Browser Converter'

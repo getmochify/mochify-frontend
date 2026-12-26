@@ -72,6 +72,7 @@ export async function GET() {
 		'/solutions/mov-to-mp4',
 		'/solutions/mp4-to-webm',
 		'/solutions/webm-to-mp4',
+		'/solutions/extract-audio-from-video',
 		'/chrome-extension',
 		'/mcp',
 		'/solutions/sdr-to-hdr',
