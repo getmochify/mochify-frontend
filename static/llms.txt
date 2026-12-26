@@ -552,7 +552,13 @@ squish -- compress, convert, resize, or transform an image
   - redactStyle (string): fill (default, solid black) | blur (cosmetic only)
   - eraseBoxes (array of [x, y, w, h], max 8, hosted only, paid): objects to remove and fill in; box the whole object with a margin and give its shadow its own box
   - recolorBoxes (array of { box: [x, y, w, h], color: "#rrggbb" }, max 8, hosted only, paid): change an object's color and keep its shading; box exactly the part to recolor; convert color names to hex
-  The local server takes the redaction fields in snake_case (redact_faces, redact_boxes, redact_style). eraseBoxes and recolorBoxes are on the hosted server only for now.
+  - cropFocus (string, hosted only): face | subject -- what crop keeps when it has to cut; omit for automatic
+  - targetBytes (integer, hosted only): largest output file size in bytes ("under 2 MB" is 2000000), minimum 1024; not with lossless. The result says whether it was reached
+  - targetLever (string, hosted only): both (default) | quality (never resizes) | dimensions (never lowers quality); requires targetBytes
+  - upscale (boolean, hosted only): enlarge a small image (up to about 2 megapixels) by up to 2x, on every plan; only when the user asks for a bigger image
+  - dest (string, hosted only): drive | bucket -- save the result to the user's own connected storage instead of returning a link; requires name
+  - name (string, hosted only): filename to save as with dest, extension included
+  The local server takes the redaction fields in snake_case (redact_faces, redact_boxes, redact_style). Fields marked "hosted only" are not on the local server yet.
   Returns (hosted): text confirmation + short-lived download URL (~5-minute expiry).
   Returns (local): the file is written straight to disk; the agent gets back a path and a size, never the bytes.
 
@@ -565,6 +571,7 @@ pdf -- optimize, extract, rasterize, or split a PDF
   - quality (integer 1-100): output quality (optimize default 75); ignored for PNG and for split
   - maxWidth (integer): cap image width; 0 leaves sizes alone
   - minSize (integer): skip images smaller than this on either axis (default 64; 0 takes everything)
+  - dest (string) + name (string), hosted only, optimize only: save the PDF to the user's own Drive or bucket instead of returning a link
   Returns: a PDF for optimize, a zip for extract, rasterize and split. All four require a paid plan.
 
 pdf_create -- build a PDF from images, one page per image
@@ -588,6 +595,7 @@ Agentic use cases:
 - "Optimize every image on this page for web" (agent fetches URLs, Mochify processes each)
 - "Convert and strip EXIF from these uploads before publishing" (CMS pipeline)
 - "Hide the number plate and convert to AVIF" (the assistant finds the plate itself and sends redactBoxes; Mochify only receives coordinates)
+- "Get this under 500 KB without resizing it" (targetBytes 500000 + targetLever quality)
 - "Blur the kids' faces before I post this" (redactFaces + redactStyle blur)
 
 Registries: Mochify is listed on the Smithery and Glama MCP marketplaces -- search "Mochify" for one-click install of the hosted server.
