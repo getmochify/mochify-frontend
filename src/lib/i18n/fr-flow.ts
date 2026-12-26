@@ -241,6 +241,8 @@ export const frFlowFaqs: FrFaq[] = [
 export const FR_PROMPT_FORM_STRINGS: Partial<PromptFormStrings> = {
 	uploadButton: frFlowTool.uploadButton,
 	dropHint: "Cliquez pour parcourir, ou déposez-les n'importe où dans ce cadre",
+	// Awaiting copy from content-ops; empty keeps the English line off this page.
+	touchHint: '',
 	nextStep: 'Dites maintenant ce que vous voulez, ou choisissez une suggestion ci-dessous',
 	// The attachment line and the help tooltip. Not in the copy sheet, like the
 	// chip prompts above, and drafted dev-side on the same footing: the sheet's own

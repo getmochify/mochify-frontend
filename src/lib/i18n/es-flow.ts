@@ -236,6 +236,8 @@ export const esFlowFaqs: EsFaq[] = [
 export const ES_PROMPT_FORM_STRINGS: Partial<PromptFormStrings> = {
 	uploadButton: esFlowTool.uploadButton,
 	dropHint: 'Haz clic para elegirlos o suéltalos en cualquier parte de este cuadro',
+	// Awaiting copy from content-ops; empty keeps the English line off this page.
+	touchHint: '',
 	nextStep: 'Ahora di qué quieres o elige una sugerencia de abajo',
 	// The attachment line and the help tooltip. Not in the copy sheet, drafted
 	// dev-side like the chip prompts, with no language named: "in plain English"

@@ -4042,6 +4042,11 @@
 							<span class="text-xs font-medium text-cocoa-milk sm:text-sm pointer-coarse:hidden">
 								{t.dropHint}
 							</span>
+							{#if t.touchHint}
+								<span class="hidden text-xs font-medium text-cocoa-milk pointer-coarse:block">
+									{t.touchHint}
+								</span>
+							{/if}
 						</span>
 					{/if}
 				</label>
