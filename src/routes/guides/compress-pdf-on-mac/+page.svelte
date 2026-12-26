@@ -626,7 +626,7 @@
 				and <a href="https://mochify.app/solutions/jxl-to-pdf">JPEG XL to PDF</a> assemble images
 				into a PDF in one step, free up to 3 images per file and 20 on the paid plans and the Day
 				Pass. And if you need the pictures out of a PDF rather than smaller inside it, see
-				<a href="https://mochify.app/guides/extract-images-from-pdf-agent-workflows"
+				<a href="https://mochify.app/solutions/extract-images-from-pdf"
 					>extracting images from PDFs</a
 				>.
 			</p>
