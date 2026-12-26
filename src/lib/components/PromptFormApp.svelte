@@ -85,6 +85,19 @@
 		type PromptMode
 	} from '$lib/promptHistory';
 
+	// The toolbar mascot bows out when the plan's own box takes over: fade and
+	// close up its width plus the row's gap-2, so the status text slides over
+	// instead of jumping.
+	function collapseAway(node: HTMLElement) {
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return { duration: 0 };
+		const width = node.offsetWidth;
+		return {
+			duration: 200,
+			css: (t: number, u: number) =>
+				`opacity:${t};width:${t * width}px;margin-right:${-8 * u}px;transform:scale(${t})`
+		};
+	}
+
 	const API_URL = env.PUBLIC_API_URL || 'https://api.mochify.app';
 	const WORKER_URL = env.PUBLIC_WORKER_URL || 'https://id.mochify.app';
 
@@ -4563,8 +4576,14 @@
 					>
 						{#if isProcessing}
 							<!-- The mascot squishing beside the live phase text (outer span
-							     stays overflow-visible so the squash never clips). -->
-							<LazyMochi pose="squish" size={28} />
+							     stays overflow-visible so the squash never clips). Only until
+							     the plan arrives: its box below shows the same mascot, and two
+							     at once read as a duplicate. -->
+							{#if !agentMessage}
+								<span class="flex flex-shrink-0" out:collapseAway>
+									<LazyMochi pose="squish" size={28} />
+								</span>
+							{/if}
 							<span class="flex min-w-0 flex-1 items-center gap-1.5 truncate">
 								{#if displayPhase === 'thinking'}
 									{#key thinkingText}<span class="animate-fade-in truncate">
