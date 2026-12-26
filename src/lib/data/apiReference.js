@@ -216,7 +216,7 @@ export const squishParams = [
 	{
 		name: 'genPrompt',
 		description:
-			'The scene for <code>generate=background</code> and <code>blend</code>, or the change for <code>edit</code>, up to 2,000 bytes. For a scene, describe the backdrop only, not the subject: <code>sunlit marble kitchen counter, soft morning light, empty foreground</code>. Required with all three.'
+			'The scene for <code>generate=background</code> and <code>blend</code>, or the change for <code>edit</code>, up to 2,000 bytes. For a scene, describe the backdrop only, not the subject: <code>sunlit marble kitchen counter, soft morning light, empty foreground</code>. Name the lighting if it matters ("soft window light from the left"); a blend relights the subject to match it. Required with all three.'
 	},
 	{
 		name: 'background',

@@ -806,6 +806,10 @@
 	let aiStyle = $state<'blend' | 'exact'>('blend');
 	let aiPhotoAsk: 'blend' | 'edit' | 'extend' | null = $state(null);
 	let savingAiOptin = $state(false);
+	// Under a finished blend: the model can tidy away wear or alter a detail, which
+	// matters to someone selling the item. It has its own button because a finished
+	// run clears the files, and the Background switch goes with them.
+	let blendNote: 'shown' | 'switched' | null = $state(null);
 	function setAiStyle(style: 'blend' | 'exact') {
 		aiStyle = style;
 		try {
@@ -1779,6 +1783,7 @@
 		sizeNote = '';
 		aiCostOffer = null;
 		aiPhotoAsk = null;
+		blendNote = null;
 		showAiNudge = false;
 		signupCtaMode = 'quota';
 		failedFiles = [];
@@ -2914,6 +2919,9 @@
 				usesAi(fileMap[f.name] ?? fileArrayByIndex[i])
 			).length;
 			const aiPhotos = files.filter((f, i) => sendsPhoto(fileMap[f.name] ?? fileArrayByIndex[i]));
+			const hasBlend = files.some(
+				(f, i) => (fileMap[f.name] ?? fileArrayByIndex[i])?.generate?.kind === 'blend'
+			);
 			const totalCredits = totalFiles + aiImages * AI_CREDITS;
 			if (aiImages > 0 && !jwt) {
 				openLimitCta(false, null, true);
@@ -3709,6 +3717,7 @@
 			} else {
 				resultPose = failedFiles.length > 0 ? null : 'done';
 				if (failedFiles.length === 0) maybeShowAiNudge();
+				if (hasBlend) blendNote = 'shown';
 				posthog.capture('magic_flow_completed', {
 					files: totalFiles,
 					failed: failedFiles.length,
@@ -4875,6 +4884,34 @@
 					{/if}
 					{#if sizeNote}
 						<p class="animate-fade-in mt-1 text-xs font-bold text-amber-700">{sizeNote}</p>
+					{/if}
+					{#if blendNote && !isProcessing && agentOutcome === 'success'}
+						<div class="animate-fade-in mt-2" data-testid="blend-note" aria-live="polite">
+							{#if blendNote === 'shown'}
+								<p class="text-xs leading-relaxed text-cocoa-ink/80">
+									AI can change small details and tidy away wear, so check the result before you use
+									it. Selling something used? Keep the product exact instead.
+								</p>
+								<button
+									type="button"
+									onclick={() => {
+										setAiStyle('exact');
+										blendNote = 'switched';
+										posthog.capture('ai_background_style_changed', {
+											style: 'exact',
+											source: 'blend_note'
+										});
+									}}
+									class="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-pink-100 bg-white px-3 py-1.5 text-xs font-bold text-mochi-pink transition-all hover:bg-pink-50"
+								>
+									Keep product exact next time
+								</button>
+							{:else}
+								<p class="text-xs leading-relaxed text-cocoa-ink/80">
+									Done. Your next AI background will keep the product exactly as you photographed it.
+								</p>
+							{/if}
+						</div>
 					{/if}
 					{#if upscaleOffered && !isProcessing}
 						<div class="animate-fade-in mt-2 flex flex-wrap gap-2">
