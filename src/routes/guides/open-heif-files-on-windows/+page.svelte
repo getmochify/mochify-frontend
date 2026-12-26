@@ -14,7 +14,7 @@
         category: "Image Formats",
         readTime: "12 min read",
         date: "August 19, 2026",
-        lastUpdated: "September 17, 2026"
+        lastUpdated: "December 26, 2026"
     };
 
     const toc = [
@@ -57,7 +57,7 @@
         url="https://mochify.app/guides/open-heif-files-on-windows"
         description={metadata.description}
         datePublished="2026-08-19"
-        dateModified="2026-09-17"
+        dateModified="2026-12-26"
         article={{
             about: ['HEIF', 'HEVC codec', 'Windows 10', 'Microsoft Store extensions', 'HIF files', 'JPG conversion'],
             keywords:
@@ -125,13 +125,14 @@
         <section id="the-short-answer" class="scroll-mt-24">
             <SectionHeading>The short answer</SectionHeading>
             <p>To open HEIF files on Windows you need both the free HEIF Image Extensions and the $0.99 HEVC Video Extensions from the Microsoft Store - the first parses the container, the second decodes the image data inside it. That combination works for most standard 8-bit HEIF files. It frequently does not work for 10-bit <code>.HIF</code> files from Canon, Sony, and Fujifilm cameras, which users report failing even with both extensions installed and paid for. For those files, and for anyone who would rather not install codecs at all, converting to JPG removes the problem permanently: JPG opens everywhere, no extensions required.</p>
+            <p><strong>Update, December 2026:</strong> Microsoft is testing a redesigned Photos app for Windows 11, and <a href="https://www.neowin.net/news/microsoft-finally-fixed-one-of-windows-11s-most-annoying-photo-problems/" target="_blank" rel="noopener noreferrer">an early hands-on report from Neowin</a> says it opens HEIC photos without either extension. As of mid-December, <a href="https://learn.microsoft.com/en-us/windows-insider/release-notes/apps/photos" target="_blank" rel="noopener noreferrer">Microsoft's Photos release notes</a> listed it only for Windows Insider preview channels. If your PC still asks for an extension, the steps below apply. We have not seen a reliable test of 10-bit <code>.HIF</code> files from cameras in the new app yet.</p>
         </section>
 
         <section id="why-windows-cant-open-heif" class="scroll-mt-24">
             <SectionHeading>Why Windows can't open HEIF files</SectionHeading>
             <p>HEIF support is missing from Windows because of patent licensing, not technical difficulty. HEIF is a container format, and the image data inside almost every real-world HEIF file is compressed with HEVC (H.265), a codec covered by multiple patent pools. Rather than absorb the royalty cost for every Windows license, Microsoft moved the decoder into a paid Store add-on and left the OS without one by default.</p>
             <p>The result is the error family every Windows user with HEIF files has seen: "You need an extension to use this file" is the one <a href="https://support.microsoft.com/en-us/windows/photos-app-video-editor-error-can-t-view-this-file-type-173ae0be-2b7d-d413-589e-84ccca0de02e" target="_blank" rel="noopener noreferrer">Microsoft's own support documentation</a> describes, and community threads add "It looks like we don't support this file format" and plain "Unable to open this file" depending on the Windows and Photos app version.</p>
-            <p>The browser situation is just as closed. Per <a href="https://caniuse.com/heif" target="_blank" rel="noopener noreferrer">caniuse.com's HEIF support table</a>, as of August 2026 Safari 17 and later is the only major browser that displays HEIF at all. Chrome (through version 154), Edge (151), and Firefox (157) do not support it, for the same licensing reason. So on a Windows machine there is no native app <em>and</em> no browser that will show the file - which is why a format that phones and cameras have used since 2017 still feels broken on the desktop.</p>
+            <p>The browser situation is just as closed. Per <a href="https://caniuse.com/heif" target="_blank" rel="noopener noreferrer">caniuse.com's HEIF support table</a>, as of August 2026 Safari 17 and later is the only major browser that displays HEIF at all. Chrome (through version 154), Edge (151), and Firefox (157) do not support it, for the same licensing reason. So on most Windows machines there is no built-in app <em>and</em> no browser that will show the file without an add-on - which is why a format that phones and cameras have used since 2017 still feels broken on the desktop.</p>
         </section>
 
         <section id="which-heif" class="scroll-mt-24">
@@ -156,10 +157,10 @@
             <ul class="list-disc pl-6 space-y-3">
                 <li>You need Windows 10 version 1809 (build 17763) or later; on older builds the extension refuses to install.</li>
                 <li>The free "HEVC Video Extensions from Device Manufacturer" listing that used to be the workaround is effectively gone: it no longer surfaces in normal Store search, and 2025 reporting found it obtainable only through archive mirrors, with no guarantee current apps accept it. Budget for the $0.99 rather than chasing the free variant.</li>
-                <li>Nothing in recent Windows 11 releases changed this. We looked for evidence that 23H2, 24H2, or 25H2 bundled free HEVC decoding and found none - the paid model is unchanged as of August 2026.</li>
+                <li>Windows 11 releases 23H2, 24H2, and 25H2 did not change this: we looked for evidence that they bundled free HEVC decoding and found none as of August 2026. The first sign of change is the redesigned Photos app described in <a href="#the-short-answer">the short answer</a>, which was still in preview in mid-December 2026.</li>
                 <li>It does not always work even when correctly installed. A steady stream of Microsoft Q&amp;A and Community Hub threads document users who installed and paid for both extensions and still get "we don't support this file format," with some threads tracing failures to a specific buggy extension version and suggesting repairs, reinstalls, or downgrades. Set your expectations accordingly: this is the official path, not a reliable one.</li>
             </ul>
-            <p>Our honest read as engineers: a $0.99 decoder for a format your own phone and camera write by default is an irritating tax, but it is the only supported way to make the Photos app itself display HEIF. If you need HEIF working <em>inside Windows' own apps</em>, buy it. If you just need to see and use your photos, keep reading - there are better-value routes.</p>
+            <p>Our honest read as engineers: a $0.99 decoder for a format your own phone and camera write by default is an irritating tax, but until the redesigned Photos app reaches your PC, it is the only supported way to make Photos itself display HEIF. If you need HEIF working <em>inside Windows' own apps</em>, buy it. If you just need to see and use your photos, keep reading - there are better-value routes.</p>
         </section>
 
         <section id="viewer-with-own-decoder" class="scroll-mt-24">
