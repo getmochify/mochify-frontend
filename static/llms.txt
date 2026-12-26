@@ -210,7 +210,7 @@ POST /v1/pdf?op=<operation> -- the PDF toolkit. Six operations:
 - op=merge -- combine two or more PDFs into one, pages in upload order; multipart body with each PDF as its own file part. Pages keep their text, fonts and images; bookmarks and form fields from the inputs are not carried over; a password-protected input is a 422. Returns application/pdf.
 - op=create&page=<size>&quality=<1-100>&dpi=<36-600>&maxWidth=<px>&combine=<0|1> -- combine images into a PDF, one page per image in upload order; multipart body with each file appended as `images`; page = fit (default) | a4 | letter. quality default 82, dpi default 96. combine=0 returns one single-page PDF per image, as a ZIP.
 
-optimize, extract, rasterize and split take the PDF as the raw request body, and merge takes several PDFs as multipart parts. rasterize, split and merge require a paid plan (Seller, Pro, Growth, or Day Pass). op=optimize and op=extract are available on every plan including Free and without an account, within the limits below. op=create takes images and is available on every plan including Free. Each request counts as one operation, however many images an extract returns.
+optimize, extract, rasterize and split take the PDF as the raw request body, and merge takes several PDFs as multipart parts. rasterize, split and merge require a paid plan (Seller, Pro, Growth, or Day Pass). op=optimize and op=extract are available on every plan including Free and without an account, within the limits below. op=create takes images and is available on every plan including Free. Each request counts as one operation, however many images an extract returns. An optimize that returns the PDF unchanged is not charged (X-Mochify-Refunded: unchanged), unless its images add up to more than 150 megapixels.
 
 PDF limits: 100MB request body, 200 pages absolute. For op=optimize and op=extract, every paid plan gets those limits, and Free and no-account requests get 10 pages and 20MB per PDF. For rasterize, split and merge, Growth goes up to 200 pages and other paid plans cap at 10; for merge that counts the merged document, every input together. For op=create, Free allows 3 images, Seller/Pro/Day Pass 20, Growth 200.
 
@@ -219,7 +219,7 @@ Saving PDF output to the user's own storage: add dest=bucket|drive plus name=<fi
 PDF response headers:
 - X-Mochify-Pages -- pages processed (rasterize, split, create, merge)
 - X-Mochify-Images, X-Mochify-Skipped, X-Mochify-Duplicates -- extract
-- X-Mochify-Images-Recompressed, X-Mochify-Images-Kept, X-Mochify-Original-Bytes, X-Mochify-Saved-Pct -- optimize
+- X-Mochify-Images-Recompressed, X-Mochify-Images-Kept, X-Mochify-Original-Bytes, X-Mochify-Saved-Pct, X-Mochify-Refunded -- optimize
 
 Size limits: Free 20MB, Seller/Pro/Growth/Day Pass 75MB
 

@@ -733,7 +733,8 @@ export const pdfLimits = [
 		name: 'Images per <code>create</code>',
 		description: 'Free 3, Seller / Pro / Day Pass 20, Growth 200.'
 	},
-	{ name: 'Cost', description: 'One operation per request, whatever the page or image count.' }
+	{ name: 'Cost', description:
+			'One operation per request, whatever the page or image count. An <code>optimize</code> that returns the PDF unchanged is not charged, unless the images in it add up to more than 150 megapixels.' }
 ];
 
 /** @type {Field[]} */
@@ -773,6 +774,11 @@ export const pdfResponseHeaders = [
 		name: 'X-Mochify-Saved-Pct',
 		description:
 			'Percentage saved, as a whole number, rounded down. <code>0</code> means the original came back unchanged, or that the saving was under 1%. <code>optimize</code>.'
+	},
+	{
+		name: 'X-Mochify-Refunded',
+		description:
+			'<code>unchanged</code> when the PDF could not be made smaller and the operation was given back. <code>optimize</code>.'
 	}
 ];
 

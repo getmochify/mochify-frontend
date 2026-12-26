@@ -80,9 +80,11 @@
 					: chosen === 'screen'
 						? 'Its pictures are already small, or are a type we leave alone.'
 						: 'Its pictures are already small for this setting, or are a type we leave alone. A smaller setting may still help.';
+			// Core says when it gave the run back; it keeps the charge for very heavy files.
+			const refunded = header('X-Mochify-Refunded') === 'unchanged';
 			return {
-				message: `This PDF is already as small as this setting can make it, so it came back unchanged and there is nothing to download. ${why}`,
-				track
+				message: `This PDF is already as small as this setting can make it, so it came back unchanged and there is nothing to download. ${why}${refunded ? " This one didn't count against your allowance." : ''}`,
+				track: { ...track, refunded }
 			};
 		}
 		const name = `${file.name.replace(/\.pdf$/i, '')}_compressed.pdf`;
