@@ -63,7 +63,7 @@ export const FR_PRICING: PricingStrings = {
 	],
 	growthFeatures: [
 		'<strong>5 000 images</strong> par mois',
-		"<strong>PDF jusqu'à 200 pages</strong> <span class=\"text-cocoa-deep/50\">(10 au maximum ailleurs)</span>",
+		"<strong>Tous les outils PDF jusqu'à 200 pages</strong> <span class=\"text-cocoa-deep/50\">(10 ailleurs, ou 200 pour extraire les images)</span>",
 		"<strong>PDF créés à partir de 200 images</strong> <span class=\"text-cocoa-deep/50\">(via l'API, 20 au maximum ailleurs)</span>"
 	],
 	freeFeatures: [
@@ -122,8 +122,8 @@ export const FR_PRICING: PricingStrings = {
 	tblQueuePriority: 'Prioritaire',
 	tblQueueTop: 'Prioritaire absolue',
 	tblNotIncluded: 'non',
-	tblPdfFree: 'images→PDF, 3 pages',
-	tblPdfUnlimited: "✓ jusqu'à 200 pages",
+	tblPdfFree: 'extraction des images (10 pages), images→PDF (3 pages)',
+	tblPdfUnlimited: "✓ tous jusqu'à 200 pages",
 	faqHeading: 'Questions fréquentes',
 	faqSub: 'Limites, facturation, et ce qui change quand vous changez de forfait.',
 	faqs: (dayPassPrice) => [

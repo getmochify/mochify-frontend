@@ -12,6 +12,8 @@
 		releasePdfPreview,
 		pdfPageCap,
 		PDF_MAX_PAGES,
+		PDF_FREE_EXTRACT_PAGES,
+		PDF_FREE_EXTRACT_BYTES,
 		PDF_PAGE_CAP_STANDARD
 	} from '$lib/pdfPreview';
 	import { env } from '$env/dynamic/public';
@@ -530,12 +532,13 @@
 	let localPrices = $state<LocalPrices | null>(null);
 	let pricesRequested = false;
 	const priceCurrency = $derived(localPrices?.currency ?? 'usd');
-	// Every PDF-in op (optimize, extract, rasterize, split, merge) is paid-only,
-	// so a free tray holding a PDF has no prompt that can succeed. Images → PDF
-	// (op=create) runs in image mode and is open to every plan, so it is not
-	// caught here. userPlan is 'free' for guests too; null (still loading)
-	// passes, and core's 403 remains the backstop.
-	const pdfGated = $derived(uploadMode === 'pdf' && userPlan === 'free');
+	// Free can pull the images out of a PDF, within the PDF_FREE_EXTRACT limits;
+	// every other PDF-in op is paid-only. Which one is being asked for is known
+	// only once the prompt is parsed, so this shows what Free covers, and the PDF
+	// branch of handleSubmit stops the paid ops before anything is uploaded.
+	// userPlan is 'free' for guests too; null (still loading) passes, and core's
+	// 403 remains the backstop.
+	const pdfFree = $derived(uploadMode === 'pdf' && userPlan === 'free');
 	const dayPassPrice = $derived(
 		formatPrice(localPrices?.prices?.dayPass ?? USD_PRICES.dayPass, priceCurrency)
 	);
@@ -711,14 +714,14 @@
 	// does stop the upload (see the PDF branch), by which point the op is known.
 	const warnedLongPdfs = new WeakSet<File>();
 	function warnOnLongPdfs(current: File[], counts: (number | null)[]) {
-		const cap = pdfPageCap(userPlan);
+		// What to do with the PDF is not known yet, so this quotes the plan's
+		// extract limit on Free (the one op it has) and the shorter one elsewhere.
+		const cap = pdfPageCap(userPlan, userPlan === 'free' ? 'extract' : 'optimize');
 		const over: string[] = [];
 		let maxPages = 0;
 		for (const [i, f] of current.entries()) {
 			const pages = counts[i];
 			if (pages === null || pages === undefined) continue;
-			// Free has no page cap to quote — the PDF-in ops are paid-only, so
-			// the honest message there is the paywall, which core already sends.
 			const limit = cap ?? PDF_MAX_PAGES;
 			if (pages <= limit) continue;
 			if (warnedLongPdfs.has(f)) continue;
@@ -727,11 +730,14 @@
 			maxPages = Math.max(maxPages, pages);
 		}
 		if (over.length === 0) return;
+		const what = over.length === 1 ? `${over[0]} is` : `${over.length} PDFs are`;
 		showStatus(
 			'error',
 			maxPages > PDF_MAX_PAGES
-				? `${over.length === 1 ? over[0] : `${over.length} PDFs`} exceeds ${PDF_MAX_PAGES} pages, which is the most any plan can process.`
-				: `${over.length === 1 ? over[0] : `${over.length} PDFs`} is longer than the ${PDF_PAGE_CAP_STANDARD} pages your plan processes per PDF. Growth handles up to ${PDF_MAX_PAGES}.`
+				? `${what} over ${PDF_MAX_PAGES} pages, which is the most any plan can process.`
+				: userPlan === 'free'
+					? `${what} longer than the ${PDF_FREE_EXTRACT_PAGES} pages Free covers. The Day Pass and paid plans extract images from up to ${PDF_MAX_PAGES}.`
+					: `${what} longer than ${PDF_PAGE_CAP_STANDARD} pages. You can still extract the images; the other PDF tools need Growth above ${PDF_PAGE_CAP_STANDARD}.`
 		);
 	}
 
@@ -749,7 +755,7 @@
 	let showSignupCta: boolean = $state(false);
 	let showUpgradeCta: boolean = $state(false);
 	// Which copy the upgrade modal shows.
-	let upgradeCtaMode: 'quota' | 'ai_images' | 'ai_credits' | 'pdf' = $state('quota');
+	let upgradeCtaMode: 'quota' | 'ai_images' | 'ai_credits' | 'pdf' | 'pdf_limit' = $state('quota');
 	// The sign-up modal's copy: out of free images, or asking for an AI image,
 	// which needs an account whatever is left.
 	let signupCtaMode: 'quota' | 'ai' = $state('quota');
@@ -1090,6 +1096,16 @@
 			dot: 'bg-mochi-pink'
 		}
 	];
+	// The ones Free can run: extract is the only PDF-in op it has.
+	const pdfFreeSuggestions = [
+		{ label: 'Extract images', prompt: 'Extract the embedded images', dot: 'bg-purple-400' },
+		{
+			label: 'Images as WebP',
+			prompt: 'Extract the embedded images as WebP',
+			dot: 'bg-teal-400'
+		},
+		{ label: 'Images as JPG', prompt: 'Extract the embedded images as JPG', dot: 'bg-mochi-pink' }
+	];
 	const videoSuggestions = [
 		{ label: 'To WebM', prompt: 'Convert to WebM for web playback', dot: 'bg-blue-400' },
 		{ label: 'To MP4', prompt: 'Convert to MP4 for maximum compatibility', dot: 'bg-slate-400' },
@@ -1100,7 +1116,9 @@
 	];
 	const suggestions = $derived(
 		uploadMode === 'pdf'
-			? pdfSuggestions
+			? pdfFree
+				? pdfFreeSuggestions
+				: pdfSuggestions
 			: uploadMode === 'video'
 				? videoSuggestions
 				: imageSuggestions
@@ -1720,16 +1738,6 @@
 			return;
 		}
 
-		// Same reasoning for PDFs on Free: without this the prompt was parsed and
-		// every PDF uploaded, only for core to refuse it with a 403 that then
-		// opened the quota modal, which explains nothing.
-		if (pdfGated) {
-			upgradeCtaMode = 'pdf';
-			showUpgradeCta = true;
-			posthog.capture('pdf_flow_gated', { plan: userPlan, files: files.length });
-			return;
-		}
-
 		// Known-exhausted quota → wall immediately, before the thinking animation
 		// starts. Video is exempt (processed client-side, no core tokens) and
 		// create is covered by the gate above. The cached count can be stale,
@@ -2337,17 +2345,42 @@
 			if (uploadMode === 'pdf') {
 				const pdfConfig = parsedData.pdf!;
 
-				// Page gate, applied before a single byte goes up. Every op that
-				// reaches here takes a PDF in, and core caps all of them the same
-				// way: 200 pages absolutely, 10 on the paid plans below Growth. The
-				// count came free with the tray thumbnail (pdf.js reports numPages),
-				// so a document core is certain to refuse is failed locally instead
-				// of after a 90MB upload. A document whose count could not be read
-				// is passed through untouched — core decides, as it did before.
-				const pageCap = Math.min(pdfPageCap(userPlan) ?? PDF_MAX_PAGES, PDF_MAX_PAGES);
+				// Free covers extract only. Stopped here, before any upload: core
+				// would refuse it with a 403 after the whole file had gone up. The
+				// plan's message ("Compressing your PDF") would read as if it ran.
+				if (userPlan === 'free' && pdfConfig.op !== 'extract') {
+					agentMessage = '';
+					upgradeCtaMode = 'pdf';
+					showUpgradeCta = true;
+					posthog.capture('pdf_flow_gated', {
+						plan: userPlan,
+						files: files.length,
+						op: pdfConfig.op
+					});
+					return;
+				}
+
+				// Page gate, applied before a single byte goes up: 200 pages
+				// absolutely, less by plan and op (see pdfPageCap). The count came
+				// free with the tray thumbnail (pdf.js reports numPages), so a
+				// document core is certain to refuse is failed locally instead of
+				// after a 90MB upload. A document whose count could not be read is
+				// passed through untouched — core decides, as it did before.
+				const pageCap = Math.min(
+					pdfPageCap(userPlan, pdfConfig.op) ?? PDF_MAX_PAGES,
+					PDF_MAX_PAGES
+				);
 				const pdfFiles: File[] = [];
 				let blockedByPlanCap = false;
 				for (const file of files) {
+					if (userPlan === 'free' && file.size > PDF_FREE_EXTRACT_BYTES) {
+						blockedByPlanCap = true;
+						failedFiles = [
+							...failedFiles,
+							{ name: file.name, reason: 'Over the 20 MB per PDF that Free covers.' }
+						];
+						continue;
+					}
 					const { pages } = await getPdfPreview(file);
 					if (pages !== null && pages > pageCap) {
 						if (pages <= PDF_MAX_PAGES) blockedByPlanCap = true;
@@ -2374,7 +2407,10 @@
 						plan: userPlan ?? undefined,
 						op: pdfConfig.op
 					});
-					if (blockedByPlanCap) showUpgradeCta = true;
+					if (blockedByPlanCap) {
+						upgradeCtaMode = 'pdf_limit';
+						showUpgradeCta = true;
+					}
 					showStatus('error', failedFiles[0]?.reason ?? 'This PDF is too long to process.');
 					return;
 				}
@@ -2621,14 +2657,21 @@
 				if (fileInputEl) fileInputEl.value = '';
 
 				if (processedPdfs === 0) {
-					posthog.capture('pdf_flow_completed', { files: totalPdfFiles, all_failed: true });
+					posthog.capture('pdf_flow_completed', {
+						files: totalPdfFiles,
+						all_failed: true,
+						op: pdfConfig.op,
+						plan: userPlan ?? undefined
+					});
 					showStatus('error', failedFiles[0]?.reason ?? 'PDF processing failed. Please try again.');
 				} else {
 					// As for images: the mochi only for a clean run, the check for a partial one.
 					resultPose = failedFiles.length > 0 ? null : 'done';
 					posthog.capture('pdf_flow_completed', {
 						files: totalPdfFiles,
-						failed: failedFiles.length
+						failed: failedFiles.length,
+						op: pdfConfig.op,
+						plan: userPlan ?? undefined
 					});
 					// A 0% saving is not a failure: core returns the original bytes
 					// when recompressing would not have made the file smaller, and
@@ -4221,20 +4264,20 @@
 				</div>
 			{/if}
 
-			{#if pdfGated}
-				<!-- Said as soon as the PDF is in the tray, not after a prompt and an
-				     upload: there is nothing the visitor can type that Free will run. -->
+			{#if pdfFree}
+				<!-- Said as soon as the PDF is in the tray, not after a prompt: what
+				     Free will do with it, and what it will not. -->
 				<div
 					class="animate-fade-in mx-4 mt-3 flex flex-col gap-1 rounded-2xl border border-mochi-pink/15 bg-mochi-strawberry/70 px-4 py-3 sm:mx-6"
 					role="status"
 				>
 					<p class="text-xs font-bold text-cocoa-ink sm:text-sm">
-						PDF tools need a paid plan or a Day Pass.
+						Free: ask for the images inside your PDF, and get them in a ZIP.
 					</p>
 					<p class="text-xs font-medium text-cocoa-deep/70">
-						Compress, merge, split, rasterize or extract images from PDFs. The Day Pass, Seller and
-						Pro handle up to {PDF_PAGE_CAP_STANDARD} pages per PDF; Growth up to {PDF_MAX_PAGES}.
-						Turning images into a PDF stays free.
+						Up to {PDF_FREE_EXTRACT_PAGES} pages and 20 MB per PDF, and each PDF counts as one image.
+						Longer PDFs, and compressing, merging, splitting or turning pages into images, need a
+						Day Pass or a paid plan.
 					</p>
 					<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
 						{#if dayPassEnabled()}
@@ -4263,7 +4306,7 @@
 			{/if}
 
 			<div class="flex flex-col gap-3 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
-				{#if files.length > 0 && !prompt.trim() && !isProcessing && !pdfGated}
+				{#if files.length > 0 && !prompt.trim() && !isProcessing}
 					<!-- Files alone do nothing here, and the send button stays off until
 					     there is a prompt, so say what comes next. -->
 					<p class="animate-fade-in -mb-2 text-sm font-bold text-mochi-pink-deep">{t.nextStep}</p>
@@ -5230,8 +5273,20 @@
 			{:else if upgradeCtaMode === 'pdf'}
 				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">PDF tools are on paid plans</h3>
 				<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
-					Compressing, merging, splitting, rasterizing and pulling images out of a PDF need a paid
-					plan or a Day Pass. Turning images into a PDF stays free.
+					Compressing, merging, splitting and rasterizing a PDF need a paid plan or a Day Pass. Pulling
+					the images out of a PDF is free up to {PDF_FREE_EXTRACT_PAGES} pages, and so is turning
+					images into a PDF.
+				</p>
+			{:else if upgradeCtaMode === 'pdf_limit'}
+				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">This PDF is too big for your plan</h3>
+				<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
+					{#if userPlan === 'free'}
+						Free pulls the images out of PDFs up to {PDF_FREE_EXTRACT_PAGES} pages and 20 MB. The Day
+						Pass and every paid plan take up to {PDF_MAX_PAGES} pages and 100 MB.
+					{:else}
+						Your plan extracts images from PDFs up to {PDF_MAX_PAGES} pages, but the other PDF tools
+						stop at {PDF_PAGE_CAP_STANDARD}. Growth runs all of them up to {PDF_MAX_PAGES}.
+					{/if}
 				</p>
 			{:else}
 				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">You've used your quota</h3>

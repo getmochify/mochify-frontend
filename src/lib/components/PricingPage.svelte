@@ -373,7 +373,8 @@
 				<!-- Growth — priced but not yet purchasable. Everything it claims is
                  already enforced in core/worker: PLAN_LIMITS.growth = 5000, and
                  the PDF-in tools take up to 200 pages (MAX_PAGES in core's
-                 PdfController) where every other paid plan stops at 10. That is
+                 PdfController) where every other paid plan stops at 10, except
+                 for op=extract, which is 200 on all of them. That is
                  a ceiling, not "unlimited". Core also lets Growth build a PDF
                  from 200 images (other paid plans 20), but only over the API:
                  /flow stages 25 files and the images-to-PDF pages 20, so the card

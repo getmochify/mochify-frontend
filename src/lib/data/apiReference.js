@@ -90,7 +90,7 @@ export const plans = [
 		maxFileSize: '75MB',
 		batch: 25,
 		notable:
-			'Everything in Pro, plus unlimited PDF pages within the 200-page ceiling and PDFs built from up to 200 images.'
+			'Everything in Pro, plus every PDF tool up to 200 pages (other paid plans get 200 for extracting images and 10 for the rest) and PDFs built from up to 200 images.'
 	},
 	{
 		name: 'Day Pass',
@@ -550,7 +550,7 @@ export const pdfOps = [
 		op: 'extract',
 		returns: 'ZIP',
 		description:
-			'Pull the images embedded in a PDF out of it, at the resolution they were stored at. These are the pictures somebody placed into the document, not a render of each page.'
+			'Pull the images embedded in a PDF out of it, at the resolution they were stored at. These are the pictures somebody placed into the document, not a render of each page. Available on every plan, within the <a href="#pdf">limits</a> below.'
 	},
 	{
 		op: 'rasterize',
@@ -718,13 +718,16 @@ export const pdfLimits = [
 	{
 		name: 'Plan access',
 		description:
-			'<code>optimize</code>, <code>extract</code>, <code>rasterize</code>, <code>split</code> and <code>merge</code> require a paid plan (Seller, Pro, Growth, or Day Pass). <code>create</code> is available on every plan, including Free.'
+			'<code>optimize</code>, <code>rasterize</code>, <code>split</code> and <code>merge</code> require a paid plan (Seller, Pro, Growth, or Day Pass). <code>extract</code> and <code>create</code> are available on every plan, including Free.'
 	},
-	{ name: 'Request body', description: '100 MB maximum.' },
+	{
+		name: 'Request body',
+		description: '100 MB maximum. For <code>extract</code> on Free, 20 MB.'
+	},
 	{
 		name: 'Pages',
 		description:
-			'200 absolute. For the PDF-in operations, Growth is unlimited within that and other paid plans cap at 10 pages. For <code>merge</code> the count is the merged document, every input together.'
+			'200 absolute. <code>extract</code> takes up to that on every paid plan, and up to 10 on Free. For the other PDF-in operations, Growth takes up to 200 and other paid plans cap at 10. For <code>merge</code> the count is the merged document, every input together.'
 	},
 	{
 		name: 'Images per <code>create</code>',
@@ -978,7 +981,7 @@ export const errors = [
 		status: '403',
 		tone: 'warn',
 		description:
-			'Your plan does not include this operation. The PDF-in operations on <code>/v1/pdf</code> require a paid plan. <a href="/pricing">Upgrade</a> to enable them.'
+			'Your plan does not include this operation. On <code>/v1/pdf</code>, <code>optimize</code>, <code>rasterize</code>, <code>split</code> and <code>merge</code> require a paid plan. <a href="/pricing">Upgrade</a> to enable them.'
 	},
 	{
 		status: '413',
@@ -1112,7 +1115,7 @@ export const mcp = {
 		{
 			name: 'pdf',
 			description:
-				'Work on a PDF. Parameters: url or data (plus mediaType), op (optimize | extract | rasterize | split, default rasterize), type, dpi, quality, maxWidth, minSize, and on the hosted server dest (drive | bucket) with name, for optimize only. optimize returns a smaller PDF whose text and layout are untouched; extract, rasterize and split return a zip. All four require a paid plan.'
+				'Work on a PDF. Parameters: url or data (plus mediaType), op (optimize | extract | rasterize | split, default rasterize), type, dpi, quality, maxWidth, minSize, and on the hosted server dest (drive | bucket) with name, for optimize only. optimize returns a smaller PDF whose text and layout are untouched; extract, rasterize and split return a zip. extract works on every plan (Free: up to 10 pages and 20 MB); the other three require a paid plan.'
 		},
 		{
 			name: 'pdf_create',

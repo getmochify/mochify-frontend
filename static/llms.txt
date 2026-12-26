@@ -90,7 +90,7 @@ Free -- $0/month
 - 20MB max file size
 - All formats, resize, rotate, crop, background removal, Magic Flow, 2x upscaling, MCP, CLI and API access
 - AI images, AI backgrounds and AI edits: up to 4 a month, with an account
-- Images to PDF only (up to 3 images); erase, recolor and the PDF-in tools are not available
+- PDFs: extract the images from a PDF (up to 10 pages and 20MB), with or without an account, and build a PDF from up to 3 images. Erase, recolor and the other PDF tools are not available
 - Bring your own bucket / Google Drive not available
 
 Seller -- $7.99/month (or $79.99/year, about $6.67/month)
@@ -112,7 +112,7 @@ Growth -- $79.99/month (or $799.99/year, about $66.67/month)
 - AI images, AI backgrounds and AI edits: up to 833 a month
 - Up to 25 files per batch
 - 75MB max file size
-- All Pro features plus unlimited PDF pages within the 200-page ceiling, and PDFs built from up to 200 images
+- All Pro features plus every PDF tool up to 200 pages (other paid plans: 200 for extracting images, 10 for the rest), and PDFs built from up to 200 images
 
 Day Pass -- $2.99 one-time; Day Pass+ -- $5 one-time
 - Day Pass: 100 image ops for 24 hours. Day Pass+: 300 image ops for 24 hours. Everything else is the same
@@ -210,9 +210,9 @@ POST /v1/pdf?op=<operation> -- the PDF toolkit. Six operations:
 - op=merge -- combine two or more PDFs into one, pages in upload order; multipart body with each PDF as its own file part. Pages keep their text, fonts and images; bookmarks and form fields from the inputs are not carried over; a password-protected input is a 422. Returns application/pdf.
 - op=create&page=<size>&quality=<1-100>&dpi=<36-600>&maxWidth=<px>&combine=<0|1> -- combine images into a PDF, one page per image in upload order; multipart body with each file appended as `images`; page = fit (default) | a4 | letter. quality default 82, dpi default 96. combine=0 returns one single-page PDF per image, as a ZIP.
 
-optimize, extract, rasterize and split take the PDF as the raw request body, merge takes several PDFs as multipart parts, and all five require a paid plan (Seller, Pro, Growth, or Day Pass). op=create takes images and is available on every plan including Free.
+optimize, extract, rasterize and split take the PDF as the raw request body, and merge takes several PDFs as multipart parts. optimize, rasterize, split and merge require a paid plan (Seller, Pro, Growth, or Day Pass). op=extract is available on every plan including Free and without an account, within the limits below. op=create takes images and is available on every plan including Free. Each request counts as one operation, however many images an extract returns.
 
-PDF limits: 100MB request body, 200 pages absolute. For the PDF-in ops, Growth is unlimited within that and other paid plans cap at 10 pages; for merge that counts the merged document, every input together. For op=create, Free allows 3 images, Seller/Pro/Day Pass 20, Growth 200.
+PDF limits: 100MB request body, 200 pages absolute. For op=extract, every paid plan gets those limits, and Free and no-account requests get 10 pages and 20MB per PDF. For optimize, rasterize, split and merge, Growth goes up to 200 pages and other paid plans cap at 10; for merge that counts the merged document, every input together. For op=create, Free allows 3 images, Seller/Pro/Day Pass 20, Growth 200.
 
 Saving PDF output to the user's own storage: add dest=bucket|drive plus name=<filename>. Accepted ONLY by the single-file operations -- op=optimize, op=merge, and op=create with combine=1. The archive-producing operations (extract, rasterize, split, and create with combine=0) reject dest with a 400 rather than filing a zip under a made-up name. Requires a signed-in account with that destination connected; the response becomes a JSON receipt ({ "stored": true, ... }) instead of the file. A failed write falls back to returning the bytes with an X-Mochify-Bucket-Error header, so it never costs the user the work. See section 10.
 
@@ -572,7 +572,7 @@ pdf -- optimize, extract, rasterize, or split a PDF
   - maxWidth (integer): cap image width; 0 leaves sizes alone
   - minSize (integer): skip images smaller than this on either axis (default 64; 0 takes everything)
   - dest (string) + name (string), hosted only, optimize only: save the PDF to the user's own Drive or bucket instead of returning a link
-  Returns: a PDF for optimize, a zip for extract, rasterize and split. All four require a paid plan.
+  Returns: a PDF for optimize, a zip for extract, rasterize and split. extract works on every plan (Free: up to 10 pages and 20MB); the other three require a paid plan.
 
 pdf_create -- build a PDF from images, one page per image
   Parameters:

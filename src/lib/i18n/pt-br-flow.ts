@@ -260,7 +260,7 @@ export const PT_BR_PROMPT_FORM_STRINGS: Partial<PromptFormStrings> = {
 	infoFormatsLabel: 'Formatos aceitos',
 	infoPdfLabel: 'Ferramentas de PDF',
 	infoPdfBody:
-		'Rasterizar as páginas em imagens (PNG, JPG, WebP…) ou dividir um PDF em arquivos de uma página.',
+		'Extraia as imagens de um PDF, grátis até 10 páginas. Comprimir, juntar, dividir ou transformar páginas em imagens exige um Day Pass ou um plano pago.',
 	infoAvLabel: 'Vídeo e áudio',
 	infoAvBody: ': a conversão acontece inteiramente no seu navegador, nada é enviado.',
 	imagePlaceholders: [ptBrFlowTool.placeholder],

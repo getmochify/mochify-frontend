@@ -160,7 +160,7 @@ export const EN_PRICING: PricingStrings = {
 	],
 	growthFeatures: [
 		'<strong>5,000 images</strong> per month',
-		'<strong>PDFs up to 200 pages</strong> <span class="text-cocoa-deep/50">(others cap at 10)</span>',
+		'<strong>Every PDF tool up to 200 pages</strong> <span class="text-cocoa-deep/50">(others 10, or 200 to extract images)</span>',
 		'<strong>Build PDFs from 200 images</strong> <span class="text-cocoa-deep/50">(via API, others cap at 20)</span>'
 	],
 	freeFeatures: [
@@ -222,8 +222,8 @@ export const EN_PRICING: PricingStrings = {
 	// sat unapplied until handoff 2026-09-24 E3 asked for zero em dashes in this
 	// page's rendered HTML. Applied now, which is what makes that scan pass.
 	tblNotIncluded: 'n/a',
-	tblPdfFree: 'images→PDF, 3 pages',
-	tblPdfUnlimited: '✓ up to 200 pages',
+	tblPdfFree: 'extract images (10 pages), images→PDF (3 pages)',
+	tblPdfUnlimited: '✓ all up to 200 pages',
 	faqHeading: 'Common questions',
 	faqSub: 'Limits, billing, and what changes when you upgrade.',
 	faqs: (dayPassPrice) => [
@@ -291,7 +291,7 @@ export const EN_PRICING: PricingStrings = {
 			name: 'Growth Monthly',
 			unitCode: 'MON',
 			description: () =>
-				'5,000 images per month. Everything in Pro plus PDFs up to 200 pages. Save results to your own bucket or Google Drive. Top priority processing queue.'
+				'5,000 images per month. Everything in Pro plus every PDF tool up to 200 pages. Save results to your own bucket or Google Drive. Top priority processing queue.'
 		},
 		{
 			plan: 'sellerYearly',
@@ -312,7 +312,7 @@ export const EN_PRICING: PricingStrings = {
 			name: 'Growth Annual',
 			unitCode: 'ANN',
 			description: (price) =>
-				`5,000 images per month, billed annually at ${price('growthYearly')}/year. PDFs up to 200 pages. Top priority processing queue.`
+				`5,000 images per month, billed annually at ${price('growthYearly')}/year. Every PDF tool up to 200 pages. Top priority processing queue.`
 		},
 		{
 			plan: 'dayPass',

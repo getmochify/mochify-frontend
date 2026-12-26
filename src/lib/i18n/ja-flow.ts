@@ -264,7 +264,7 @@ export const JA_PROMPT_FORM_STRINGS: Partial<PromptFormStrings> = {
 	infoFormatsLabel: '対応形式',
 	infoPdfLabel: 'PDFツール',
 	infoPdfBody:
-		'ページを画像に変換（PNG、JPG、WebPなど）、またはPDFを1ページずつのファイルに分割できます。',
+		'PDF内の画像を抽出できます（10ページまで無料）。圧縮、結合、分割、ページの画像変換には、Day Passまたは有料プランが必要です。',
 	infoAvLabel: '動画と音声',
 	infoAvBody: '：変換はすべてブラウザ内で行われ、アップロードされません。',
 	imagePlaceholders: [jaFlowTool.placeholder],
