@@ -57,6 +57,7 @@ export async function GET() {
 		'/solutions/remove-background-webp',
 		'/solutions/remove-background-avif',
 		'/solutions/webp-to-pdf',
+		'/solutions/extract-images-from-pdf',
 		'/solutions/jxl-to-pdf',
 		'/solutions/heif-to-pdf',
 		'/solutions/reduce-image-size-in-kb',

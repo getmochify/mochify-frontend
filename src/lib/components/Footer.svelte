@@ -70,6 +70,7 @@
                 { href: '/solutions/hif-to-jpg', label: 'HIF to JPG' },
                 { href: '/avif-to-jpg', label: 'AVIF to JPG' },
                 { href: '/solutions/webp-to-pdf', label: 'WebP to PDF' },
+                { href: '/solutions/extract-images-from-pdf', label: 'Images from PDF' },
                 { href: '/solutions/mov-to-mp4', label: 'MOV to MP4' },
                 { href: '/solutions/mp4-to-webm', label: 'MP4 to WebM' },
                 { href: '/solutions/webm-to-mp4', label: 'WebM to MP4' }

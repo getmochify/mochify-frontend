@@ -748,6 +748,12 @@ export const cards = [
 		title: 'Convert SVG to WebP - Free, Private & Instant'
 	},
 	{
+		path: '/solutions/extract-images-from-pdf',
+		eyebrow: 'TOOL',
+		title: 'Extract Images From a PDF - Original Quality, One ZIP',
+		alt: 'Mochify PDF image extractor'
+	},
+	{
 		path: '/solutions/webp-to-pdf',
 		eyebrow: 'TOOL',
 		title: 'WebP to PDF Converter - Combine WebP Images Into One PDF',

@@ -172,6 +172,10 @@
             heading: 'PDFs',
             items: [
                 {
+                    text: 'Get the pictures out of a PDF: {0} returns them in one ZIP, free up to 10 pages.',
+                    links: [{ href: '/solutions/extract-images-from-pdf', label: 'Extract Images from PDF' }]
+                },
+                {
                     text: 'Turn images into one PDF: {0}, {1}, {2} or {3}. The free plan builds a PDF from up to 3 images, and every paid plan and the Day Pass take up to 20.',
                     links: [
                         { href: '/solutions/webp-to-pdf', label: 'WebP to PDF' },
