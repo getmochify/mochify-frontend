@@ -21,7 +21,7 @@
 
 	let frameW = $state(0);
 	let split = $state(50);
-	let zoom: 'fit' | 1 | 2 = $state('fit');
+	let picked = $state<'fit' | 1 | 2 | null>(null);
 	// Where the picture's centre sits, in its own pixels; null is the middle.
 	let centre = $state<{ x: number; y: number } | null>(null);
 	let drag: { kind: 'split' | 'pan'; x: number; y: number; cx: number; cy: number } | null =
@@ -31,7 +31,10 @@
 	const frameH = $derived(
 		Math.round(Math.min(Math.max((frameW * height) / width, 220), 520, frameW * 1.2))
 	);
-	const scale = $derived(zoom === 'fit' ? Math.min(frameW / width, frameH / height, 1) : zoom);
+	const fitScale = $derived(Math.min(frameW / width, frameH / height, 1));
+	// Shrunk to fit, a subtle change is invisible, so open at full size instead.
+	const zoom = $derived(picked ?? (fitScale < 1 ? 1 : 'fit'));
+	const scale = $derived(zoom === 'fit' ? fitScale : zoom);
 
 	// Keep the picture covering the frame, or centred when it is smaller.
 	const clampAxis = (c: number, size: number, frame: number) => {
@@ -157,7 +160,7 @@
 			<button
 				type="button"
 				aria-pressed={zoom === value}
-				onclick={() => (zoom = value as typeof zoom)}
+				onclick={() => (picked = value as typeof zoom)}
 				class="rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors {zoom === value
 					? 'border-mochi-pink bg-mochi-blush text-cocoa-ink'
 					: 'border-pink-100 text-cocoa-milk hover:border-mochi-pink'}"
@@ -166,7 +169,9 @@
 			</button>
 		{/each}
 		<span class="text-xs text-cocoa-deep/70">
-			{canPan ? 'Drag the picture to look around.' : 'Drag to compare. Zoom in to see the edges.'}
+			{canPan
+				? 'Drag the handle to compare, or the picture to look around.'
+				: 'Drag to compare. Zoom in to see the edges.'}
 		</span>
 	</div>
 </div>
