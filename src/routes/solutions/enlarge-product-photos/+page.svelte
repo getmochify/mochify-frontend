@@ -244,7 +244,7 @@
 	<section class="mx-auto mt-16 max-w-4xl">
 		<p class="mb-4 text-xs font-black tracking-widest text-cocoa-milk uppercase">Also available</p>
 		<div class="grid gap-4 sm:grid-cols-3">
-			{#each [['/solutions/ebay-image-converter', 'eBay Image Resizer', 'Large photos down to 1600px JPEGs'], ['/solutions/bulk-ai-square-cropper', 'Bulk Square Cropper', 'Square listing photos, centered on the item'], ['/solutions/remove-jpeg-artifacts', 'Remove JPEG Artifacts', 'Fix blocky photos and keep their size']] as [href, name, desc] (href)}
+			{#each [['/solutions/compress-product-photos', 'Compress Product Photos', 'Smaller files for a faster store'], ['/solutions/bulk-ai-square-cropper', 'Bulk Square Cropper', 'Square listing photos, centered on the item'], ['/solutions/remove-jpeg-artifacts', 'Remove JPEG Artifacts', 'Fix blocky photos and keep their size']] as [href, name, desc] (href)}
 				<a
 					{href}
 					class="group rounded-2xl border border-pink-50 bg-white px-5 py-4 no-underline shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"

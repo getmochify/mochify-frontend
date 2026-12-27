@@ -39,6 +39,7 @@ export async function GET() {
 		'/solutions',
 		'/solutions/hif-to-avif',
 		'/solutions/ebay-image-converter',
+		'/solutions/compress-product-photos',
 		'/solutions/enlarge-product-photos',
 		'/solutions/remove-jpeg-artifacts',
 		'/solutions/hif-to-jpg',

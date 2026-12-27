@@ -418,7 +418,7 @@
 							"name": "How much smaller will my images be?",
 							"acceptedAnswer": {
 								"@type": "Answer",
-								"text": "It depends on the format and the source. As a guide, Jpegli typically produces JPEGs around 35% smaller than a standard encoder at the same visual quality, WebP is around 26% smaller than JPEG, and AVIF is roughly 50% smaller than JPEG and 20% smaller than WebP. Smart Compress goes further by softening the background while leaving the subject untouched, so the file shrinks without the part people look at losing any quality."
+								"text": "It depends on the format and the source. As a guide, Jpegli typically produces JPEGs around 35% smaller than a standard encoder at the same visual quality, WebP is around 26% smaller than JPEG, and AVIF is roughly 50% smaller than JPEG and 20% smaller than WebP. Smart Compress goes further by gently softening the background behind the subject, so the file shrinks while the part people look at stays sharp."
 							}
 						},
 						{
@@ -1324,9 +1324,8 @@
 							It depends on the format and the source. As a guide, Jpegli typically produces JPEGs
 							around 35% smaller than a standard encoder at the same visual quality, WebP is around
 							26% smaller than JPEG, and AVIF is roughly 50% smaller than JPEG and 20% smaller than
-							WebP. Smart Compress goes further by softening the background while leaving the
-							subject untouched, so the file shrinks without the part people look at losing any
-							quality.
+							WebP. Smart Compress goes further by gently softening the background behind the
+							subject, so the file shrinks while the part people look at stays sharp.
 						</p>
 					</details>
 

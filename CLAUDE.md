@@ -103,7 +103,7 @@ The `PromptFormApp` uses a `.liquid-glass` CSS style (frosted glass card with `b
 **`ImageUpload.svelte`**
 - `output` — preset output format (locks the format selector when provided via `hasOutputOverride`)
 - `queryParams` — appended to `/v1/squish` query string (for solution pages, e.g. `maxWidth=1600`)
-- `compact`, `theme` (`'pink'` | `'blue'`), `showTypes`, `showExifOption`, `showSmartMode`
+- `compact`, `theme` (`'pink'` | `'blue'`), `showTypes`, `showExifOption`, `showSmartMode` (with `smartModeDefault` / `smartModeLabel`)
 
 ### State management
 

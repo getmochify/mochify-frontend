@@ -36,6 +36,7 @@
         'webm-to-mp4': 'WebM to MP4',
         'extract-audio-from-video': 'Extract Audio from Video',
         'ebay-image-converter': 'eBay Image Resizer and Converter',
+        'compress-product-photos': 'Compress Product Photos',
         'enlarge-product-photos': 'Enlarge Product Photos',
         'remove-jpeg-artifacts': 'Remove JPEG Artifacts',
         'bulk-ai-square-cropper': 'Bulk Square Cropper',

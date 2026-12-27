@@ -111,6 +111,10 @@
 		queryParams = '',
 		showExifOption = false,
 		showSmartMode = false,
+		// Start with smartCompress on, for the page whose whole point it is, and
+		// what its switch is called there.
+		smartModeDefault = false,
+		smartModeLabel = 'Smart Mode',
 		showDayPass = false,
 		// Stripping metadata is the safe default everywhere except the camera
 		// pages: a photographer converting HIF wants ISO, shutter, lens and
@@ -243,7 +247,7 @@
 		scale?: number;
 	};
 	let targetResults: TargetResult[] = $state([]);
-	let smartCompress: boolean = $state(false);
+	let smartCompress: boolean = $state(smartModeDefault);
 	let lossless: boolean = $state(losslessDefault);
 	let isDragging: boolean = $state(false);
 
@@ -2286,6 +2290,7 @@
 					mascot_pose: resultPose,
 					...runTiming,
 					...(upscale ? { upscale_target: resizeTarget || '2x' } : {}),
+					...(showSmartMode ? { smart_compress: smartCompress } : {}),
 					space_saved_bytes: totalOriginalSize - totalCompressedSize,
 					...(targetCeiling
 						? {
@@ -3636,7 +3641,7 @@
 					</div>
 					<span
 						class="text-xs font-semibold text-cocoa-deep transition-colors group-hover:text-cocoa-ink"
-						>Smart Mode</span
+						>{smartModeLabel}</span
 					>
 				</label>
 			{/if}

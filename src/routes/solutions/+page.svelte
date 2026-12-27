@@ -100,6 +100,10 @@
                     links: [{ href: '/solutions/jpegli-compressor', label: 'jpegli JPEG Compressor' }]
                 },
                 {
+                    text: 'Product photos that slow your store down: {0}.',
+                    links: [{ href: '/solutions/compress-product-photos', label: 'Compress Product Photos' }]
+                },
+                {
                     text: 'A photo that is too small: {0}.',
                     links: [{ href: '/solutions/enlarge-product-photos', label: 'Enlarge Product Photos' }]
                 },

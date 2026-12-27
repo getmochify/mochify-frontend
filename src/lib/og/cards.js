@@ -575,6 +575,12 @@ export const cards = [
 		alt: 'Mochify bulk square image cropper'
 	},
 	{
+		path: '/solutions/compress-product-photos',
+		eyebrow: 'TOOL',
+		title: 'Compress Product Photos - Keep the Product Sharp',
+		alt: 'Mochify product photo compressor'
+	},
+	{
 		path: '/solutions/enlarge-product-photos',
 		eyebrow: 'TOOL',
 		title: 'Enlarge Product Photos up to 2x - Free',

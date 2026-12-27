@@ -17,7 +17,7 @@
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Web",
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-            "description": "Upload an image and compare the original side-by-side with a compressed version using a drag slider. Supports WebP, AVIF, JPEG XL, and JPG output with optional smart compression, which softens the background and leaves the subject untouched.",
+            "description": "Upload an image and compare the original side-by-side with a compressed version using a drag slider. Supports WebP, AVIF, JPEG XL, and JPG output with optional smart compression, which softens the background behind the subject.",
             "url": "https://mochify.app/comparison",
             "featureList": ["WebP compression", "AVIF compression", "JPEG XL compression", "JPG compression", "Side-by-side drag slider comparison", "Smart compression mode", "File size savings display"]
         },
@@ -43,7 +43,7 @@
                     "@type": "HowToStep",
                     "position": 3,
                     "name": "Compress the image",
-                    "text": "Click 'Compare' to send the image to Mochify's compression engine. Optionally enable Smart Compress to soften the background and keep the subject untouched, then drag the slider to see the difference."
+                    "text": "Click 'Compare' to send the image to Mochify's compression engine. Optionally enable Smart Compress to soften the background behind the subject, then drag the slider to see the difference."
                 },
                 {
                     "@type": "HowToStep",

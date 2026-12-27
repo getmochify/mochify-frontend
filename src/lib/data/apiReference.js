@@ -154,7 +154,7 @@ export const squishParams = [
 		name: 'smartCompress',
 		default: 'false',
 		description:
-			'Saliency-guided background softening. The subject is left untouched and encoded at <code>quality</code>; the background is lightly low-passed so it costs fewer bytes (roughly 15–40% smaller, depending on format and how much of the frame is background). The background does come out slightly softer. Skipped when there is no clear subject, the subject fills the frame, the background was removed, HDR is being carried, or <code>lossless</code> is set: see <code>X-Mochify-SmartCompress</code>. Accepts <code>1</code> or <code>true</code>.'
+			'Saliency-guided background softening. The detected subject is not softened and is encoded at <code>quality</code>; the background is lightly low-passed so it costs fewer bytes (often 10–40% smaller when the background has texture, close to nothing when it is plain). The background does come out slightly softer, and thin parts of a product or a second item can be taken for background. Skipped when there is no clear subject, the subject fills the frame, the background was removed, HDR is being carried, or <code>lossless</code> is set: see <code>X-Mochify-SmartCompress</code>. Accepts <code>1</code> or <code>true</code>.'
 	},
 	{
 		name: 'smartCrop',
