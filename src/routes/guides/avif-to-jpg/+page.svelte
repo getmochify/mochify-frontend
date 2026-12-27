@@ -318,7 +318,7 @@
         <!-- CTA -->
         <GlassCTA
             heading="Turn AVIF headaches into JPEGs"
-            href="/"
+            href="/avif-to-jpg"
             label="Try it free at mochify.app →"
         >
             Stuck with a folder of AVIF files right now? <a href="https://mochify.app/avif-to-jpg">Convert them to JPG in seconds</a> - free for up to 3 a month, no account needed.

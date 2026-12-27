@@ -332,7 +332,7 @@
         <!-- CTA -->
         <GlassCTA
             heading="Put the optimize-after-generation step on autopilot"
-            href="/"
+            href="/mcp"
             label="Try it free at mochify.app →"
         >
             Wire the local MCP server into your agent and describe the job in plain English: <em>"convert every PNG in /build/generated to AVIF at web quality, max 1600px wide."</em>

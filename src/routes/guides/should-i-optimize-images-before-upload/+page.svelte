@@ -5,6 +5,7 @@
     import GlassFAQs from '$lib/components/guide-demo/GlassFAQs.svelte';
     import GlassInfoBox from '$lib/components/guide-demo/GlassInfoBox.svelte';
     import GuideTable from '$lib/components/guide-demo/GuideTable.svelte';
+    import GlassCTA from '$lib/components/guide-demo/GlassCTA.svelte';
     import RelatedGuidesGrid from '$lib/components/guide-demo/RelatedGuidesGrid.svelte';
     import SectionHeading from '$lib/components/SectionHeading.svelte';
     import GuideSchema from '$lib/components/GuideSchema.svelte';
@@ -237,14 +238,14 @@
             <p class="mb-4">GDPR classifies this as personal data when it can identify individuals. Many marketplaces and social platforms re-compress images but don't reliably remove EXIF in all contexts - some allow "download original" functionality that delivers your file intact. If you photograph products at home, in a client's studio, or at a private location, the GPS coordinates are embedded in every shot.</p>
             <p class="mb-4">Mochify strips EXIF by default as part of the processing pipeline, with an explicit opt-in to retain it when needed (for example, professional photographers preserving copyright metadata). Files are processed in RAM only and wiped immediately - they never touch disk, and they're never stored. Your location data doesn't leave your control.</p>
 
-            <div class="bg-mochi-blush rounded-3xl p-6 md:p-8 border border-pink-100">
-                <h3 class="text-lg font-bold text-cocoa-ink mb-3">Prepare your images before they leave your machine</h3>
-                <p class="text-cocoa-deep leading-relaxed mb-4">Strip EXIF, resize, and compress in one step. No account needed to start.</p>
-                <a href="/" class="inline-flex items-center gap-2 px-6 py-3 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black rounded-2xl shadow-md hover:shadow-pink-300/50 hover:-translate-y-0.5 transition-all duration-200 no-underline text-base">
-                    Try it free
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-                </a>
-            </div>
+            <GlassCTA
+            class="mt-8"
+            heading="Prepare your images before they leave your machine"
+            href="/flow?from=should-i-optimize-images-before-upload"
+            label="Try it free →"
+        >
+            Strip EXIF, resize, and compress in one step. No account needed to start.
+        </GlassCTA>
         </section>
 
         <!-- 03 -->
@@ -379,7 +380,7 @@
                         <div>
                             <p class="font-black text-cocoa-ink mb-2">{title}</p>
                             {#if i === 1}
-                            <p class="mb-3">Open <a href="https://mochify.app">mochify.app</a>, upload your files (up to 25 at a time on paid tiers, up to 3 a month on the free tier without signup), and type what you need in the prompt field. You don't need to know encoder settings or format flags. Magic Flow parses your prompt, maps intent to compression parameters, and passes them to the processing engine.</p>
+                            <p class="mb-3">Open <a href="/flow?from=should-i-optimize-images-before-upload">mochify.app</a>, upload your files (up to 25 at a time on paid tiers, up to 3 a month on the free tier without signup), and type what you need in the prompt field. You don't need to know encoder settings or format flags. Magic Flow parses your prompt, maps intent to compression parameters, and passes them to the processing engine.</p>
                             <div class="bg-blue-50 rounded-2xl border border-blue-100 p-4 text-sm text-cocoa-ink italic space-y-1">
                                 <p>"Shopify product photos, 2048px square, jpegli JPEG, under 400KB, strip EXIF"</p>
                                 <p>"WordPress blog images, 1400px wide, WebP, under 200KB, strip all metadata"</p>

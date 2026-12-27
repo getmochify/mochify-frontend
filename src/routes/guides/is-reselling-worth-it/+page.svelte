@@ -360,7 +360,7 @@
         <!-- CTA -->
         <GlassCTA
             heading="Ready to run the math on your own listings?"
-            href="/"
+            href="/flow?prompt=crop%20these%20square%2C%20convert%20to%20JPEG%2C%20keep%20under%2012MB%2C%20and%20strip%20all%20metadata&amp;from=is-reselling-worth-it"
             label="Start Optimizing Now →"
         >
             Drop this week's photos into Mochify and prompt <em>"crop these square, convert to JPEG, keep under 12MB, and strip all metadata"</em> - 3 images a month free with no signup, 25 a month with a free account.

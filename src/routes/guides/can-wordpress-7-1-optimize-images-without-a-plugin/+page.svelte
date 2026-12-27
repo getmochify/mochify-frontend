@@ -110,7 +110,7 @@
         <!-- CTA -->
         <GlassCTA
             heading="Optimize before you upload"
-            href="/"
+            href="/flow?prompt=resize%20these%20to%201600px%20wide%2C%20convert%20to%20WebP%2C%20and%20strip%20GPS%20data&amp;from=can-wordpress-7-1-optimize-images-without-a-plugin"
             label="Open mochify.app →"
         >
             With Mochify you can describe the whole job in plain English, for example: <em>"resize these to 1600px wide, convert to WebP, and strip GPS data."</em>

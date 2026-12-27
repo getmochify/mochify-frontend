@@ -43,7 +43,7 @@
         {
             n: '3',
             h: 'Export for your square platforms',
-            body: `Upload the batch at <a href="https://mochify.app">mochify.app</a> and prompt: "Smart-crop these to square, 1080px, JPEG, strip all metadata." Saliency-guided smart crop keeps the item centered instead of blind-center-cropping, which is exactly the failure mode of letterboxing tools. For big batches the <a href="https://mochify.app/solutions/bulk-ai-square-cropper">Bulk Square Cropper</a> does the same job as a dedicated tool. That output covers Depop, Mercari, and Facebook Marketplace.`
+            body: `Upload the batch at <a href="/flow?prompt=Smart-crop%20these%20to%20square%2C%201080px%2C%20JPEG%2C%20strip%20all%20metadata.&amp;from=cross-listing-marketplace-photo-requirements">mochify.app</a> and prompt: "Smart-crop these to square, 1080px, JPEG, strip all metadata." Saliency-guided smart crop keeps the item centered instead of blind-center-cropping, which is exactly the failure mode of letterboxing tools. For big batches the <a href="https://mochify.app/solutions/bulk-ai-square-cropper">Bulk Square Cropper</a> does the same job as a dedicated tool. That output covers Depop, Mercari, and Facebook Marketplace.`
         },
         {
             n: '4',
@@ -402,7 +402,7 @@
         <!-- CTA -->
         <GlassCTA
             heading="One shoot, every marketplace"
-            href="/"
+            href="/flow?from=cross-listing-marketplace-photo-requirements"
             label="Open Magic Flow →"
         >
             Three prompts per shoot batch, a few minutes total, and every marketplace gets photos shaped for its layout instead of one platform's leftovers. Upload your next batch and try <em>"smart-crop these to square, 1080px, JPEG, strip all metadata"</em> for yourself.

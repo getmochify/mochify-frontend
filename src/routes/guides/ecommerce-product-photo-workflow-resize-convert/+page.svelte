@@ -309,7 +309,7 @@
         <!-- Inline CTA -->
         <GlassCTA
             heading="Try it now - drop your product photos"
-            href="/"
+            href="/flow?from=ecommerce-product-photo-workflow-resize-convert"
             label="Open Magic Flow →"
         >
             3 images free, no account needed. Type the prompt, upload your shots, download both sizes.

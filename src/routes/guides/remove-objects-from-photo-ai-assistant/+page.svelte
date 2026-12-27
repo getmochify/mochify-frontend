@@ -859,7 +859,7 @@
 				Want to see the other things the same connection can do? The
 				<a href="https://mochify.app/mcp">MCP server page</a> lists every capability with the prompt that
 				triggers it, and plain compression and conversion work in the browser at
-				<a href="https://mochify.app">mochify.app</a> with the same in-memory handling.
+				<a href="/flow?from=remove-objects-from-photo-ai-assistant">mochify.app</a> with the same in-memory handling.
 			</p>
 		</section>
 

@@ -2,6 +2,8 @@
     import ReadProgress from '$lib/components/ReadProgress.svelte';
     import AccentTitle from '$lib/components/guide-demo/AccentTitle.svelte';
     import GlassInfoBox from '$lib/components/guide-demo/GlassInfoBox.svelte';
+    import CodeCard from '$lib/components/guide-demo/CodeCard.svelte';
+    import GlassCTA from '$lib/components/guide-demo/GlassCTA.svelte';
     import RelatedGuidesGrid from '$lib/components/guide-demo/RelatedGuidesGrid.svelte';
     import SectionHeading from '$lib/components/SectionHeading.svelte';
     import GuideSchema from '$lib/components/GuideSchema.svelte';
@@ -127,16 +129,11 @@
             <SectionHeading>The practical fallback order</SectionHeading>
             <p class="mb-4">The strongest pattern for serving product images on the web is the HTML <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">&lt;picture&gt;</code> element, which lets browsers pick the best format they can decode:</p>
 
-            <div class="rounded-2xl overflow-hidden border border-pink-100 shadow-sm mb-4">
-                <div class="bg-cocoa-ink px-5 py-3 flex items-center justify-between">
-                    <span class="text-pink-200 text-xs font-black uppercase tracking-widest">HTML</span>
-                </div>
-                <pre class="bg-cocoa-night text-mochi-strawberry text-sm p-6 overflow-x-auto leading-relaxed"><code>&lt;picture&gt;
-  &lt;source srcset="product.avif" type="image/avif"&gt;
-  &lt;source srcset="product.webp" type="image/webp"&gt;
-  &lt;img src="product.jpg" alt="Product name"&gt;
-&lt;/picture&gt;</code></pre>
-            </div>
+            <CodeCard filename="HTML" code={`<picture>
+  <source srcset="product.avif" type="image/avif">
+  <source srcset="product.webp" type="image/webp">
+  <img src="product.jpg" alt="Product name">
+</picture>`} />
 
             <p>Browsers try AVIF first, then WebP, then fall back to JPEG. This means visitors always receive the smallest file their browser can handle - with no manual decision-making per image.</p>
         </section>
@@ -158,19 +155,16 @@
 
         <section id="preparing-images" class="scroll-mt-24">
             <SectionHeading>Preparing your product images before upload</SectionHeading>
-            <p class="mb-4">Compress product photos to AVIF or WebP before uploading to your storefront, and keep JPEG fallback versions for marketplace listings and older integrations. At <a href="https://mochify.app">mochify.app</a> you can describe the task in plain English - for example, type <em>"convert to AVIF and compress for product pages"</em> - and Magic Flow handles the format conversion, compression, and EXIF stripping in one step. Files are processed without being stored, so nothing is retained after your session ends.</p>
+            <p class="mb-4">Compress product photos to AVIF or WebP before uploading to your storefront, and keep JPEG fallback versions for marketplace listings and older integrations. At <a href="/flow?prompt=convert%20to%20AVIF%20and%20compress%20for%20product%20pages&amp;from=what-image-format-should-i-use-for-product-photos">mochify.app</a> you can describe the task in plain English - for example, type <em>"convert to AVIF and compress for product pages"</em> - and Magic Flow handles the format conversion, compression, and EXIF stripping in one step. Files are processed in memory and wiped as soon as they are encoded.</p>
         </section>
 
-        <div class="bg-mochi-blush rounded-3xl p-6 md:p-8 border border-pink-100">
-            <h3 class="text-lg font-bold text-cocoa-ink mb-3">Compress product photos to AVIF or WebP in one step</h3>
-            <p class="text-cocoa-deep leading-relaxed mb-4">
-                Just type something like <em>"convert to AVIF and compress for product pages"</em> - Magic Flow handles format conversion, compression, and EXIF stripping. Files are processed in-memory and wiped after your session ends. No account required for up to 3 files.
-            </p>
-            <a href="/" class="inline-flex items-center gap-2 px-6 py-3 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black rounded-2xl shadow-md hover:shadow-pink-300/50 hover:-translate-y-0.5 transition-all duration-200 no-underline text-base">
-                Try it free
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-            </a>
-        </div>
+        <GlassCTA
+            heading="Compress product photos to AVIF or WebP in one step"
+            href="/flow?prompt=convert%20to%20AVIF%20and%20compress%20for%20product%20pages&amp;from=what-image-format-should-i-use-for-product-photos"
+            label="Convert my product photos →"
+        >
+            Just type something like <em>"convert to AVIF and compress for product pages"</em> - Magic Flow handles format conversion, compression, and EXIF stripping. Files are processed in memory and wiped as soon as they are encoded. 3 images a month free with no signup.
+        </GlassCTA>
 
         <RelatedGuidesGrid guides={related} />
 

@@ -370,7 +370,7 @@
         <!-- CTA -->
         <GlassCTA
             heading="Turn HEIF files into shareable JPEGs"
-            href="/"
+            href="/solutions/heif-to-jpg"
             label="Try it free at mochify.app →"
         >
             <a href="https://mochify.app/solutions/hif-to-jpg">Try Mochify free</a> - no signup needed for your first three conversions.

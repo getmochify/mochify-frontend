@@ -153,7 +153,7 @@
             <p class="mb-4">Hitting upload errors on every listing is a volume problem as much as a format one. If you're reselling at any real scale, see <a href="/guides/is-reselling-worth-it">our reseller ROI guide</a> for the honest math on where the time actually goes.</p>
         </section>
 
-        <GlassCTA href="/" label="Try it free">
+        <GlassCTA href="/flow?prompt=convert%20to%20JPEG%2C%201600px%2C%20quality%2085&amp;from=ebay-image-file-not-supported" label="Try it free">
             Convert HEIC, HIF, RAW, or oversized images to eBay-ready JPEG in seconds. Just describe what you need: <em>"convert to JPEG, 1600px, quality 85"</em> and Mochify handles the rest.
         </GlassCTA>
 

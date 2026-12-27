@@ -2,6 +2,8 @@
     import ReadProgress from '$lib/components/ReadProgress.svelte';
     import AccentTitle from '$lib/components/guide-demo/AccentTitle.svelte';
     import GlassInfoBox from '$lib/components/guide-demo/GlassInfoBox.svelte';
+    import CodeCard from '$lib/components/guide-demo/CodeCard.svelte';
+    import GlassCTA from '$lib/components/guide-demo/GlassCTA.svelte';
     import RelatedGuidesGrid from '$lib/components/guide-demo/RelatedGuidesGrid.svelte';
     import SectionHeading from '$lib/components/SectionHeading.svelte';
     import GuideSchema from '$lib/components/GuideSchema.svelte';
@@ -144,24 +146,18 @@
             <SectionHeading>Preload the hero image</SectionHeading>
             <p class="mb-4">Open your theme's <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">functions.php</code> (or a site-specific plugin) and add the following. Replace the URL with the path to your AVIF file in the WordPress Media Library.</p>
 
-            <div class="rounded-2xl overflow-hidden border border-pink-100 shadow-sm mb-6">
-                <div class="bg-cocoa-ink px-5 py-3 flex items-center justify-between">
-                    <span class="text-pink-200 text-xs font-black uppercase tracking-widest">functions.php</span>
-                    <span class="text-pink-300 text-xs font-mono opacity-60">PHP</span>
-                </div>
-                <pre class="bg-cocoa-night text-mochi-strawberry text-sm p-6 overflow-x-auto leading-relaxed"><code>add_action( 'wp_head', function () &#123;
-    if ( ! is_front_page() ) &#123;
+            <CodeCard filename="functions.php" code={`add_action( 'wp_head', function () {
+    if ( ! is_front_page() ) {
         return;
-    &#125;
-    echo '&lt;link
+    }
+    echo '<link
         rel="preload"
         as="image"
         href="' . esc_url( get_template_directory_uri() . '/images/hero.avif' ) . '"
         type="image/avif"
         fetchpriority="high"
-    &gt;';
-&#125;, 1 );</code></pre>
-            </div>
+    >';
+}, 1 );`} />
 
             <GlassInfoBox type="note" title="If your hero image is in the Media Library">
                 Replace <code>get_template_directory_uri() . '/images/hero.avif'</code> with the direct URL from the Media Library - for example, <code>https://example.com/wp-content/uploads/2026/04/hero.avif</code>. You can hardcode it or use <code>wp_get_attachment_url( $attachment_id )</code> if you store the ID in a theme option.
@@ -188,16 +184,14 @@
 
             <p class="mb-4">A preloaded AVIF hero typically moves LCP discovery 300–600 ms earlier. Combined with the 40–50% file-size reduction from AVIF over standard JPEG, most WordPress sites with a hero-image LCP element comfortably hit the 2.5s "Good" threshold after both changes.</p>
 
-            <div class="bg-mochi-blush rounded-3xl p-6 md:p-8 border border-pink-100 max-w-3xl">
-                <h3 class="text-lg font-bold text-cocoa-ink mb-3">Try Mochify for AVIF conversion</h3>
-                <p class="text-cocoa-deep leading-relaxed mb-4">
-                    Convert your hero image to AVIF at <a href="https://mochify.app">mochify.app</a> - no account required, processed in RAM, never stored. Download the <code class="bg-pink-50 text-pink-600 px-1.5 py-px rounded text-sm font-bold border border-pink-100">.avif</code> file and upload it directly to your WordPress Media Library.
-                </p>
-                <a href="/" class="inline-flex items-center gap-2 px-6 py-3 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black rounded-2xl shadow-md hover:shadow-pink-300/50 hover:-translate-y-0.5 transition-all duration-200 no-underline text-base">
-                    Convert to AVIF
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-                </a>
-            </div>
+            <GlassCTA
+            class="mt-8"
+            heading="Try Mochify for AVIF conversion"
+            href="/flow?prompt=convert%20to%20AVIF&amp;from=preload-avif-hero-images-wordpress-lcp"
+            label="Convert to AVIF →"
+        >
+            Convert your hero image to AVIF at <a href="/flow?prompt=convert%20to%20AVIF&amp;from=preload-avif-hero-images-wordpress-lcp">mochify.app</a> - no account required, processed in RAM, never stored. Download the <code class="bg-pink-50 text-pink-600 px-1.5 py-px rounded text-sm font-bold border border-pink-100">.avif</code> file and upload it directly to your WordPress Media Library.
+        </GlassCTA>
         </section>
 
         <RelatedGuidesGrid guides={related} />

@@ -137,7 +137,7 @@
         <!-- CTA -->
         <GlassCTA
             heading="Need format conversion for images that live outside Shopify's CDN?"
-            href="/"
+            href="/flow?from=should-my-product-images-be-avif-or-webp-in-2026"
             label="Try Mochify free →"
         >
             Compare visual quality side by side at <a href="/comparison">mochify.app/comparison</a>.

@@ -240,7 +240,7 @@
             </div>
 
             <div class="bg-mochi-blush rounded-2xl border border-pink-100 p-5 my-6 text-base">
-                <strong>Try it now:</strong> Drop your SVG into <a href="https://mochify.app" class="text-mochi-pink-deep font-bold hover:underline">Mochify</a> and use Magic Flow - type "convert SVG to WebP with transparent background" and it handles the rest. No account, no plugin, no file retention.
+                <strong>Try it now:</strong> Drop your SVG into <a href="/flow?prompt=convert%20SVG%20to%20WebP%20with%20transparent%20background&amp;from=svg-conversion-guide-vector-vs-raster" class="text-mochi-pink-deep font-bold hover:underline">Mochify</a> and use Magic Flow - type "convert SVG to WebP with transparent background" and it handles the rest. No account, no plugin, no file retention.
             </div>
         </section>
 
@@ -290,7 +290,7 @@
             <p class="mb-4">Many enterprise CMSs, DAMs, and LMS platforms either treat SVG as unsafe or don't generate correct thumbnails from vector files. Teams end up using PNG anyway for consistent previews - better to pre-convert with control over output quality than to let the platform rasterize badly.</p>
 
             <div class="bg-mochi-blush rounded-2xl border border-pink-100 p-5 my-6 text-base">
-                <strong>Quick convert:</strong> Use Magic Flow on <a href="https://mochify.app" class="text-mochi-pink-deep font-bold hover:underline">Mochify</a> - type "convert SVG logos to PNG at 2x for email" and get back clean, compressed files instantly. No files stored after processing.
+                <strong>Quick convert:</strong> Use Magic Flow on <a href="/flow?prompt=convert%20SVG%20logos%20to%20PNG%20at%202x%20for%20email&amp;from=svg-conversion-guide-vector-vs-raster" class="text-mochi-pink-deep font-bold hover:underline">Mochify</a> - type "convert SVG logos to PNG at 2x for email" and get back clean, compressed files instantly. No files stored after processing.
             </div>
         </section>
 
@@ -396,7 +396,7 @@
             <p class="mb-4"><strong>For JPEG XL:</strong> It's technically impressive - strong compression, lossless and near-lossless modes, full transparency - and Chrome 155, Firefox 158 and Safari now decode it. Use it for internal asset archives and developer pipelines, and on the web as the first source in a picture element with a WebP or AVIF fallback for Edge and older installs.</p>
 
             <div class="bg-mochi-blush rounded-2xl border border-pink-100 p-5 my-6 text-base">
-                <strong>Convert your SVGs:</strong> <a href="https://mochify.app" class="text-mochi-pink-deep font-bold hover:underline">Mochify supports all three formats</a> - SVG to WebP, SVG to AVIF, and SVG to JPEG XL. Processed in memory, discarded after download. No account required on the free tier.
+                <strong>Convert your SVGs:</strong> <a href="/flow?from=svg-conversion-guide-vector-vs-raster" class="text-mochi-pink-deep font-bold hover:underline">Mochify supports all three formats</a> - SVG to WebP, SVG to AVIF, and SVG to JPEG XL. Processed in memory, discarded after download. No account required on the free tier.
             </div>
         </section>
 
@@ -524,7 +524,7 @@
         <div class="bg-gradient-to-br from-mochi-blush to-mochi-bg rounded-3xl border border-pink-100 p-8 text-center">
             <h3 class="text-xl font-bold text-cocoa-ink mb-2">Convert your SVGs in seconds</h3>
             <p class="text-cocoa-deep text-base mb-5">WebP, AVIF, PNG, or JPEG XL - describe the output you want, Mochify handles the rest. No account needed on the free tier. No files stored after download.</p>
-            <a href="https://mochify.app" class="inline-block bg-mochi-pink hover:bg-mochi-pink-deep text-white rounded-xl px-7 py-3 font-black text-base transition-colors no-underline">
+            <a href="/flow?from=svg-conversion-guide-vector-vs-raster" class="inline-block bg-mochi-pink hover:bg-mochi-pink-deep text-white rounded-xl px-7 py-3 font-black text-base transition-colors no-underline">
                 Convert SVG now at mochify.app →
             </a>
         </div>

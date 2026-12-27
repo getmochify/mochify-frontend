@@ -234,7 +234,7 @@
             <!-- CTA -->
             <div class="bg-mochi-blush rounded-3xl border border-pink-100 p-8">
                 <p class="text-cocoa-deep leading-relaxed mb-6">Compress now - keep journaling forever. Drag your journal photos into Mochify and type <em>"convert to WebP at 80% quality, strip EXIF data"</em>. In-memory processing, zero retention, no account required.</p>
-                <a href="https://mochify.app" class="inline-block bg-gradient-to-br from-mochi-pink-light to-mochi-pink text-white font-black text-sm rounded-2xl px-6 py-3 shadow-[0_4px_16px_rgba(240,98,146,0.3)] hover:shadow-[0_6px_24px_rgba(240,98,146,0.45)] hover:-translate-y-0.5 transition-all no-underline">
+                <a href="/flow?prompt=convert%20to%20WebP%20at%2080%25%20quality%2C%20strip%20EXIF%20data&amp;from=do-journaling-apps-compress-images" class="inline-block bg-gradient-to-br from-mochi-pink-light to-mochi-pink text-white font-black text-sm rounded-2xl px-6 py-3 shadow-[0_4px_16px_rgba(240,98,146,0.3)] hover:shadow-[0_6px_24px_rgba(240,98,146,0.45)] hover:-translate-y-0.5 transition-all no-underline">
                     Try it free at mochify.app
                 </a>
             </div>

@@ -864,7 +864,7 @@
 
 		<GlassCTA
 			heading="Got a folder of mismatched product shots to square up?"
-			href="https://mochify.app"
+			href="/flow?prompt=square%20crop%20these%20to%201000px&amp;from=batch-crop-photos-to-square"
 			label="Open Mochify →"
 		>
 			Drop them into Mochify and prompt <em>"square crop these to 1000px"</em> to get every file cropped

@@ -264,7 +264,7 @@
                     PDFs are <strong>not</strong> processed on your machine. They travel to <code class={inlineCode}>api.mochify.app</code> over HTTPS exactly like images do, are processed in RAM, and are wiped immediately with no disk writes of the source and no logs containing file data. That is zero-retention, not "never leaves your laptop." The local CLI and local MCP server stay zero-retention end-to-end (no pickup store on the return), while the hosted MCP server holds only the <em>output</em> behind a short-lived download URL on <code class={inlineCode}>files.mochify.app</code> (a five-minute TTL) so the agent can fetch it; the original is still discarded immediately either way. For the full mechanics, see <a href="/guides/how-the-mochify-mcp-server-works">How the Mochify MCP Server Works</a> and <a href="/guides/why-we-relaxed-zero-retention-for-mcp">why we adjusted zero-retention for MCP</a>.
                 </GlassInfoBox>
             </div>
-            <p class="text-base text-cocoa-milk mt-5 mb-0">Because MCP and API access are included on every tier, including Free, you can wire this into an agent without a paid plan to start. Point your agent at <a href="/">Mochify</a> and you are running.</p>
+            <p class="text-base text-cocoa-milk mt-5 mb-0">Because MCP and API access are included on every tier, including Free, you can wire this into an agent without a paid plan to start. Point your agent at <a href="/mcp">Mochify</a> and you are running.</p>
         </section>
 
         <section id="privacy-and-compliance" class="scroll-mt-24">
@@ -340,7 +340,7 @@
                     </tbody>
                 </table>
             </GuideTable>
-            <p>Mochify's PDF utility covers the extract and split operations here (PDF pages out as PNG, JPEG, or WebP; multi-page files split into single-page PDFs), driven by Magic Flow prompts like <em>"extract page 3 as WebP"</em> or <em>"split this into pages."</em> Try it at <a href="/">mochify.app</a>.</p>
+            <p>Mochify's PDF utility covers the extract and split operations here (PDF pages out as PNG, JPEG, or WebP; multi-page files split into single-page PDFs), driven by Magic Flow prompts like <em>"extract page 3 as WebP"</em> or <em>"split this into pages."</em> Try it at <a href="/flow?from=extract-images-from-pdf-agent-workflows">mochify.app</a>.</p>
         </section>
 
         <!-- FAQ -->
@@ -366,7 +366,7 @@
         <!-- CTA -->
         <GlassCTA
             heading="Wiring PDFs into an agent?"
-            href="/"
+            href="/mcp"
             label="Try it free at mochify.app →"
         >
             Point it at Mochify's PDF utility, describe the job in plain English, and get back file paths and metadata - the page images and split PDFs never touch your model context.

@@ -1,6 +1,8 @@
 <script>
     import ReadProgress from '$lib/components/ReadProgress.svelte';
     import GlassInfoBox from '$lib/components/guide-demo/GlassInfoBox.svelte';
+    import CodeCard from '$lib/components/guide-demo/CodeCard.svelte';
+    import GlassCTA from '$lib/components/guide-demo/GlassCTA.svelte';
     import RelatedGuidesGrid from '$lib/components/guide-demo/RelatedGuidesGrid.svelte';
     import SectionHeading from '$lib/components/SectionHeading.svelte';
     import GuideSchema from '$lib/components/GuideSchema.svelte';
@@ -111,23 +113,11 @@
             <p class="mb-4">Both hints push your LCP image up the queue, but they fix different problems.</p>
             <p class="mb-4"><code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">fetchpriority="high"</code> tells the browser to download this image before other same-priority resources. It does not change <em>when</em> the browser discovers the image - only how urgently it fetches it once it does.</p>
 
-            <div class="rounded-2xl overflow-hidden border border-pink-100 shadow-sm mb-6">
-                <div class="bg-cocoa-ink px-5 py-3 flex items-center justify-between">
-                    <span class="text-pink-200 text-xs font-black uppercase tracking-widest">Image in HTML</span>
-                    <span class="text-pink-300 text-xs font-mono opacity-60">HTML</span>
-                </div>
-                <pre class="bg-cocoa-night text-mochi-strawberry text-sm p-6 overflow-x-auto leading-relaxed"><code>&lt;img src="hero.avif" alt="..." fetchpriority="high" width="1200" height="675" /&gt;</code></pre>
-            </div>
+            <CodeCard filename="Image in HTML" code={`<img src="hero.avif" alt="..." fetchpriority="high" width="1200" height="675" />`} />
 
             <p class="mb-4"><code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">rel="preload"</code> moves discovery to the <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">&lt;head&gt;</code>, so the browser sees the image request before it has even parsed the <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">&lt;body&gt;</code>. It is the right tool when an image would otherwise sit behind a request chain - for example, a CSS <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">background-image</code> that the browser cannot discover until the stylesheet has downloaded and been parsed.</p>
 
-            <div class="rounded-2xl overflow-hidden border border-pink-100 shadow-sm mb-6">
-                <div class="bg-cocoa-ink px-5 py-3 flex items-center justify-between">
-                    <span class="text-pink-200 text-xs font-black uppercase tracking-widest">Late-discovered image</span>
-                    <span class="text-pink-300 text-xs font-mono opacity-60">HTML</span>
-                </div>
-                <pre class="bg-cocoa-night text-mochi-strawberry text-sm p-6 overflow-x-auto leading-relaxed"><code>&lt;link rel="preload" as="image" href="hero.avif" /&gt;</code></pre>
-            </div>
+            <CodeCard filename="Late-discovered image" code={`<link rel="preload" as="image" href="hero.avif" />`} />
         </section>
 
         <section id="which-one-to-use" class="scroll-mt-24">
@@ -135,18 +125,12 @@
             <p class="mb-4"><strong>Your LCP is an <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">&lt;img&gt;</code> tag directly in the HTML.</strong> The browser finds it during HTML parsing. Add <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">fetchpriority="high"</code> to the <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">&lt;img&gt;</code> element. You do not need a preload hint - the browser has already discovered the image.</p>
             <p class="mb-4"><strong>Your LCP is a CSS <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">background-image</code> or injected by JavaScript.</strong> The browser cannot see it until the CSS or JavaScript has loaded. Use <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">&lt;link rel="preload" as="image"&gt;</code> in the <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">&lt;head&gt;</code> to pull the fetch forward, and add <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">fetchpriority="high"</code> to that preload link to give it maximum priority.</p>
 
-            <div class="rounded-2xl overflow-hidden border border-pink-100 shadow-sm mb-6">
-                <div class="bg-cocoa-ink px-5 py-3 flex items-center justify-between">
-                    <span class="text-pink-200 text-xs font-black uppercase tracking-widest">Preload + priority</span>
-                    <span class="text-pink-300 text-xs font-mono opacity-60">HTML</span>
-                </div>
-                <pre class="bg-cocoa-night text-mochi-strawberry text-sm p-6 overflow-x-auto leading-relaxed"><code>&lt;link
+            <CodeCard filename="Preload + priority" code={`<link
   rel="preload"
   as="image"
   href="/hero.avif"
   fetchpriority="high"
-/&gt;</code></pre>
-            </div>
+/>`} />
 
             <p class="mb-4">Google's LCP guidance targets a 2.5-second threshold for a "good" score at the 75th percentile. For a hero image, a late-discovered fetch can add a second or more of resource load delay - often the single biggest gain available once you have already compressed the file.</p>
         </section>
@@ -160,16 +144,13 @@
             </GlassInfoBox>
         </section>
 
-        <div class="bg-mochi-blush rounded-3xl p-6 md:p-8 border border-pink-100 max-w-3xl">
-            <h3 class="text-lg font-bold text-cocoa-ink mb-3">Make either hint count</h3>
-            <p class="text-cocoa-deep leading-relaxed mb-4">
-                Get the image small enough that the priority hint actually moves your LCP. Use <a href="https://mochify.app">mochify.app</a> to compress and convert your hero image to AVIF or WebP before wiring up the hints - try prompting <em>"convert to AVIF and optimize for a 1200px hero slot"</em> to get a web-ready file in seconds.
-            </p>
-            <a href="/" class="inline-flex items-center gap-2 px-6 py-3 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black rounded-2xl shadow-md hover:shadow-pink-300/50 hover:-translate-y-0.5 transition-all duration-200 no-underline text-base">
-                Try it free
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-            </a>
-        </div>
+        <GlassCTA
+            heading="Make either hint count"
+            href="/flow?prompt=convert%20to%20AVIF%20and%20optimize%20for%20a%201200px%20hero%20slot&amp;from=fetchpriority-vs-preload-lcp-image"
+            label="Try it free →"
+        >
+            Get the image small enough that the priority hint actually moves your LCP. Use <a href="/flow?prompt=convert%20to%20AVIF%20and%20optimize%20for%20a%201200px%20hero%20slot&amp;from=fetchpriority-vs-preload-lcp-image">mochify.app</a> to compress and convert your hero image to AVIF or WebP before wiring up the hints - try prompting <em>"convert to AVIF and optimize for a 1200px hero slot"</em> to get a web-ready file in seconds.
+        </GlassCTA>
 
         <RelatedGuidesGrid guides={related} />
 

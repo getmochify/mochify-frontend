@@ -732,9 +732,9 @@
 
 		<GlassFAQs items={faqItems} />
 
-		<GlassCTA href="/" label="Try it free">
+		<GlassCTA href="/flow?prompt=convert%20these%20to%20JPEG%20XL%20for%20the%20web%2C%20max%201600px%20wide&amp;from=jpeg-xl-chrome-support" label="Try it free">
 			Ready to add JPEG XL above your AVIF and WebP sources? Convert a batch at <a
-				href="https://mochify.app">mochify.app</a
+				href="/flow?prompt=convert%20these%20to%20JPEG%20XL%20for%20the%20web%2C%20max%201600px%20wide&amp;from=jpeg-xl-chrome-support">mochify.app</a
 			>
 			and prompt <em>"convert these to JPEG XL for the web, max 1600px wide"</em>. You get a JXL
 			variant of every image, ready to drop into your picture element.

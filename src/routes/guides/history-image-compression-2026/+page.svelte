@@ -251,7 +251,7 @@
 
         <GlassCTA
             heading="Ready to compress with zero retention?"
-            href="/"
+            href="/flow?from=history-image-compression-2026"
             label="Start Compressing Now"
         >
             Try Mochify's image compressor - in-memory processing, no disk storage, support for JPEG (jpegli), WebP, AVIF, HEIC, and JPEG XL.

@@ -355,7 +355,7 @@ mochify -p "compress for web, convert PNGs to AVIF, strip EXIF" ./src/assets/*.p
         <!-- CTA -->
         <GlassCTA
             heading="Compress images without leaving Claude Code"
-            href="/"
+            href="/mcp"
             label="Try it free at mochify.app →"
         >
             Install the <code class={inlineCode}>mochify</code> binary, register <code class={inlineCode}>mochify serve</code> as your local MCP server, and describe what you want in plain English, for example <em>"convert to AVIF, max 1600px wide"</em>.

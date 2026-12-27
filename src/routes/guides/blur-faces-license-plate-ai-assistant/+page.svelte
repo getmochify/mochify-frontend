@@ -767,7 +767,7 @@
 			</p>
 			<p class="mb-4">
 				Ready to try it on a real listing? Connect the server, attach the photo, and ask. If you
-				would rather start with plain compression and conversion, <a href="https://mochify.app"
+				would rather start with plain compression and conversion, <a href="/flow?from=blur-faces-license-plate-ai-assistant"
 					>mochify.app</a
 				> does that in the browser with the same in-memory handling.
 			</p>

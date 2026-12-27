@@ -823,7 +823,7 @@ time cjpeg -quality 85 input.png > output_mozjpeg.jpg</pre>
                 Theory and benchmarks are useful, but your specific content behaves differently from test datasets. Pick one representative image and compress it with jpegli to see the quality-per-byte improvement for yourself.
             </p>
 
-            <a href="https://mochify.app" class="relative z-10 inline-flex items-center gap-3 px-8 py-4 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black text-lg rounded-2xl shadow-lg hover:shadow-pink-300/50 hover:-translate-y-1 transition-all duration-300 no-underline">
+            <a href="/solutions/jpegli-compressor" class="relative z-10 inline-flex items-center gap-3 px-8 py-4 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black text-lg rounded-2xl shadow-lg hover:shadow-pink-300/50 hover:-translate-y-1 transition-all duration-300 no-underline">
                 <span>Compress a JPEG with Mochify (Jpegli)</span>
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
             </a>

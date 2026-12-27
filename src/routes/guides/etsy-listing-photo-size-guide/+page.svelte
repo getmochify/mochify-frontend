@@ -330,7 +330,7 @@
                     {
                         n: '2',
                         h: 'Upload the batch and describe the result',
-                        body: 'Upload at <a href="https://mochify.app">mochify.app</a> and prompt: "Smart-crop these to 2000x2000 square, JPEG, under 1MB each, strip all metadata." Magic Flow parses the prompt and the C++ engine executes it: saliency-guided smart crop keeps the product centered, and jpegli encoding spends the byte budget where your product detail is.'
+                        body: 'Upload at <a href="/flow?prompt=smart-crop%20these%20to%202000x2000%20square%2C%20JPEG%2C%20under%201MB%20each%2C%20strip%20all%20metadata&amp;from=etsy-listing-photo-size-guide">mochify.app</a> and prompt: "Smart-crop these to 2000x2000 square, JPEG, under 1MB each, strip all metadata." Magic Flow parses the prompt and the C++ engine executes it: saliency-guided smart crop keeps the product centered, and jpegli encoding spends the byte budget where your product detail is.'
                     },
                     {
                         n: '3',
@@ -364,7 +364,7 @@
         <!-- Inline CTA -->
         <GlassCTA
             heading="A shop's worth of photos, one prompt"
-            href="/"
+            href="/flow?prompt=smart-crop%20these%20to%202000x2000%20square%2C%20JPEG%2C%20under%201MB%20each%2C%20strip%20all%20metadata&amp;from=etsy-listing-photo-size-guide"
             label="Open Magic Flow →"
         >
             Upload your originals and try <em>"smart-crop these to 2000x2000 square, JPEG, under 1MB each, strip all metadata"</em> - every listing lands sharp, on-spec, and ready for all three of Etsy's crops.

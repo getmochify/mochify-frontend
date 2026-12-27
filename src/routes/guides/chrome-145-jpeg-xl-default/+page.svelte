@@ -163,7 +163,7 @@
                 The Chrome release notes at <code>developer.chrome.com/release-notes</code> are the authoritative source. That is what happened in Chrome 155: the release notes list "JPEG XL decoding support (image/jxl) in blink" with no <code>chrome://flags</code> reference, and Google's blog post explains the Rust decoder and the security reasoning behind it.
             </GlassInfoBox>
 
-            <p class="mb-4">Mochify compresses and converts images to AVIF, WebP, and JPEG with privacy-first, zero-retention processing - no files stored, no data retained. Try it free at <a href="https://mochify.app">mochify.app</a>.</p>
+            <p class="mb-4">Mochify compresses and converts images to AVIF, WebP, and JPEG with privacy-first, zero-retention processing - no files stored, no data retained. Try it free at <a href="/flow?from=chrome-145-jpeg-xl-default">mochify.app</a>.</p>
 
             <p class="mb-4">Off the web, the calculation changes: for screenshots you keep rather than serve, <a href="/guides/jxl-vs-png-for-screenshots">lossless JXL is already the better archive format</a>.</p>
         </section>

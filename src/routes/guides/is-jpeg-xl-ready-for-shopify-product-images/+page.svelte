@@ -3,6 +3,7 @@
     import AccentTitle from '$lib/components/guide-demo/AccentTitle.svelte';
     import GlassInfoBox from '$lib/components/guide-demo/GlassInfoBox.svelte';
     import GuideTable from '$lib/components/guide-demo/GuideTable.svelte';
+    import GlassCTA from '$lib/components/guide-demo/GlassCTA.svelte';
     import RelatedGuidesGrid from '$lib/components/guide-demo/RelatedGuidesGrid.svelte';
     import SectionHeading from '$lib/components/SectionHeading.svelte';
     import GuideSchema from '$lib/components/GuideSchema.svelte';
@@ -194,23 +195,20 @@
         <section id="when-to-use-jxl" class="scroll-mt-24">
             <SectionHeading>When to use JXL (and how)</SectionHeading>
             <p class="mb-4">Use JPEG XL now for one thing on Shopify: archiving original product photo masters before conversion. Chrome has shipped JXL as a default-on feature, so the browser side is settled; what you are waiting for is Shopify adding the format to its upload list. Our guide to <a href="https://mochify.app/guides/jpeg-xl-chrome-support">JPEG XL in Chrome and what changes now</a> has the dated browser table and the by-stack advice.</p>
-            <p class="mb-4">For pre-conversion archives, Mochify supports JXL as both an input and output format. You can type a plain-English prompt like <em>"convert to JPEG XL and strip EXIF data for archiving"</em> into Magic Flow at <a href="https://mochify.app">mochify.app</a>, and it will handle the batch without retaining your data. When you are ready to prepare those images for Shopify, convert the same archive to AVIF or WebP in one step.</p>
+            <p class="mb-4">For pre-conversion archives, Mochify supports JXL as both an input and output format. You can type a plain-English prompt like <em>"convert to JPEG XL and strip EXIF data for archiving"</em> into Magic Flow at <a href="/flow?prompt=convert%20to%20JPEG%20XL%20and%20strip%20EXIF%20data%20for%20archiving&amp;from=is-jpeg-xl-ready-for-shopify-product-images">mochify.app</a>, and it will handle the batch without retaining your data. When you are ready to prepare those images for Shopify, convert the same archive to AVIF or WebP in one step.</p>
 
             <GlassInfoBox type="tip" title="The right workflow for Shopify right now">
                 Upload AVIF to Shopify for best compression. Keep a JPEG or high-quality WebP as fallback for any legacy integrations. Revisit JXL for live delivery once Chrome enables it without a flag.
             </GlassInfoBox>
         </section>
 
-        <div class="bg-mochi-blush rounded-3xl p-6 md:p-8 border border-pink-100">
-            <h3 class="text-lg font-bold text-cocoa-ink mb-3">For live Shopify delivery today, use AVIF</h3>
-            <p class="text-cocoa-deep leading-relaxed mb-4">
-                Type <em>"convert my product images to AVIF with a WebP fallback and strip all metadata"</em> into Magic Flow and Mochify handles the batch - no account, no plugins, no data retention.
-            </p>
-            <a href="/" class="inline-flex items-center gap-2 px-6 py-3 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black rounded-2xl shadow-md hover:shadow-pink-300/50 hover:-translate-y-0.5 transition-all duration-200 no-underline text-base">
-                Try it free
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-            </a>
-        </div>
+        <GlassCTA
+            heading="For live Shopify delivery today, use AVIF"
+            href="/flow?prompt=convert%20my%20product%20images%20to%20AVIF%20with%20a%20WebP%20fallback%20and%20strip%20all%20metadata&amp;from=is-jpeg-xl-ready-for-shopify-product-images"
+            label="Try it free →"
+        >
+            Type <em>"convert my product images to AVIF with a WebP fallback and strip all metadata"</em> into Magic Flow and Mochify handles the batch - no account, no plugins, no data retention.
+        </GlassCTA>
 
         <RelatedGuidesGrid guides={related} />
 

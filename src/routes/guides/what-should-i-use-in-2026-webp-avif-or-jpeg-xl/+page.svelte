@@ -3,6 +3,8 @@
     import AccentTitle from '$lib/components/guide-demo/AccentTitle.svelte';
     import GlassInfoBox from '$lib/components/guide-demo/GlassInfoBox.svelte';
     import GuideTable from '$lib/components/guide-demo/GuideTable.svelte';
+    import CodeCard from '$lib/components/guide-demo/CodeCard.svelte';
+    import GlassCTA from '$lib/components/guide-demo/GlassCTA.svelte';
     import RelatedGuidesGrid from '$lib/components/guide-demo/RelatedGuidesGrid.svelte';
     import SectionHeading from '$lib/components/SectionHeading.svelte';
     import GuideSchema from '$lib/components/GuideSchema.svelte';
@@ -121,17 +123,11 @@
 
         <p>A reliable <code class="bg-pink-50 text-mochi-pink px-2 py-px rounded font-mono text-base">&lt;picture&gt;</code> element covers all three in a sensible order:</p>
 
-        <div class="rounded-2xl overflow-hidden border border-pink-100 shadow-sm">
-            <div class="bg-cocoa-ink px-5 py-3 flex items-center justify-between">
-                <span class="text-pink-200 text-xs font-black uppercase tracking-widest">HTML</span>
-                <span class="text-pink-300 text-xs font-mono opacity-60">picture element</span>
-            </div>
-            <pre class="bg-cocoa-night text-mochi-strawberry text-sm p-6 overflow-x-auto leading-relaxed"><code>&lt;picture&gt;
-  &lt;source srcset="image.avif" type="image/avif"&gt;
-  &lt;source srcset="image.webp" type="image/webp"&gt;
-  &lt;img src="image.jpg" alt="..."&gt;
-&lt;/picture&gt;</code></pre>
-        </div>
+        <CodeCard filename="HTML" code={`<picture>
+  <source srcset="image.avif" type="image/avif">
+  <source srcset="image.webp" type="image/webp">
+  <img src="image.jpg" alt="...">
+</picture>`} />
 
         <section id="browser-support-2026" class="scroll-mt-24">
             <SectionHeading>2026 browser support at a glance</SectionHeading>
@@ -195,16 +191,13 @@
             </GlassInfoBox>
         </section>
 
-        <div class="bg-mochi-blush rounded-3xl p-6 md:p-8 border border-pink-100">
-            <h3 class="text-lg font-bold text-cocoa-ink mb-3">Try Mochify for free</h3>
-            <p class="text-cocoa-deep leading-relaxed mb-4">
-                Upload your images and preview file sizes side by side before downloading. Mochify is zero-retention - no files stored, no data retained. Try it at <a href="https://mochify.app">mochify.app</a>.
-            </p>
-            <a href="/" class="inline-flex items-center gap-2 px-6 py-3 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black rounded-2xl shadow-md hover:shadow-pink-300/50 hover:-translate-y-0.5 transition-all duration-200 no-underline text-base">
-                Try it free
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-            </a>
-        </div>
+        <GlassCTA
+            heading="Try Mochify for free"
+            href="/flow?from=what-should-i-use-in-2026-webp-avif-or-jpeg-xl"
+            label="Try it free →"
+        >
+            Upload your images and preview file sizes side by side before downloading. Mochify is zero-retention - no files stored, no data retained. Try it at <a href="/flow?from=what-should-i-use-in-2026-webp-avif-or-jpeg-xl">mochify.app</a>.
+        </GlassCTA>
 
         <RelatedGuidesGrid guides={related} />
 

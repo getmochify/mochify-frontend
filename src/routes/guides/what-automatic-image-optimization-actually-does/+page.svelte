@@ -281,7 +281,7 @@
                 <li><strong>Automate it or you will stop doing it.</strong> A standard you apply by hand on busy days is not a standard. The pipeline has to be one action, or zero. Our guide to <a href="/guides/convert-website-images-to-webp-and-avif">converting a website's images to WebP and AVIF and keeping them converted</a> is that pipeline written down: one command for the library you have, and a twelve-line script for everything that arrives after.</li>
             </ol>
             <p class="mb-4">That last principle is where AI earns its place in an image workflow, and it is the difference between 2026 tooling and the settings-panel era: you describe the outcome once, in plain language, and the same instruction runs on every batch, every day, identically.</p>
-            <p class="mb-4"><strong>See what your current images could look like: <a href="/">run a free comparison at mochify.app</a>.</strong></p>
+            <p class="mb-4"><strong>See what your current images could look like: <a href="/flow?from=what-automatic-image-optimization-actually-does">run a free comparison at mochify.app</a>.</strong></p>
         </section>
 
         <!-- 06 -->
@@ -326,7 +326,7 @@
                 Your images travel to <code>api.mochify.app</code> over HTTPS, are processed in RAM, and are wiped immediately after encoding: no disk writes, no logs containing file data, zero retention. Taking control of your pipeline should not mean handing your originals to a service that keeps them.
             </GlassInfoBox>
 
-            <p class="mb-4"><strong>Build your pipeline once and stop re-doing it: <a href="/">start free at mochify.app</a> - no signup for your first files.</strong></p>
+            <p class="mb-4"><strong>Build your pipeline once and stop re-doing it: <a href="/flow?from=what-automatic-image-optimization-actually-does">start free at mochify.app</a> - no signup for your first files.</strong></p>
         </section>
 
         <!-- 07 -->
@@ -385,7 +385,7 @@
         <!-- Final CTA -->
         <GlassCTA
             heading="Close the gap instead of leaving it open"
-            href="/"
+            href="/flow?prompt=resize%20to%202000px%20on%20the%20long%20edge%2C%20convert%20to%20WebP%2C%20and%20strip%20location%20data&amp;from=what-automatic-image-optimization-actually-does"
             label="Open mochify.app →"
         >
             See what your own images look like with the gap closed instead of left open: drop a batch into Mochify and prompt <em>"resize to 2000px on the long edge, convert to WebP, and strip location data"</em>, then compare it to what the platform default would have shipped.

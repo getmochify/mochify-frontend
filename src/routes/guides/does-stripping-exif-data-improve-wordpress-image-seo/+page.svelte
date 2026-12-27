@@ -103,7 +103,7 @@
         <!-- CTA -->
         <GlassCTA
             heading="Compress and strip metadata in one step"
-            href="/"
+            href="/flow?from=does-stripping-exif-data-improve-wordpress-image-seo"
             label="Open mochify.app →"
         >
             Describe what you want in plain English and Magic Flow handles the rest.

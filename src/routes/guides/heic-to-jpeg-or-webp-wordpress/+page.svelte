@@ -153,7 +153,7 @@
             <p class="mb-4">Convert your iPhone photos before they reach WordPress at <a href="/heic-to-jpeg">mochify.app/heic-to-jpeg</a>.</p>
         </section>
 
-        <GlassCTA href="/" label="Try it free">
+        <GlassCTA href="/flow?prompt=convert%20to%20WebP%2C%20max%201200px%2C%20strip%20EXIF&amp;from=heic-to-jpeg-or-webp-wordpress" label="Try it free">
             Upload your HEIC files and convert to JPEG or WebP in seconds. Just describe what you need, <em>"convert to WebP, max 1200px, strip EXIF"</em>, and Mochify handles the rest. Free to try, no signup required for your first three images.
         </GlassCTA>
 

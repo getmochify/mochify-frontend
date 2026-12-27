@@ -346,7 +346,7 @@
         <!-- CTA -->
         <GlassCTA
             heading="Hit a size wall today?"
-            href="/"
+            href="/flow?prompt=resize%20to%202000px%2C%20convert%20to%20JPEG%2C%20keep%20under%2010MB&amp;from=photo-file-too-large-to-upload"
             label="Start Optimizing Now →"
         >
             Drop the file into Mochify and prompt <em>"resize to 2000px, convert to JPEG, keep under 10MB"</em> - 3 images a month free with no signup, 20MB per file on the Free tier.

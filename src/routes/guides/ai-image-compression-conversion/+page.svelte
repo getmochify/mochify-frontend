@@ -406,7 +406,7 @@
             <p class="text-cocoa-deep text-lg max-w-lg mx-auto relative z-10 mb-8 leading-relaxed">
                 Drop a batch into Mochify and just say what you want: <em>"make these product photos web-ready, convert to AVIF with a fallback, max 1600px, under 120 KB each."</em>
             </p>
-            <a href="/" class="relative z-10 inline-flex items-center gap-3 px-8 py-4 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black text-lg rounded-2xl shadow-lg hover:shadow-pink-300/50 hover:-translate-y-1 transition-all duration-300 no-underline">
+            <a href="/flow?prompt=make%20these%20product%20photos%20web-ready%2C%20convert%20to%20AVIF%20with%20a%20fallback%2C%20max%201600px%2C%20under%20120%20KB%20each&amp;from=ai-image-compression-conversion" class="relative z-10 inline-flex items-center gap-3 px-8 py-4 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black text-lg rounded-2xl shadow-lg hover:shadow-pink-300/50 hover:-translate-y-1 transition-all duration-300 no-underline">
                 <span>Try it free at mochify.app</span>
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
             </a>

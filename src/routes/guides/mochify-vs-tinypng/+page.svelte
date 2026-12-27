@@ -355,7 +355,7 @@
                     <span class="shrink-0 w-8 h-8 rounded-full bg-mochi-pink text-white font-black text-sm flex items-center justify-center mt-0.5">3</span>
                     <div class="min-w-0 flex-1">
                         <strong class="block text-cocoa-ink text-lg mb-1.5">Run the same files through Mochify</strong>
-                        <p class="text-base m-0">At <a href="https://mochify.app">mochify.app</a>, prompt: "Compress these for the web, keep visible quality, strip all metadata." Compare sizes and quality side by side; our <a href="https://mochify.app/comparison">quality comparison tool</a> shows the before/after at pixel level.</p>
+                        <p class="text-base m-0">At <a href="/flow?prompt=compress%20these%20for%20the%20web%2C%20keep%20visible%20quality%2C%20strip%20all%20metadata&amp;from=mochify-vs-tinypng">mochify.app</a>, prompt: "Compress these for the web, keep visible quality, strip all metadata." Compare sizes and quality side by side; our <a href="https://mochify.app/comparison">quality comparison tool</a> shows the before/after at pixel level.</p>
                     </div>
                 </li>
                 <li class="flex gap-4 items-start">
@@ -375,7 +375,7 @@
         <!-- CTA -->
         <GlassCTA
             heading="The five-minute test beats any comparison table"
-            href="/"
+            href="/flow?prompt=compress%20these%20for%20the%20web%2C%20keep%20visible%20quality%2C%20strip%20all%20metadata&amp;from=mochify-vs-tinypng"
             label="Try it free at mochify.app →"
         >
             Upload the same batch to both tools, prompt <em>"compress these for the web, keep visible quality, strip all metadata"</em>, and let your own images settle it.

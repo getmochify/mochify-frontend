@@ -907,7 +907,7 @@
 				describe them as never leaving it; that is true only of Mochify's in-browser video tools.
 			</p>
 			<p class="mb-0">
-				Ready to deliver? Convert a HIF batch now at <a href="https://mochify.app">mochify.app</a>.
+				Ready to deliver? Convert a HIF batch now at <a href="/solutions/hif-to-jpg">mochify.app</a>.
 			</p>
 		</section>
 
@@ -972,7 +972,7 @@
 
 		<GlassFAQs items={faqItems} />
 
-		<GlassCTA href="/" label="Try it free">
+		<GlassCTA href="/flow?prompt=convert%20these%20to%20JPEG%2C%203000px%20on%20the%20long%20edge%2C%20strip%20the%20location%20data&amp;from=should-i-shoot-heif-or-jpeg-mirrorless-camera" label="Try it free">
 			Deliver JPEGs your gallery and lab will take: drop a batch of HIF files on Mochify and prompt <em
 				>"convert these to JPEG, 3000px on the long edge, strip the location data"</em
 			>. A standard-range JPEG, encoded with jpegli, processed in memory and wiped immediately after

@@ -247,7 +247,7 @@
             <p>When an agent handles this, the window collapses to <strong class="text-cocoa-ink">under 60 seconds for a 25-image batch at Pro tier</strong>. You configure the agent's instruction set once, and it fires automatically every time a new export lands. You get a notification when the files are ready. Nothing else required.</p>
 
             <GlassInfoBox type="tip" title="Ready to try Mochify's MCP server?">
-                Connect at <a href="/" class="text-mochi-pink-deep underline">mochify.app</a>. MCP access is included on all tiers.
+                Connect at <a href="/mcp" class="text-mochi-pink-deep underline">mochify.app</a>. MCP access is included on all tiers.
             </GlassInfoBox>
         </section>
 
@@ -346,7 +346,7 @@ dispatch trigger mochify-agent --param folder="$FOLDER_PATH"</code></pre>
             <GlassCTA
                 class="mt-6"
                 heading="Process your own batch right now"
-                href="/"
+                href="/flow?from=ai-agent-workflow-automation-photographers"
                 label="Try Mochify free →"
             >
                 No setup required. Drag, describe, download.
@@ -412,7 +412,7 @@ strip GPS and device metadata, 2,400px long edge, JPEG"</code></pre>
         <!-- Final CTA -->
         <GlassCTA
             heading="Set up your agent workflow today"
-            href="/"
+            href="/mcp"
             label="Get started at mochify.app →"
         >
             Connect Mochify's MCP server, available on all plans, no developer paywall.

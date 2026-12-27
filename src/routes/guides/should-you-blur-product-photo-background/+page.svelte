@@ -180,7 +180,7 @@
 				If you like the background as it is, the
 				<a href="/solutions/compress-product-photos">Product Photo Compressor</a> softens it only
 				slightly, to save space rather than to change the look. In Magic Flow, you could type:
-				<a href="/flow?prompt=smart%20compress%20and%20resize%20to%201600px%20as%20jpg">
+				<a href="/flow?prompt=smart%20compress%20and%20resize%20to%201600px%20as%20jpg&amp;from=should-you-blur-product-photo-background">
 					"smart compress and resize to 1600px as jpg"
 				</a>. Check straps and clasps afterward, since thin parts can be mistaken for background.
 			</p>

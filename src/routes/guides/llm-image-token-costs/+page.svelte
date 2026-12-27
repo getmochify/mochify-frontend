@@ -251,7 +251,7 @@
         <!-- CTA -->
         <GlassCTA
             heading="Keep image bytes out of your context window"
-            href="/"
+            href="/mcp"
             label="Try it free at mochify.app →"
         >
             Mochify's local MCP server returns file paths, not binary, so a compression step costs a handful of tokens instead of thousands. Just describe the job - for example <em>"compress the PNGs in ./screenshots to WebP and return the paths"</em>.

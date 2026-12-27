@@ -843,7 +843,7 @@
 		</section>
 		<GlassFAQs items={faqItems} />
 
-		<GlassCTA href="/" label="Try it free">
+		<GlassCTA href="/flow?prompt=convert%20these%20screenshots%20to%20lossless%20WebP&amp;from=lossless-image-formats" label="Try it free">
 			Not sure which side of the line an image falls on? Drop it on Mochify and say what you want in
 			plain English, for example <em>"convert these screenshots to lossless WebP"</em> or
 			<em>"make this photo web-ready, keep it under 300 KB"</em>. The default is a single

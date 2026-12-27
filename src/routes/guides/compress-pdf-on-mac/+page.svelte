@@ -704,7 +704,7 @@
 
 		<GlassFAQs items={faqItems} />
 
-		<GlassCTA href="/" label="Try it free">
+		<GlassCTA href="/flow?prompt=Compress%20this%20PDF&amp;from=compress-pdf-on-mac" label="Try it free">
 			Try it on your largest PDF at <a href="https://mochify.app/flow">mochify.app/flow</a>.
 		</GlassCTA>
 

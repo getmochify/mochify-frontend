@@ -64,7 +64,7 @@
 		},
 		{
 			title: 'Work one image at a time',
-			html: `<p>The extension works on the image you right-clicked. For a folder of files, drop them into the web app at <a href="https://mochify.app">mochify.app</a> and describe the result once.</p>`
+			html: `<p>The extension works on the image you right-clicked. For a folder of files, drop them into the web app at <a href="/flow?from=save-image-as-type-alternative">mochify.app</a> and describe the result once.</p>`
 		},
 		{
 			title: 'Know what it costs',
@@ -636,11 +636,11 @@
 
 		<GlassCTA
 			heading="Got an image in the wrong format right now?"
-			href="https://mochify.app"
+			href="/flow?prompt=convert%20these%20to%20JPG%20and%20make%20the%20background%20white&amp;from=save-image-as-type-alternative"
 			label="Open Mochify →"
 		>
 			Right-click it, choose Mochify, then Convert to. For a whole folder, drop the files at
-			<a href="https://mochify.app">mochify.app</a> and say what you need, for example
+			<a href="/flow?prompt=convert%20these%20to%20JPG%20and%20make%20the%20background%20white&amp;from=save-image-as-type-alternative">mochify.app</a> and say what you need, for example
 			<em>"convert these to JPG and make the background white"</em>. Images are processed in memory
 			and wiped immediately, with nothing retained.
 		</GlassCTA>

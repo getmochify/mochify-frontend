@@ -262,7 +262,7 @@
                 <div class="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-pink-100 rounded-full blur-3xl opacity-50 group-hover:opacity-70 transition-opacity"></div>
                 <h3 class="text-[1.75rem] font-bold text-cocoa-ink relative z-10 mb-3">Process your first batch for free</h3>
                 <p class="text-cocoa-deep max-w-md mx-auto relative z-10 mb-6">No account needed. Drag your HIF or HEIF files, describe your output in plain English, download gallery-ready JPEGs in seconds.</p>
-                <a href="/" class="relative z-10 inline-flex items-center gap-3 px-7 py-3.5 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black rounded-2xl shadow-lg hover:-translate-y-0.5 transition-all no-underline">
+                <a href="/flow?from=heif-to-jpeg-workflow-photographers-guide" class="relative z-10 inline-flex items-center gap-3 px-7 py-3.5 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black rounded-2xl shadow-lg hover:-translate-y-0.5 transition-all no-underline">
                     Try Mochify free →
                 </a>
             </div>
@@ -425,7 +425,7 @@
                 <div class="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-pink-100 rounded-full blur-3xl opacity-50 group-hover:opacity-70 transition-opacity"></div>
                 <h3 class="text-[1.75rem] font-bold text-cocoa-ink relative z-10 mb-3">Try Mochify free - no account needed</h3>
                 <p class="text-cocoa-deep max-w-md mx-auto relative z-10 mb-6">Process your first files instantly. No signup, no data retained.</p>
-                <a href="/" class="relative z-10 inline-flex items-center gap-3 px-7 py-3.5 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black rounded-2xl shadow-lg hover:-translate-y-0.5 transition-all no-underline">
+                <a href="/flow?from=heif-to-jpeg-workflow-photographers-guide" class="relative z-10 inline-flex items-center gap-3 px-7 py-3.5 bg-mochi-pink hover:bg-mochi-pink-deep text-white font-black rounded-2xl shadow-lg hover:-translate-y-0.5 transition-all no-underline">
                     Start at mochify.app →
                 </a>
             </div>

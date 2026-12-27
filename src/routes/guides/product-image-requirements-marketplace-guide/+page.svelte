@@ -314,7 +314,7 @@
                     <span class="shrink-0 w-8 h-8 rounded-full bg-mochi-pink text-white font-black text-sm flex items-center justify-center mt-0.5">1</span>
                     <div class="min-w-0 flex-1">
                         <strong class="block text-cocoa-ink text-lg mb-1.5">Describe what you need</strong>
-                        <p class="text-base m-0">Open <a href="https://mochify.app">mochify.app</a> and type the task in plain English. Magic Flow interprets the intent and applies the right combination of resize, format conversion, and compression settings. For marketplace prep, prompts like these work directly:</p>
+                        <p class="text-base m-0">Open <a href="/flow?from=product-image-requirements-marketplace-guide">mochify.app</a> and type the task in plain English. Magic Flow interprets the intent and applies the right combination of resize, format conversion, and compression settings. For marketplace prep, prompts like these work directly:</p>
                         <ul class="list-disc pl-6 space-y-2 my-4 text-base">
                             <li><strong>"Resize to 2000x2000 JPEG, keep quality high"</strong> (Etsy primary images)</li>
                             <li><strong>"Convert to JPEG, max 1600px on longest side, compress for web"</strong> (Amazon MAIN images)</li>
@@ -384,10 +384,10 @@
         <!-- CTA -->
         <GlassCTA
             heading="Prep once, sell everywhere"
-            href="/"
+            href="/flow?from=product-image-requirements-marketplace-guide"
             label="Try it free at mochify.app →"
         >
-            Once your images are at the right spec, they upload cleanly to any platform in this guide - no per-platform re-editing required. <a href="https://mochify.app">Optimize your marketplace images at mochify.app</a>.
+            Once your images are at the right spec, they upload cleanly to any platform in this guide - no per-platform re-editing required. <a href="/flow?from=product-image-requirements-marketplace-guide">Optimize your marketplace images at mochify.app</a>.
         </GlassCTA>
 
         <RelatedGuidesGrid guides={related} />

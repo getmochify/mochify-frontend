@@ -151,7 +151,7 @@
         <!-- CTA -->
         <GlassCTA
             heading="Pre-convert HEIF to gallery-ready JPEG free"
-            href="/"
+            href="/flow?from=does-heif-heic-work-with-client-galleries"
             label="Try it free at mochify.app →"
         >
             Just describe what you need - Magic Flow handles the rest. No account needed for your first 3 files.

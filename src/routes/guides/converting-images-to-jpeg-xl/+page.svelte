@@ -535,7 +535,7 @@
             </div>
         </section>
 
-        <GlassCTA href="/" label="Try it free">
+        <GlassCTA href="/flow?prompt=batch%20convert%20to%20JXL%20and%20compress%20for%20web&amp;from=converting-images-to-jpeg-xl" label="Try it free">
             Ready to convert your images to JPEG XL? Drop your files at <strong class="text-cocoa-ink">mochify.app</strong> and describe what you need in plain English - something like <em>"convert these to JPEG XL for archival, keep full quality"</em> or <em>"batch convert to JXL and compress for web."</em> No settings panel, no plugins, no signup required for up to 3 files.
         </GlassCTA>
 
