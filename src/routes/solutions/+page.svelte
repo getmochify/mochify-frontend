@@ -104,6 +104,10 @@
                     links: [{ href: '/solutions/enlarge-product-photos', label: 'Enlarge Product Photos' }]
                 },
                 {
+                    text: 'A photo or screenshot that looks blocky after being sent or re-saved: {0}.',
+                    links: [{ href: '/solutions/remove-jpeg-artifacts', label: 'Remove JPEG Artifacts' }]
+                },
+                {
                     text: 'The location and camera details stored in a photo: {0} to look, {1} to clean a batch.',
                     links: [
                         { href: '/solutions/exif-viewer', label: 'EXIF Viewer' },

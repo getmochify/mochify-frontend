@@ -413,6 +413,18 @@ export const imageTools: SolutionTool[] = [
 		category: 'Compress and edit'
 	},
 	{
+		name: 'Remove JPEG Artifacts',
+		slug: 'solutions/remove-jpeg-artifacts',
+		short: 'Fix blocky, over-compressed images',
+		desc: 'Clean up blocks and speckles in WhatsApp photos, screenshots and low-quality JPEGs, and keep the original size.',
+		iconPaths: [
+			'M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z'
+		],
+		keywords:
+			'jpeg jpg artifacts artefacts remover fix compressed blocky pixelated mosquito noise whatsapp restore clean denoise',
+		category: 'Compress and edit'
+	},
+	{
 		name: 'EXIF Remover',
 		slug: 'solutions/exif-remover',
 		short: 'Strip location and camera data',

@@ -581,6 +581,12 @@ export const cards = [
 		alt: 'Mochify product photo enlarger'
 	},
 	{
+		path: '/solutions/remove-jpeg-artifacts',
+		eyebrow: 'TOOL',
+		title: 'Remove JPEG Artifacts - Free, Same Size',
+		alt: 'Mochify JPEG artifact remover'
+	},
+	{
 		path: '/solutions/ebay-image-converter',
 		eyebrow: 'TOOL',
 		title: 'eBay Image Resizer and Converter - 1600px JPEG',

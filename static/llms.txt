@@ -137,7 +137,7 @@ POST /v1/squish -- compress and/or convert a single image (raw bytes body)
 Query parameters:
 - type (default: jpg) -- jpg | png | webp | avif | jxl
 - width, height -- target dimensions in pixels; 0 or omitted = unconstrained; aspect ratio preserved unless smartCrop is set; a size larger than the source is ignored unless upscale is set
-- upscale (default: false) -- enlarge a small image with an on-server AI model, up to 2x; alone it doubles the size, with width/height it lands on the size asked for; input up to about 2 megapixels (larger: 413 when enlarging is needed); available on all plans, normal cost; X-Mochify-Upscale reports `2x` or `not-needed`
+- upscale (default: false) -- enlarge a small image with an on-server AI model, up to 2x; alone it doubles the size, with width/height it lands on the size asked for; input up to about 2 megapixels (larger: 413 when enlarging is needed); available on all plans, normal cost; `upscale=clean` instead removes JPEG blocks and ringing and returns the image at its original dimensions (same model and limit; for visibly compressed images, as it can soften fine texture in good ones); X-Mochify-Upscale reports `2x`, `clean` or `not-needed`
 - quality (1-100, default: auto) -- with smartCompress it is the quality of the SUBJECT (smartCompress never lowers it); JXL maps linearly (70 is roughly distance 3.0). quality=100 is the best LOSSY setting, not lossless -- use the lossless parameter for that
 - smartCompress (default: false) -- saliency-guided background softening: the subject is left untouched and encoded at `quality`, while the background is lightly low-passed so it costs fewer bytes (roughly 15-40% smaller depending on format and how much of the frame is background). A visible trade: the background comes out slightly softer. Skipped when there is no clear subject, the subject fills the frame, the background was removed, HDR is being carried, or lossless is set -- see X-Mochify-SmartCompress
 - smartCrop / crop (default: false) -- saliency-guided crop centered on subject; requires width and height
@@ -172,7 +172,7 @@ Response headers:
 - X-Mochify-Saliency -- subject coverage 0.000-1.000, the mean of the saliency mask (smartCompress only)
 - X-Mochify-SmartCompress -- smartCompress only. `background` = the background was softened; `skipped:no-subject`, `skipped:subject-fills-frame`, `skipped:background-removed`, `skipped:hdr` or `skipped:lossless` = the pixels were left alone, and why. One value for a multi-variant ZIP
 - X-Mochify-Quality -- the quality the returned bytes were encoded at (smartCompress or targetBytes)
-- X-Mochify-Upscale -- only present when upscale was set. `2x` (enlarged, then resized to the size asked for) or `not-needed` (it already had the pixels)
+- X-Mochify-Upscale -- only present when upscale was set. `2x` (enlarged, then resized to the size asked for), `clean` (artifacts removed at the same size) or `not-needed` (it already had the pixels)
 - X-Mochify-BgRemoved -- true when background was removed
 - X-Mochify-HDR -- only present when hdr was requested. Three values: `true` (the emitted file carries headroom the source captured), `generated` (headroom Mochify synthesized), `false` (the output carries none). Report these apart -- see section 11
 - X-Mochify-Target -- only present when targetBytes was set. `hit` (the returned bytes are at or under the ceiling) or `floor` (the levers ran out first; this is the smallest output that could honestly be produced). A `floor` response is a 200 carrying a real, usable image -- it is otherwise indistinguishable from success, so check it. For a multi-variant ZIP, `hit` means every entry fits
@@ -502,6 +502,7 @@ Images can also go the other way -- attach images and ask for a PDF:
 - JPEG compression without changing format: [jpegli JPEG compressor](https://mochify.app/solutions/jpegli-compressor) -- re-encodes JPEGs with jpegli at quality 85; output stays standard JPEG.
 - SDR to HDR: [SDR to HDR converter](https://mochify.app/solutions/sdr-to-hdr) -- synthesizes an Ultra HDR gain map for an ordinary photo; see section 11.
 - Upscaling: [enlarge product photos](https://mochify.app/solutions/enlarge-product-photos) -- enlarges photos up to 2x with a model on Mochify's servers, or to a 1,000px or 1,600px long edge; input up to about 2 megapixels; output JPG.
+- Artifact removal: [remove JPEG artifacts](https://mochify.app/solutions/remove-jpeg-artifacts) -- cleans blocks, ringing and mosquito noise out of compressed images (WhatsApp and social re-saves, screenshots, low-quality JPEGs) at the original dimensions, or enlarged 2x; restoration model on Mochify's servers, not generative AI; input up to about 2 megapixels; output JPG, PNG or WebP. Does not fix camera blur.
 - Marketplace pages: [eBay image converter](https://mochify.app/solutions/ebay-image-converter), [eBay seller](https://mochify.app/ebay-seller), [Vinted seller](https://mochify.app/vinted-seller).
 
 ## 9. MCP server and CLI

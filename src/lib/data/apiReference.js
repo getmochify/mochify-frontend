@@ -141,8 +141,8 @@ export const squishParams = [
 		name: 'upscale',
 		default: 'false',
 		description:
-			'Enlarge a small image, up to 2x, with an AI model on our own servers. On its own it doubles the size; with <code>width</code>, <code>height</code> or <code>sizes</code> it lands on the size you ask for, never past 2x the source. Available on every plan at the normal cost. Accepts <code>1</code> or <code>true</code>.',
-		more: 'Without it, a size larger than the source is ignored and the image keeps its own size. Takes images up to about 2 megapixels, measured after <code>region</code>; a larger one is a <code>413</code> unless the size you asked for needed no enlarging. Cleans up JPEG artifacts as it goes, but cannot bring back detail that is not there: very small lettering stays unreadable. HDR is dropped. Check <code>X-Mochify-Upscale</code>: <code>2x</code> or <code>not-needed</code>. The model is <a href="https://github.com/Phhofm/models/releases/tag/2xNomosUni_span_multijpg" target="_blank" rel="noopener noreferrer">2xNomosUni_span_multijpg</a> by Philip Hofmann, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.'
+			'Enlarge a small image, up to 2x, with an AI model on our own servers. On its own it doubles the size; with <code>width</code>, <code>height</code> or <code>sizes</code> it lands on the size you ask for, never past 2x the source. Available on every plan at the normal cost. Accepts <code>1</code> or <code>true</code>, or <code>clean</code> to remove JPEG artifacts and keep the original size.',
+		more: 'Without it, a size larger than the source is ignored and the image keeps its own size. Takes images up to about 2 megapixels, measured after <code>region</code>; a larger one is a <code>413</code> unless the size you asked for needed no enlarging. Cleans up JPEG artifacts as it goes, but cannot bring back detail that is not there: very small lettering stays unreadable. HDR is dropped. <code>clean</code> runs the same model and returns the image at its own dimensions; <code>width</code> and <code>height</code> can then only shrink it, and the megapixel limit always applies. Use it on visibly compressed images, as it can soften fine texture in good ones. Check <code>X-Mochify-Upscale</code>: <code>2x</code>, <code>clean</code> or <code>not-needed</code>. The model is <a href="https://github.com/Phhofm/models/releases/tag/2xNomosUni_span_multijpg" target="_blank" rel="noopener noreferrer">2xNomosUni_span_multijpg</a> by Philip Hofmann, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.'
 	},
 	{
 		name: 'quality',
@@ -369,7 +369,7 @@ export const squishResponse = [
 	{
 		name: 'X-Mochify-Upscale',
 		description:
-			'Sent when <code>upscale</code> was set. <code>2x</code>: the image was enlarged, then resized to the size you asked for. <code>not-needed</code>: it already had the pixels.'
+			'Sent when <code>upscale</code> was set. <code>2x</code>: the image was enlarged, then resized to the size you asked for. <code>clean</code>: JPEG artifacts were removed at the same size. <code>not-needed</code>: it already had the pixels.'
 	},
 	{
 		name: 'X-Mochify-Crop',

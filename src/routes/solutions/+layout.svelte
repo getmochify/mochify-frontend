@@ -37,6 +37,7 @@
         'extract-audio-from-video': 'Extract Audio from Video',
         'ebay-image-converter': 'eBay Image Resizer and Converter',
         'enlarge-product-photos': 'Enlarge Product Photos',
+        'remove-jpeg-artifacts': 'Remove JPEG Artifacts',
         'bulk-ai-square-cropper': 'Bulk Square Cropper',
         'sdr-to-hdr': 'SDR to HDR',
         'reduce-image-size-in-kb': 'Reduce Image Size in KB',

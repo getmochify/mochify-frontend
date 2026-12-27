@@ -218,8 +218,14 @@
 					Enlarging helps most when a photo is sharp but small. If it is out of focus, very
 					compressed, or needs to show a serial number, hallmark or fabric texture, retake it if you
 					can. Check small text and logos at full size before you list, because an enlarged photo
-					can get tiny letters slightly wrong. On Etsy, use an enlarged photo as an extra: most
-					listings also need one photo that no AI tool has edited.
+					can get tiny letters slightly wrong. If the photo is the right size but looks blocky,
+					<a
+						href="/solutions/remove-jpeg-artifacts"
+						class="font-black text-mochi-pink transition-colors hover:text-mochi-pink-deep"
+					>
+						remove the JPEG artifacts
+					</a> instead. On Etsy, use an enlarged photo as an extra: most listings also need one photo
+					that no AI tool has edited.
 				</p>
 			</div>
 		</div>
@@ -238,7 +244,7 @@
 	<section class="mx-auto mt-16 max-w-4xl">
 		<p class="mb-4 text-xs font-black tracking-widest text-cocoa-milk uppercase">Also available</p>
 		<div class="grid gap-4 sm:grid-cols-3">
-			{#each [['/solutions/ebay-image-converter', 'eBay Image Resizer', 'Large photos down to 1600px JPEGs'], ['/solutions/bulk-ai-square-cropper', 'Bulk Square Cropper', 'Square listing photos, centered on the item'], ['/vinted-seller', 'Vinted seller tools', 'Photos ready for a Vinted listing']] as [href, name, desc] (href)}
+			{#each [['/solutions/ebay-image-converter', 'eBay Image Resizer', 'Large photos down to 1600px JPEGs'], ['/solutions/bulk-ai-square-cropper', 'Bulk Square Cropper', 'Square listing photos, centered on the item'], ['/solutions/remove-jpeg-artifacts', 'Remove JPEG Artifacts', 'Fix blocky photos and keep their size']] as [href, name, desc] (href)}
 				<a
 					{href}
 					class="group rounded-2xl border border-pink-50 bg-white px-5 py-4 no-underline shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
