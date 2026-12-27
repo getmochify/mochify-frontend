@@ -178,10 +178,11 @@
 			<SectionHeading>Smaller files without a visible blur</SectionHeading>
 			<p class="mb-4">
 				If you like the background as it is, the
-				<a href="/solutions/compress-product-photos">Product Photo Compressor</a> softens it only slightly,
-				to save space rather than to change the look. In Magic Flow, you could type: "smart compress and
-				resize to 1600px as jpg". Check straps and clasps afterward, since thin parts can be mistaken
-				for background.
+				<a href="/solutions/compress-product-photos">Product Photo Compressor</a> softens it only
+				slightly, to save space rather than to change the look. In Magic Flow, you could type:
+				<a href="/flow?prompt=smart%20compress%20and%20resize%20to%201600px%20as%20jpg">
+					"smart compress and resize to 1600px as jpg"
+				</a>. Check straps and clasps afterward, since thin parts can be mistaken for background.
 			</p>
 		</section>
 
