@@ -80,6 +80,7 @@ export async function GET() {
 		'/mcp',
 		'/solutions/sdr-to-hdr',
 		'/guides',
+		'/guides/should-you-blur-product-photo-background',
 		'/guides/convert-website-images-to-webp-and-avif',
 		'/guides/html-picture-tag',
 		'/guides/css-background-image-webp-fallback',

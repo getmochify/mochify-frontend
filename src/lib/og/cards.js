@@ -110,6 +110,11 @@ export const cards = [
 	},
 	{ path: '/guides', eyebrow: 'GUIDES', title: 'Image Optimization Guides' },
 	{
+		path: '/guides/should-you-blur-product-photo-background',
+		eyebrow: 'GUIDE',
+		title: 'Should You Blur the Background in Product Photos?'
+	},
+	{
 		path: '/guides/why-did-my-upload-fail',
 		eyebrow: 'GUIDE',
 		title: 'Why Did My Upload Fail? Every Mochify Error, Explained'

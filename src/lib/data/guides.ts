@@ -17,6 +17,15 @@ export type Guide = {
 
 export const guides: Guide[] = [
 	{
+		title: 'Should You Blur the Background in Product Photos?',
+		description:
+			'Blur the background when one product sits in a busy setting. Skip it on white main images. What the research says, and what it does to file size.',
+		url: '/guides/should-you-blur-product-photo-background',
+		category: 'Quick Guides',
+		readTime: '3 min read',
+		date: 'December 27, 2026'
+	},
+	{
 		title: 'How to Reduce Photo File Size on iPhone: The Fast Way and the Free Built-In Way',
 		description:
 			"Reduce photo file size on iPhone, free: compress a photo to 1MB in seconds in Safari, or use Preview's Export slider on iOS 26 and later. No app needed.",

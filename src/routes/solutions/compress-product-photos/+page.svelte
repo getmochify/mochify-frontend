@@ -203,7 +203,10 @@
 					detail takes up space. On a plain white or already blurred background there is little to
 					soften, so the saving comes from the
 					<a href="/guides/jpegli-shopify-product-images" class={linkClass}>jpegli encoder</a>
-					instead.
+					instead. If you want a blur people can see, read
+					<a href="/guides/should-you-blur-product-photo-background" class={linkClass}>
+						when to blur the background
+					</a>.
 				</p>
 			</div>
 			<div class="space-y-4">
