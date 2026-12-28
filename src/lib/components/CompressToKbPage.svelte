@@ -3,6 +3,7 @@
 	import FaqAccordion from '$lib/components/FaqAccordion.svelte';
 	import KbSizeLinks from '$lib/components/KbSizeLinks.svelte';
 	import { faqSchema, type FaqItem } from '$lib/faq';
+	import type { Snippet } from 'svelte';
 	import type { KbSize } from '$lib/data/compressToKb';
 
 	// One template for every "Compress Image to N KB" page. The pages differ
@@ -10,7 +11,8 @@
 	// 50 KB page (handoff 2026-11-17-compress-to-kb-tool-pages-framework,
 	// section 6) with the per-size values swapped in, and its product
 	// statements are ledger-checked, so reword them only through content-ops.
-	let { size }: { size: KbSize } = $props();
+	// `comparison` is an extra section for one size only, after the results table.
+	let { size, comparison }: { size: KbSize; comparison?: Snippet } = $props();
 
 	const n = $derived(`${size.kb}KB`);
 	const bytes = $derived(size.kb * 1000);
@@ -172,6 +174,8 @@
 		<p class="leading-relaxed text-cocoa-deep">{size.look}</p>
 	</section>
 
+	{@render comparison?.()}
+
 	<section class="mx-auto mt-16 max-w-4xl space-y-4">
 		<h2 class="text-2xl font-bold text-cocoa-ink">
 			Resizing an image to {n}: will the width and height change?
@@ -237,7 +241,7 @@
 		</p>
 		<pre
 			class="overflow-x-auto rounded-2xl bg-[#2F2320] p-5 text-sm leading-relaxed text-[#F6EDE8]"><code
-				>curl -X POST "https://api.mochify.app/v1/squish?type=jpg&amp;targetBytes={bytes}{bytes <= 100_000 ? '&optimizeForWeb=1' : ''}" \
+				>curl -X POST "https://api.mochify.app/v1/squish?type=jpg&amp;targetBytes={bytes}" \
   -H "Authorization: Bearer $MOCHIFY_KEY" \
   --data-binary @photo.heic \
   -o photo-{size.kb}kb.jpg</code
