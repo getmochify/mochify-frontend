@@ -597,7 +597,8 @@ export const guides: Guide[] = [
 		url: '/guides/ai-image-compression-natural-language-2026',
 		category: 'AI & Automation',
 		readTime: '8 min read',
-		date: 'March 8, 2026'
+		date: 'March 8, 2026',
+		lastUpdated: 'December 28, 2026'
 	},
 	{
 		title: 'How to Use Mochify via MCP: AI Agent Image Compression (2026)',

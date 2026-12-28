@@ -25,7 +25,7 @@
 		category: 'AI & Automation',
 		readTime: '8 min read',
 		date: 'March 8, 2026',
-		lastUpdated: 'December 24, 2026'
+		lastUpdated: 'December 28, 2026'
 	};
 
 	const keywords =
@@ -245,7 +245,7 @@
 		url={pageUrl}
 		description={metadata.description}
 		datePublished="2026-03-08"
-		dateModified="2026-12-24"
+		dateModified="2026-12-28"
 		article={{
 			about: [
 				'AI image compression',
@@ -402,14 +402,19 @@
 
 			<h3 class="mt-8 mb-3">When your photo goes to another company</h3>
 			<p class="mb-4">
-				Making a background or a new image sends only your words to Google's image model. Mochify
-				cuts out your product on its own servers and places it on the result.
+				Making a new image from text sends only your words to Google's image model. For a
+				background, Mochify first asks if it can send your photo to Google, and you choose. <strong>
+					Keep product exact
+				</strong>
+				sends only your words: Mochify cuts out your product on its own servers and places it on the
+				result. <strong>Allow and blend</strong> sends your photo too, so Google's model can match the
+				light and shadows.
 			</p>
 			<p class="mb-4">
-				Three requests need an AI model to see the photo itself. Blending a product into a scene
-				with matching light, and editing what is in the picture, both use Google. Extending a photo
-				uses a model that runs on Cloudflare. Mochify asks you first, and nothing is sent or charged
-				until you agree. You can change your answer in your dashboard.
+				Two other requests need an AI model to see the photo. Editing what is in the picture uses
+				Google. Extending a photo uses a model that runs on Cloudflare. Mochify asks you first, and
+				nothing is sent or charged until you agree. It remembers your answer, and you can change it
+				in your dashboard.
 			</p>
 			<GlassInfoBox type="warning" title="Selling something?">
 				Don't use an AI edit to change the item's color, condition or shape. Some marketplaces also
