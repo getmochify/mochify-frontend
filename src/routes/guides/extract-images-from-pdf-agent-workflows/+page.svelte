@@ -15,7 +15,7 @@
         category: "AI & Automation",
         readTime: "12 min read",
         date: "June 16, 2026",
-        lastUpdated: "December 26, 2026"
+        lastUpdated: "December 28, 2026"
     };
 
     const inlineCode = "bg-pink-50 text-pink-600 px-1.5 py-0.5 rounded text-sm font-bold border border-pink-100";
@@ -83,7 +83,7 @@
         "url": "https://mochify.app/guides/extract-images-from-pdf-agent-workflows",
         "image": "https://mochify.app/og/guides-extract-images-from-pdf-agent-workflows.png",
         "datePublished": "2026-06-16T12:00:00+00:00",
-        "dateModified": "2026-12-26T12:00:00+00:00",
+        "dateModified": "2026-12-28T12:00:00+00:00",
         "inLanguage": "en",
         "author": {
             "@type": "Organization",
@@ -132,7 +132,7 @@
         url="https://mochify.app/guides/extract-images-from-pdf-agent-workflows"
         description={metadata.description}
         datePublished="2026-06-16"
-        dateModified="2026-12-26"
+        dateModified="2026-12-28"
     />
 </svelte:head>
 
@@ -179,7 +179,7 @@
         <section id="how-to-extract-images-from-a-pdf" class="scroll-mt-24">
             <SectionHeading>How to extract images from a PDF</SectionHeading>
             <p>When you <strong class="text-cocoa-ink">extract images from PDF</strong> pages there are two genuinely different operations hiding under one phrase, and picking the wrong one is the most common mistake we see. You either pull <em>embedded</em> image objects straight out of the file, or you <em>render</em> the whole page to a new raster image. They produce different results and fail in different ways.</p>
-            <p><strong class="text-cocoa-ink">Embedded image extraction</strong> reads the PDF's internal object table and exports the original image streams, preserving the source format and resolution. This is the right call when a document contains a photo or a figure you want to reuse at its native quality, and tools like Poppler's <code class={inlineCode}>pdfimages</code> or PyMuPDF's <code class={inlineCode}>get_images</code>/<code class={inlineCode}>extract_image</code> are built for exactly this. The catch: it only sees objects that exist as discrete images. A text-only page, a vector chart, or a page that is itself one giant scanned bitmap will not give you the clean "logo.png" you were hoping for. To do this by hand for a single file, <a href="https://mochify.app/solutions/extract-images-from-pdf">extract the images from a PDF in your browser</a>, free up to 10 pages.</p>
+            <p><strong class="text-cocoa-ink">Embedded image extraction</strong> reads the PDF's internal object table and exports the original image streams, preserving the source format and resolution. This is the right call when a document contains a photo or a figure you want to reuse at its native quality, and tools like Poppler's <code class={inlineCode}>pdfimages</code> or PyMuPDF's <code class={inlineCode}>get_images</code>/<code class={inlineCode}>extract_image</code> are built for exactly this. The catch: it only sees objects that exist as discrete images. A text-only page, a vector chart, or a page that is itself one giant scanned bitmap will not give you the clean "logo.png" you were hoping for. To do this by hand for a single file, <a href="https://mochify.app/solutions/extract-images-from-pdf">extract the images from a PDF</a> online, free up to 10 pages.</p>
             <p><strong class="text-cocoa-ink">Page rendering</strong> runs the page's full drawing model (text, vectors, images, fonts, transparency) and composites it into a bitmap at a resolution you choose. This is what you want for previews, thumbnails, and feeding a page to a vision model. The single most important parameter is DPI. Renderers commonly default to roughly 72 DPI, which is fine for a tiny thumbnail and visibly blurry for anything else. As a rule of thumb, set 150 DPI for legible on-screen page images, 300 DPI when the output may be printed, and only reach for 600 DPI for fine line art or archival work. Higher DPI is not free: file size and render time climb with it, and you cannot recover detail by upscaling a low-DPI render after the fact, so set the resolution at the initial rasterisation step, not in post.</p>
             <p>A second rule of thumb worth internalising: rendering quality is not only about DPI. Anti-aliasing, font hinting, and color-space handling all affect whether small text and thin lines come out crisp or jagged, which is why a mature rendering engine matters more than a high number in the DPI field.</p>
             <p>So the decision is: do you need the <em>asset that was placed on the page</em> (extract embedded) or <em>what the page looks like</em> (render)? Agent pipelines almost always want the second, because they are producing previews and model inputs rather than harvesting original artwork.</p>

@@ -14,7 +14,7 @@
         category: "Image Formats",
         readTime: "17 min read",
         datePublished: "August 6, 2026",
-        lastUpdated: "December 24, 2026"
+        lastUpdated: "December 28, 2026"
     };
 
     const toc = [
@@ -59,7 +59,7 @@
         url="https://mochify.app/guides/product-image-requirements-marketplace-guide"
         description={metadata.description}
         datePublished="2026-08-06"
-        dateModified="2026-12-24"
+        dateModified="2026-12-28"
         article={{
             about: ['Amazon image requirements', 'Shopify product images', 'Etsy image requirements', 'eBay photo requirements', 'WooCommerce image sizes', 'product photography'],
             keywords:
@@ -144,7 +144,7 @@
                 <li>Fill roughly 85% of the image area</li>
                 <li>Contain no added text, logos, watermarks, borders, color blocks, or inset images</li>
             </ul>
-            <p>Additional images (the other slots beyond MAIN) have far more flexibility - lifestyle shots, context, multiple angles, packaging, and scale references are all fine.</p>
+            <p>Additional images (the other slots beyond MAIN) have far more flexibility - lifestyle shots, context, multiple angles, packaging, and scale references are all fine. If the setting is busy, see <a href="https://mochify.app/guides/should-you-blur-product-photo-background">whether to blur the background in product photos</a>.</p>
             <p><strong>How many images:</strong> Amazon recommends at least six images and one video per product. The current Seller Central UI typically shows up to nine image slots. No hard maximum is documented.</p>
             <p><strong>Common errors:</strong> A listing gets suppressed when the MAIN image background fails the pure-white check. Images smaller than 500 pixels won't upload cleanly; images between 500 and 1,000 pixels upload but disable zoom.</p>
         </section>

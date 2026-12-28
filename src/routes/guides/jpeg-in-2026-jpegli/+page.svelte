@@ -12,7 +12,7 @@
         category: "Image Optimization",
         readTime: "20 min read",
         date: "February 09, 2026",
-        lastUpdated: "November 9, 2026"
+        lastUpdated: "December 28, 2026"
     };
 
     const related = [
@@ -88,7 +88,7 @@
         ],
         "image": "https://mochify.app/og/guides-jpeg-in-2026-jpegli.png",
         "datePublished": "2026-02-09T12:00:00+00:00",
-        "dateModified": "2026-11-09T12:00:00+00:00"
+        "dateModified": "2026-12-28T12:00:00+00:00"
         }
     </script>
     <script type="application/ld+json">
@@ -192,7 +192,7 @@
         url="https://mochify.app/guides/jpeg-in-2026-jpegli"
         description="Jpegli vs MozJPEG and libjpeg-turbo: how much smaller Google's jpegli makes a JPEG at the same quality, where MozJPEG still holds, and when to switch."
         datePublished="2026-02-09"
-        dateModified="2026-11-09"
+        dateModified="2026-12-28"
     />
 </svelte:head>
 
@@ -635,7 +635,7 @@
                 <div>
                     <h3 class="text-xl font-bold text-cocoa-ink mb-3">Step 4: Measure Visual Quality</h3>
                     
-                    <p class="mb-3"><strong>Subjective (best):</strong> Open all three versions side-by-side at 100% zoom. Look for blocking artifacts (8×8 squares), banding in gradients, loss of fine detail. Trust your eyes-metrics don't capture everything.</p>
+                    <p class="mb-3"><strong>Subjective (best):</strong> Open all three versions side-by-side at 100% zoom. Look for blocking artifacts (8×8 squares), banding in gradients, loss of fine detail. Trust your eyes-metrics don't capture everything. If the source file already shows blocks, a better encoder will not take them out; <a href="https://mochify.app/solutions/remove-jpeg-artifacts">remove the JPEG artifacts</a> first, then compress.</p>
 
                     <p class="mb-4"><strong>Objective (if available):</strong> Use SSIM or SSIMULACRA2 to compare each encoded version against the original. SSIM is outdated but widely available. SSIMULACRA2 is more perceptually accurate. Beware that metrics can mislead-an image with a higher SSIM score may still look worse to human eyes.</p>
                 </div>

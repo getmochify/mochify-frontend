@@ -19,7 +19,7 @@
 		category: 'Workflows',
 		readTime: '24 min read',
 		date: 'September 22, 2026',
-		lastUpdated: 'November 26, 2026'
+		lastUpdated: 'December 28, 2026'
 	};
 
 	const toc = [
@@ -78,7 +78,7 @@
 		},
 		{
 			q: 'Can I batch crop a PDF?',
-			a: "Not as a PDF, but you can turn the pages into images and crop those. Mochify's PDF utility extracts pages as PNG, JPEG or WebP files, which then go through an image crop like any other picture. The PDF tools need a paid plan (Seller, Pro or Growth) or a Day Pass; on the free plan you can build a PDF from up to 3 images."
+			a: "Not as a PDF, but you can turn the pages into images and crop those. Mochify's PDF utility extracts pages as PNG, JPEG or WebP files, which then go through an image crop like any other picture. Turning pages into images needs a paid plan (Seller, Pro or Growth) or a Day Pass. If you only need the photos stored inside the PDF, extracting those is free for PDFs up to 10 pages."
 		},
 		{
 			q: 'Does cropping a batch reduce image quality?',
@@ -160,7 +160,7 @@
 			},
 			"image": "https://mochify.app/og/guides-batch-crop-photos-to-square.png",
 			"datePublished": "2026-09-22T12:00:00+00:00",
-			"dateModified": "2026-11-26T12:00:00+00:00",
+			"dateModified": "2026-12-28T12:00:00+00:00",
 			"inLanguage": "en",
 			"author": {
 				"@type": "Organization",
@@ -196,7 +196,7 @@
 		url="https://mochify.app/guides/batch-crop-photos-to-square"
 		description={metadata.description}
 		datePublished="2026-09-22"
-		dateModified="2026-11-26"
+		dateModified="2026-12-28"
 	/>
 </svelte:head>
 

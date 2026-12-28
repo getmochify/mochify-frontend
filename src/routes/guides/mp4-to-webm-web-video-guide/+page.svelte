@@ -16,7 +16,7 @@
         category: "Web Performance",
         readTime: "17 min read",
         date: "June 26, 2026",
-        lastUpdated: "October 2, 2026"
+        lastUpdated: "December 28, 2026"
     };
 
     const videoFallbackCode = `<video
@@ -74,7 +74,7 @@
         "url": "https://mochify.app/guides/mp4-to-webm-web-video-guide",
         "image": "https://mochify.app/og/guides-mp4-to-webm-web-video-guide.png",
         "datePublished": "2026-06-26T12:00:00+00:00",
-        "dateModified": "2026-10-02T12:00:00+00:00",
+        "dateModified": "2026-12-28T12:00:00+00:00",
         "inLanguage": "en",
         "author": {
             "@type": "Organization",
@@ -154,7 +154,7 @@
         url="https://mochify.app/guides/mp4-to-webm-web-video-guide"
         description={metadata.description}
         datePublished="2026-06-26"
-        dateModified="2026-10-02"
+        dateModified="2026-12-28"
     />
 </svelte:head>
 
@@ -200,7 +200,7 @@
             <SectionHeading>WebM vs MP4: What's Actually Different?</SectionHeading>
             <p class="mb-4">WebM is a royalty-free container built specifically for web delivery. MP4 is a general-purpose container designed for broad compatibility. The practical difference is not really about containers: it is about the codecs they carry.</p>
             <ul class="list-disc pl-6 mb-4 space-y-2">
-                <li><strong class="text-cocoa-ink">MP4</strong> typically carries H.264 (AVC) video and AAC audio. H.264 is the universal fallback: every browser on every platform plays it, which is exactly why it is the right choice for email attachments, social uploads, and anywhere you do not control the player.</li>
+                <li><strong class="text-cocoa-ink">MP4</strong> typically carries H.264 (AVC) video and AAC audio. H.264 is the universal fallback: every browser on every platform plays it, which is exactly why it is the right choice for email attachments, social uploads, and anywhere you do not control the player. If you only need the sound, you can <a href="https://mochify.app/solutions/extract-audio-from-video">extract the audio from the video as an MP3</a>, also in your browser.</li>
                 <li><strong class="text-cocoa-ink">WebM</strong> carries VP8, VP9, or AV1 video alongside Opus or Vorbis audio. VP9 is the practical choice for most web projects today: near-universal modern browser support, roughly 30–50% smaller files than H.264 at similar perceived quality, and encode times measured in seconds for typical web clips.</li>
                 <li><strong class="text-cocoa-ink">AV1</strong> in WebM pushes compression further still - typically 40–55% smaller than H.264 - but encode times are 5–10x longer than VP9, and hardware decoder support on pre-2020 mobile devices is inconsistent.</li>
             </ul>

@@ -17,7 +17,7 @@
         category: "Workflows",
         readTime: "4 min read",
         date: "May 23, 2026",
-        lastUpdated: "September 22, 2026"
+        lastUpdated: "December 28, 2026"
     };
 
     const faqItems = [
@@ -87,7 +87,7 @@
         "url": "https://mochify.app/guides/ecommerce-product-photo-workflow-resize-convert",
         "image": "https://mochify.app/og/guides-ecommerce-product-photo-workflow-resize-convert.png",
         "datePublished": "2026-05-23T12:00:00+00:00",
-        "dateModified": "2026-09-22T12:00:00+00:00",
+        "dateModified": "2026-12-28T12:00:00+00:00",
         "inLanguage": "en",
         "author": { "@type": "Organization", "name": "Mochify", "url": "https://mochify.app" },
         "publisher": { "@type": "Organization", "name": "Mochify", "url": "https://mochify.app" },
@@ -146,7 +146,7 @@
         url="https://mochify.app/guides/ecommerce-product-photo-workflow-resize-convert"
         description={metadata.description}
         datePublished="2026-05-23"
-        dateModified="2026-09-22"
+        dateModified="2026-12-28"
     />
 </svelte:head>
 
@@ -336,7 +336,7 @@
                     },
                     {
                         prompt: '"convert to jpg, resize to 2000px, smart compress"',
-                        note: 'High-res for Amazon A+ content. Smart compress softens the background behind the product slightly, for a smaller file at that resolution.'
+                        note: 'High-res for Amazon A+ content. Smart compress softens the background behind the product slightly, for a smaller file at that resolution. For a blur shoppers can see, read <a href="https://mochify.app/guides/should-you-blur-product-photo-background" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">when to blur the background</a>.'
                     },
                     {
                         prompt: '"convert to jpg, resize to 1200px and 800px, remove background"',

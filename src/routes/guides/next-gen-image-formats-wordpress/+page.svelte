@@ -23,7 +23,7 @@
 		category: 'WordPress Performance',
 		readTime: '37 min read',
 		date: 'February 9, 2026',
-		lastUpdated: 'October 16, 2026',
+		lastUpdated: 'December 28, 2026',
 		bylineNote:
 			"Rewritten and expanded on October 16, 2026 around PageSpeed's current image insight and WordPress 7.1, with a measured size table from our own run; the first version of this guide dates from February 2026."
 	};
@@ -150,7 +150,7 @@
 		url={pageUrl}
 		description={metadata.description}
 		datePublished="2026-02-09"
-		dateModified="2026-10-16"
+		dateModified="2026-12-28"
 		article={{
 			about: ['PageSpeed Insights', 'Lighthouse', 'WordPress', 'WebP', 'AVIF', 'image optimization', 'Largest Contentful Paint'],
 			keywords
@@ -1093,7 +1093,7 @@
 				AI. That is true of the web app, the extension, the CLI and the API alike. (It is the video
 				tools that never leave your browser at all; images and PDFs make the round trip.) A one-off
 				library clean-up that outgrows the free allowance fits a $2.99 Day Pass: 100 uploads within 24
-				hours, 25 at a time, files up to 75 MB, no account needed.
+				hours, 25 at a time, files up to 75 MB, no signup.
 			</p>
 		</section>
 

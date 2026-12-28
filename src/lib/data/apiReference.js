@@ -90,7 +90,7 @@ export const plans = [
 		maxFileSize: '75MB',
 		batch: 25,
 		notable:
-			'Everything in Pro, plus every PDF tool up to 200 pages (other paid plans get 200 for extracting images and 10 for the rest) and PDFs built from up to 200 images.'
+			'Everything in Pro, plus every PDF tool up to 200 pages (other paid plans get 200 for compressing or extracting images and 10 for the rest) and PDFs built from up to 200 images.'
 	},
 	{
 		name: 'Day Pass',

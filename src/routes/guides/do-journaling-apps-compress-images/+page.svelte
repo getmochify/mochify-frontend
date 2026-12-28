@@ -13,7 +13,8 @@
         description: "Most journaling apps skip real compression or make it worse. Day One converts HEIC to larger JPEGs. Here's how to fix storage bloat before it hits.",
         category: "Quick Guides",
         readTime: "4 min read",
-        date: "May 18, 2026"
+        date: "May 18, 2026",
+        lastUpdated: "December 28, 2026"
     };
 
     const related = [
@@ -58,7 +59,7 @@
         },
         "image": "https://mochify.app/og/guides-do-journaling-apps-compress-images.png",
         "datePublished": "2026-05-18T12:00:00+00:00",
-        "dateModified": "2026-05-18T12:00:00+00:00",
+        "dateModified": "2026-12-28T12:00:00+00:00",
         "url": "https://mochify.app/guides/do-journaling-apps-compress-images",
         "about": [
             {"@type": "Thing", "name": "Image compression"},
@@ -81,7 +82,7 @@
         url="https://mochify.app/guides/do-journaling-apps-compress-images"
         description={metadata.description}
         datePublished="2026-05-18"
-        dateModified="2026-05-18"
+        dateModified="2026-12-28"
     />
 </svelte:head>
 
@@ -101,7 +102,7 @@
 		</h1>
 		<div class="mt-5 h-1 w-16 rounded-full bg-gradient-to-r from-mochi-pink to-mochi-pink-soft"></div>
 		<p class="mt-5 mb-0 text-sm font-bold text-cocoa-milk">
-			{metadata.readTime} · {metadata.date}
+			{metadata.readTime} · Published {metadata.date} · Updated {metadata.lastUpdated}
 		</p>
 
         <p class="article-intro mt-8 mb-0 text-xl leading-relaxed text-cocoa-deep opacity-90">
@@ -226,7 +227,7 @@
                 <li class="flex gap-4">
                     <span class="w-8 h-8 shrink-0 rounded-full bg-pink-50 border border-pink-100 flex items-center justify-center text-[10px] font-black text-mochi-pink mt-0.5">4</span>
                     <div>
-                        <p class="mb-1"><strong>Use the API or CLI for automated workflows.</strong> If you're technically inclined, pipe images through the API with a plain-English description before they hit your journal app. The free tier covers 25 images per month with no account needed.</p>
+                        <p class="mb-1"><strong>Use the API or CLI for automated workflows.</strong> If you're technically inclined, pipe images through the API with a plain-English description before they hit your journal app. The free tier covers 25 images per month with a free account, or 3 per month with no signup.</p>
                     </div>
                 </li>
             </ol>

@@ -53,7 +53,7 @@ export const guides: Guide[] = [
 		category: 'Workflows',
 		readTime: '24 min read',
 		date: 'September 22, 2026',
-		lastUpdated: 'November 26, 2026'
+		lastUpdated: 'December 28, 2026'
 	},
 	{
 		title: 'How to Save a WebP as JPG in Chrome',
@@ -198,7 +198,7 @@ export const guides: Guide[] = [
 		category: 'Image Formats',
 		readTime: '17 min read',
 		date: 'August 6, 2026',
-		lastUpdated: 'December 24, 2026'
+		lastUpdated: 'December 28, 2026'
 	},
 	{
 		title: 'Cross-Listing for Resellers: One Set of Photos, Every Marketplace',
@@ -350,7 +350,7 @@ export const guides: Guide[] = [
 		category: 'Web Performance',
 		readTime: '17 min read',
 		date: 'June 26, 2026',
-		lastUpdated: 'October 2, 2026'
+		lastUpdated: 'December 28, 2026'
 	},
 	{
 		title: 'Converting Images to JPEG XL: The Practical Guide for 2026',
@@ -419,7 +419,7 @@ export const guides: Guide[] = [
 		category: 'AI & Automation',
 		readTime: '12 min read',
 		date: 'June 16, 2026',
-		lastUpdated: 'October 12, 2026'
+		lastUpdated: 'December 28, 2026'
 	},
 	{
 		title: 'LLM Image Token Costs: How Many Tokens Does an Image Use?',
@@ -488,7 +488,8 @@ export const guides: Guide[] = [
 		url: '/guides/do-journaling-apps-compress-images',
 		category: 'Quick Guides',
 		readTime: '4 min read',
-		date: 'May 18, 2026'
+		date: 'May 18, 2026',
+		lastUpdated: 'December 28, 2026'
 	},
 	{
 		title: 'Fuji HIF Files Explained: How to Convert X-T5 / X-H2 / X100VI / X-T50 HIF to JPEG',
@@ -518,7 +519,7 @@ export const guides: Guide[] = [
 		category: 'WordPress Performance',
 		readTime: '37 min read',
 		date: 'February 9, 2026',
-		lastUpdated: 'October 16, 2026'
+		lastUpdated: 'December 28, 2026'
 	},
 	{
 		title: 'WebP vs AVIF vs JPEG XL (JXL): The 2026 Comparison Guide',
@@ -538,7 +539,7 @@ export const guides: Guide[] = [
 		category: 'Image Optimization',
 		readTime: '20 min read',
 		date: 'February 9, 2026',
-		lastUpdated: 'November 9, 2026'
+		lastUpdated: 'December 28, 2026'
 	},
 	{
 		title: 'The Risks of EXIF Data in Image Compression (2026 Guide)',
@@ -843,7 +844,7 @@ export const guides: Guide[] = [
 		category: 'Workflows',
 		readTime: '4 min read',
 		date: 'May 23, 2026',
-		lastUpdated: 'September 22, 2026'
+		lastUpdated: 'December 28, 2026'
 	},
 	{
 		title: 'Why We Relaxed Our Zero-Retention Policy for MCP Server Compressions',
