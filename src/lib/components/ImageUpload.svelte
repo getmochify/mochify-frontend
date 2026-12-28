@@ -205,6 +205,13 @@
 				: 0
 			: targetBytes
 	);
+	// Small JPG ceilings go out as 4:2:0: full color detail costs so many bytes
+	// there that core has to shrink the picture further. Measured 2026-12-28 on
+	// 26 photos: better on all 26 at 50 KB, about even at 200 KB. The flag also
+	// makes the JPG progressive.
+	const WEB_JPG_MAX_BYTES = 100_000;
+	const webJpgFor = (type: string) =>
+		type === 'jpg' && targetCeiling > 0 && targetCeiling <= WEB_JPG_MAX_BYTES;
 	// Core's cap (Upscale.h kMaxPixels). Checked here first so an oversized photo
 	// is not uploaded only to be refused; core still decides for files whose size
 	// this browser cannot read (HEIC outside Safari).
@@ -1904,6 +1911,7 @@
 						}
 						if (upscale) chunkedParams.upscale = '1';
 						if (targetCeiling) chunkedParams.targetBytes = String(targetCeiling);
+						if (webJpgFor(safeType)) chunkedParams.optimizeForWeb = '1';
 						if (queryParams)
 							new URLSearchParams(queryParams).forEach((v, k) => (chunkedParams[k] = v));
 
@@ -2063,6 +2071,7 @@
 									}
 									if (upscale) squishParams.set('upscale', '1');
 									if (targetCeiling) squishParams.set('targetBytes', String(targetCeiling));
+									if (webJpgFor(safeType)) squishParams.set('optimizeForWeb', '1');
 									if (queryParams)
 										new URLSearchParams(queryParams).forEach((v, k) => squishParams.append(k, v));
 									xhr.open('POST', `${API_URL}/v1/squish?${squishParams}&${TOOL_CLIENT}`);

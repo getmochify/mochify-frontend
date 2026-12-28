@@ -237,7 +237,7 @@
 		</p>
 		<pre
 			class="overflow-x-auto rounded-2xl bg-[#2F2320] p-5 text-sm leading-relaxed text-[#F6EDE8]"><code
-				>curl -X POST "https://api.mochify.app/v1/squish?type=jpg&amp;targetBytes={bytes}" \
+				>curl -X POST "https://api.mochify.app/v1/squish?type=jpg&amp;targetBytes={bytes}{bytes <= 100_000 ? '&optimizeForWeb=1' : ''}" \
   -H "Authorization: Bearer $MOCHIFY_KEY" \
   --data-binary @photo.heic \
   -o photo-{size.kb}kb.jpg</code
