@@ -16,7 +16,7 @@
         category: "Image Optimization",
         readTime: "15 min read",
         date: "April 13, 2026",
-        lastUpdated: "October 16, 2026"
+        lastUpdated: "December 28, 2026"
     };
 
     const related = [
@@ -62,7 +62,7 @@
     ];
 
     const faqItems = [
-        { q: "Do I still need to optimize images before uploading to Shopify if it already compresses them?", a: "Yes. Shopify's CDN performs compression and format conversion, but it works from whatever original you upload. A 10MB camera file as a starting point means the CDN is working harder, generating derivatives from a much larger source, and may compound compression artifacts. Resize to 2048x2048px and compress before upload so the CDN has a clean, correctly-sized input to work from." },
+        { q: "Do I still need to optimize images before uploading to Shopify if it already compresses them?", a: "Yes. Shopify's CDN performs compression and format conversion, but it works from whatever original you upload. A 10MB camera file as a starting point means the CDN is working harder, generating derivatives from a much larger source, and may compound compression artifacts. Resize to 2048x2048px and compress before upload so the CDN has a clean, correctly-sized input to work from. Our <a href='https://mochify.app/solutions/compress-product-photos'>product image compressor</a> can compress your photos and bring the longest side down to 2048px." },
         { q: "What size should my product images be for Shopify, Etsy, or Amazon?", a: "Shopify's sweet spot is 2048x2048px at under 400KB. Etsy recommends 2000-3000px on the longest side for zoom quality. Amazon requires a minimum 1000px on the longest side and recommends 2000px or more. All three benefit from pre-upload EXIF stripping and compression to jpegli JPEG or WebP." },
         { q: "Is WebP or AVIF better for my website images?", a: "WebP is the safer default at about 96% browser support. AVIF typically achieves 20-50% better compression than WebP at equivalent visual quality and has about 93% support, but benefits from a JPEG fallback for older browsers and email clients. For ecommerce product images where every byte matters, AVIF with JPEG fallback is the stronger choice if your platform supports picture elements." },
         { q: "How small should my images be for good Core Web Vitals?", a: "For LCP, Google targets under 2.5 seconds on a 75th-percentile mobile connection. Practical targets: hero images under 200KB, product images under 400KB, inline blog images under 200KB. These targets assume images are sized to their display dimensions - a 2400px hero that displays at 1400px is carrying unnecessary pixels regardless of compression." },
@@ -90,7 +90,7 @@
         "url": "https://mochify.app/guides/should-i-optimize-images-before-upload",
         "image": "https://mochify.app/og/guides-should-i-optimize-images-before-upload.png",
         "datePublished": "2026-04-13T12:00:00+00:00",
-        "dateModified": "2026-10-16T12:00:00+00:00",
+        "dateModified": "2026-12-28T12:00:00+00:00",
         "inLanguage": "en",
         "author": { "@type": "Organization", "name": "Mochify Engineering Team" },
         "isPartOf": { "@type": "CollectionPage", "name": "Image Optimization Guides", "url": "https://mochify.app/guides" },
@@ -105,7 +105,7 @@
             {
                 "@type": "Question",
                 "name": "Do I still need to optimize images before uploading to Shopify if it already compresses them?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Shopify's CDN performs compression and format conversion, but it works from whatever original you upload. A 10MB camera file as a starting point means the CDN is working harder, generating derivatives from a much larger source, and may compound compression artifacts. Resize to 2048x2048px and compress before upload so the CDN has a clean, correctly-sized input to work from." }
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Shopify's CDN performs compression and format conversion, but it works from whatever original you upload. A 10MB camera file as a starting point means the CDN is working harder, generating derivatives from a much larger source, and may compound compression artifacts. Resize to 2048x2048px and compress before upload so the CDN has a clean, correctly-sized input to work from. Our product image compressor can compress your photos and bring the longest side down to 2048px." }
             },
             {
                 "@type": "Question",
@@ -140,7 +140,7 @@
         url="https://mochify.app/guides/should-i-optimize-images-before-upload"
         description={metadata.description}
         datePublished="2026-04-13"
-        dateModified="2026-10-16"
+        dateModified="2026-12-28"
     />
 </svelte:head>
 

@@ -9,7 +9,7 @@
 	// miss a strap or a clasp, and only the main item counts as the product, so
 	// the copy must not promise that the product is never touched.
 	const metaDescription =
-		'Compress product photos for your online store. Finds the product and gently softens the background for smaller JPGs. Free to try, no signup.';
+		'Free product image compressor for Shopify and other online stores. Finds the product and softens the background for smaller JPGs. No signup.';
 
 	const linkClass = 'font-black text-mochi-pink transition-colors hover:text-mochi-pink-deep';
 
@@ -21,6 +21,10 @@
 		{
 			q: 'How much smaller will my photos be?',
 			a: 'It depends on the photo. Large camera and phone photos usually shrink the most. Softening helps when the background has texture, such as wood, brick, fabric or leaves, and does almost nothing on a plain white background. The total saving is shown when your photos are done.'
+		},
+		{
+			q: 'Does it work with Shopify?',
+			a: 'Yes. Compress your photos here, download the JPGs and upload them to your products as usual. This is a web page, not a Shopify app, so it cannot change images already in your store. Shopify says 2048 x 2048 pixels usually looks best for square product photos, so switch on Resize to 2048px if yours are larger.'
 		},
 		{
 			q: 'Can it soften part of my product by mistake?',
@@ -102,7 +106,7 @@
 </script>
 
 <svelte:head>
-	<title>Compress Product Photos - Keep the Product Sharp | Mochify</title>
+	<title>Product Image Compressor for Shopify - Free Online | Mochify</title>
 	<meta name="description" content={metaDescription} />
 	<meta property="og:description" content={metaDescription} />
 	<meta name="twitter:description" content={metaDescription} />
@@ -123,7 +127,7 @@
 		</div>
 
 		<h1 class="text-4xl font-black tracking-tight text-cocoa-ink sm:text-5xl">
-			Product Photo
+			Product Image
 			<span
 				class="bg-gradient-to-r from-mochi-pink-soft to-mochi-pink bg-clip-text text-transparent"
 			>
@@ -132,8 +136,9 @@
 		</h1>
 
 		<p class="mx-auto max-w-2xl text-lg leading-relaxed font-medium text-balance text-cocoa-deep">
-			Smaller product photos for a faster store. Mochify finds your product and gently softens what
-			is behind it, so less of the file is spent on wood grain, brick or fabric in the background.
+			Smaller product photos for a faster store, on Shopify or your own site. Mochify finds your
+			product and gently softens what is behind it, so less of the file is spent on wood grain,
+			brick or fabric in the background.
 		</p>
 	</div>
 

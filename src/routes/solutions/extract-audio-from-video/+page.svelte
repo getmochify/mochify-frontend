@@ -4,7 +4,7 @@
 	import { faqSchema, type FaqItem } from '$lib/faq';
 
 	const metaDescription =
-		'Extract audio from a video as an MP3, in your browser: MP4, MOV, WebM and MKV, up to 10 at once, 128 to 320 kbps. Free, no signup, never uploaded.';
+		'Free video to MP3 converter that runs in your browser. Extract audio from MP4, MOV, WebM or MKV, up to 10 at once. No signup, nothing uploaded.';
 
 	const faqs: FaqItem[] = [
 		{
@@ -17,7 +17,11 @@
 		},
 		{
 			q: 'Which video formats can I use?',
-			a: 'MP4, MOV, M4V, WebM and MKV. AVI, WMV and FLV files cannot be read in a browser; FFmpeg or VLC, below, can handle those.'
+			a: 'MP4, MOV, M4V, WebM and MKV. AVI, WMV and FLV files cannot be read in a browser; FFmpeg or VLC, above, can handle those.'
+		},
+		{
+			q: 'Can I extract audio from a video on my iPhone?',
+			a: 'Yes. Open this page in Safari, choose your video and pick a quality. The MP3 is made on your phone and saved to your downloads, and nothing is uploaded. You need Safari 26 or later, which comes with iOS 26.'
 		},
 		{
 			q: 'Which quality should I pick?',
@@ -45,7 +49,7 @@
 		},
 		{
 			q: "Why does it say my browser can't read the sound?",
-			a: 'The video uses an audio format your browser has no decoder for. Dolby Digital (AC-3), common in MKV files, is the usual one. FFmpeg or VLC, below, can convert it.'
+			a: 'The video uses an audio format your browser has no decoder for. Dolby Digital (AC-3), common in MKV files, is the usual one. FFmpeg or VLC, above, can convert it.'
 		},
 		{
 			q: 'Is there a file size or length limit?',
@@ -73,7 +77,7 @@
 </script>
 
 <svelte:head>
-	<title>Extract Audio from Video to MP3 - Free, No Upload | Mochify</title>
+	<title>Extract Audio from Video - Free Video to MP3 | Mochify</title>
 	<meta name="description" content={metaDescription} />
 	<meta property="og:description" content={metaDescription} />
 	<meta name="twitter:description" content={metaDescription} />
@@ -148,8 +152,8 @@
 		</h1>
 
 		<p class="mx-auto max-w-2xl text-lg leading-relaxed font-medium text-balance text-cocoa-deep">
-			Turn the sound of any MP4, MOV, WebM or MKV into an MP3. It is free and needs no account, and
-			it runs entirely in your browser, so your video never leaves your device.
+			A free video to MP3 converter with no signup. Turn the sound of an MP4, MOV, WebM or MKV into
+			an MP3. It runs entirely in your browser, so your video never leaves your device.
 		</p>
 	</div>
 
@@ -232,6 +236,28 @@
 			the whole video to a server first. For a private meeting, a client recording or a family
 			video, that difference matters, and skipping the upload also saves you the wait.
 		</p>
+	</section>
+
+	<section class="mx-auto mt-16 max-w-4xl space-y-4">
+		<h2 class="text-2xl font-bold text-cocoa-ink">Convert MP4, MOV, WebM or MKV to MP3</h2>
+		<ul class="list-disc space-y-2 pl-6 leading-relaxed text-cocoa-deep">
+			<li>
+				<strong class="text-cocoa-ink">MP4 to MP3:</strong> the most common video file. Its sound is usually
+				AAC. M4V files work the same way.
+			</li>
+			<li>
+				<strong class="text-cocoa-ink">MOV to MP3:</strong> the file an iPhone or a Mac records. Only
+				the sound is read, so it does not matter which format the picture uses.
+			</li>
+			<li>
+				<strong class="text-cocoa-ink">WebM to MP3:</strong> common for screen recordings and videos saved
+				from the web. Its sound is usually Opus.
+			</li>
+			<li>
+				<strong class="text-cocoa-ink">MKV to MP3:</strong> works when your browser can read the sound.
+				Many MKV files use Dolby Digital (AC-3), which it cannot. For those, use FFmpeg or VLC, below.
+			</li>
+		</ul>
 	</section>
 
 	<section class="mx-auto mt-16 max-w-4xl space-y-4">

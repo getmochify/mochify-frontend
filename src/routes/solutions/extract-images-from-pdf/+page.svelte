@@ -4,7 +4,7 @@
     import { faqSchema, type FaqItem } from '$lib/faq';
 
     const metaDescription =
-        'Extract every image from a PDF in one ZIP. Photos keep their original quality, or come out as JPG, PNG, WebP or AVIF. Free up to 10 pages, no signup.';
+        'Free PDF image extractor: get every picture from a PDF in one ZIP, at original quality or as JPG, PNG or WebP. Up to 10 pages, no signup.';
 
     const faqs: FaqItem[] = [
         {
@@ -18,6 +18,10 @@
         {
             q: 'Do the images lose quality?',
             a: 'Not with the format set to Original and the width set to Full size. Photos stored as JPEG are copied out exactly as they are, with no re-encoding, and other images are saved as lossless PNG. Choosing JPG, WebP or AVIF, or a smaller width, makes a new, usually smaller file.'
+        },
+        {
+            q: 'How do I extract PNG images from a PDF?',
+            a: 'Choose PNG as the format, and every picture in the ZIP is a PNG. If you leave it on Original, JPEG photos stay as JPEGs and the other pictures come out as PNG. Turning a JPEG photo into a PNG makes a bigger file but does not add quality.'
         },
         {
             q: 'How many images can I get from one PDF?',
@@ -66,7 +70,7 @@
 </script>
 
 <svelte:head>
-    <title>Extract Images From PDF - Free, Original Quality | Mochify</title>
+    <title>Extract Images from PDF Online - Free, No Signup | Mochify</title>
     <meta name="description" content={metaDescription}>
     <meta property="og:description" content={metaDescription} />
     <meta name="twitter:description" content={metaDescription} />
@@ -87,9 +91,9 @@
             <h1 class="text-4xl sm:text-5xl font-black text-cocoa-ink tracking-tight">
                 Extract
                 <span class="bg-gradient-to-r from-mochi-pink-soft to-mochi-pink bg-clip-text text-transparent">
-                    images
+                    Images
                 </span>
-                from a
+                from
                 <span class="bg-gradient-to-r from-[#C4B5FD] to-[#7C3AED] bg-clip-text text-transparent">
                     PDF
                 </span>

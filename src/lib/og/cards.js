@@ -582,8 +582,8 @@ export const cards = [
 	{
 		path: '/solutions/compress-product-photos',
 		eyebrow: 'TOOL',
-		title: 'Compress Product Photos - Keep the Product Sharp',
-		alt: 'Mochify product photo compressor'
+		title: 'Product Image Compressor for Shopify - Free Online',
+		alt: 'Mochify product image compressor'
 	},
 	{
 		path: '/solutions/enlarge-product-photos',
@@ -594,7 +594,7 @@ export const cards = [
 	{
 		path: '/solutions/remove-jpeg-artifacts',
 		eyebrow: 'TOOL',
-		title: 'Remove JPEG Artifacts - Free, Same Size',
+		title: 'Remove JPEG Artifacts Online - Free, No Signup',
 		alt: 'Mochify JPEG artifact remover'
 	},
 	{
@@ -626,7 +626,7 @@ export const cards = [
 	{
 		path: '/solutions/extract-audio-from-video',
 		eyebrow: 'TOOL',
-		title: 'Extract Audio from Video to MP3 - Free, In Your Browser'
+		title: 'Extract Audio from Video - Free Video to MP3'
 	},
 	{
 		path: '/solutions/mov-to-mp4',
@@ -772,12 +772,12 @@ export const cards = [
 	{
 		path: '/solutions/compress-pdf',
 		eyebrow: 'TOOL',
-		title: 'Compress PDF - Free, Private, Text Stays Sharp'
+		title: 'Compress PDF - Free PDF Compressor, No Signup'
 	},
 	{
 		path: '/solutions/extract-images-from-pdf',
 		eyebrow: 'TOOL',
-		title: 'Extract Images From a PDF - Original Quality, One ZIP',
+		title: 'Extract Images from PDF Online - Free, No Signup',
 		alt: 'Mochify PDF image extractor'
 	},
 	{

@@ -12,7 +12,8 @@
 			'Blur the background when one product sits in a busy setting. Skip it on white main images. What the research says, and what it does to file size.',
 		category: 'Quick Guides',
 		readTime: '3 min read',
-		date: 'December 27, 2026'
+		date: 'December 27, 2026',
+		lastUpdated: 'December 28, 2026'
 	};
 
 	const rows = [
@@ -59,6 +60,7 @@
 		url="https://mochify.app/guides/should-you-blur-product-photo-background"
 		description={metadata.description}
 		datePublished="2026-12-27"
+		dateModified="2026-12-28"
 		article={{
 			about: ['product photography', 'background blur', 'image file size', 'ecommerce'],
 			keywords:
@@ -85,7 +87,7 @@
 			class="mt-5 h-1 w-16 rounded-full bg-gradient-to-r from-mochi-pink to-mochi-pink-soft"
 		></div>
 		<p class="mt-5 mb-0 text-sm font-bold text-cocoa-milk">
-			{metadata.readTime} · {metadata.date} · Mochify Engineering Team
+			{metadata.readTime} · Published {metadata.date} · Updated {metadata.lastUpdated} · Mochify Engineering Team
 		</p>
 
 		<p class="article-intro mt-8 mb-0 text-xl leading-relaxed text-cocoa-deep opacity-90">
@@ -144,10 +146,15 @@
 					</tbody>
 				</table>
 			</div>
+		</section>
+
+		<section id="how-to-blur" class="scroll-mt-24">
+			<SectionHeading>How to blur the background of a product photo</SectionHeading>
 			<p class="mb-4">
-				Say you sell mugs and photograph one on a cluttered kitchen counter. Move the mug away from
-				the wall and use your phone's Portrait mode. Then zoom in on the handle and rim, because
-				automatic blur often smudges thin or see-through parts.
+				Move the item away from whatever is behind it and use your phone's Portrait mode. Say you
+				sell mugs and photograph one on a cluttered kitchen counter: pull the mug away from the wall
+				first. Then zoom in on the handle and rim, because automatic blur often smudges thin or
+				see-through parts.
 			</p>
 		</section>
 

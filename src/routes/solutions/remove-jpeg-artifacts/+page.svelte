@@ -5,11 +5,11 @@
 
 	// The 2 MP limit quoted here is core's Upscale.h, repeated in ArtifactRemover.
 	const metaDescription =
-		'Remove JPEG artifacts online: clean up blocky photos, fuzzy text and WhatsApp re-saves, and keep the original size. Free, no signup, never stored.';
+		'Free JPEG artifact remover. Clean up compression artifacts, fuzzy text and WhatsApp re-saves, and keep the original size. No signup, never stored.';
 
 	const faqs: FaqItem[] = [
 		{
-			q: 'What are JPEG artifacts?',
+			q: 'What are JPEG compression artifacts?',
 			a: 'Marks left behind when an image is saved too small. JPEG works in 8 x 8 pixel squares, so heavy compression leaves a visible grid, and it adds a speckled halo, often called mosquito noise, around text and sharp edges. Each time a chat app or social network saves the picture again, it gets a little worse.'
 		},
 		{
@@ -23,6 +23,10 @@
 		{
 			q: 'Can it fix a blurry photo?',
 			a: 'No. It removes compression damage and jagged edges. A photo that was out of focus or shaken stays that way, and detail that compression wiped out cannot be brought back.'
+		},
+		{
+			q: 'Can it unpixelate an image?',
+			a: 'Only when the squares are light JPEG blocks, such as those from a chat app. It does not repair a tiny picture that has been stretched until the pixels show, and it cannot undo a face or text that someone has pixelated on purpose. That detail is no longer in the file.'
 		},
 		{
 			q: 'Should I run it on a photo that already looks good?',
@@ -92,7 +96,7 @@
 		},
 		{
 			lead: 'Choose the size and format.',
-			body: 'Clean only keeps the original dimensions. Clean + 2x enlarge doubles them.'
+			body: 'Clean only keeps the original dimensions. Clean + 2x enlarge doubles them. Pick PNG if you plan to edit the picture again, so saving it does not add new artifacts.'
 		},
 		{
 			lead: 'Compare, then download.',
@@ -102,7 +106,7 @@
 </script>
 
 <svelte:head>
-	<title>Remove JPEG Artifacts Online - Free, Same Size | Mochify</title>
+	<title>Remove JPEG Artifacts Online - Free, No Signup | Mochify</title>
 	<meta name="description" content={metaDescription} />
 	<meta property="og:description" content={metaDescription} />
 	<meta name="twitter:description" content={metaDescription} />
@@ -194,8 +198,8 @@
 				<p class="leading-relaxed text-cocoa-deep">
 					Visible squares in skies and walls, colored speckles around text, and jagged edges on
 					logos and icons. It does best on screenshots, graphics and photos that have been sent
-					through a chat app or saved from a website. The blocks are much fainter afterwards, though
-					on a very heavily compressed picture you may still find traces of them.
+					through a chat app or saved from a website. The blocks are usually much fainter
+					afterwards. On a very heavily compressed picture, large blocks can stay.
 				</p>
 			</div>
 			<div class="space-y-4">

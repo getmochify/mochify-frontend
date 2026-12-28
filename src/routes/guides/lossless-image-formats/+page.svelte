@@ -21,7 +21,7 @@
 		category: 'Image Formats',
 		readTime: '26 min read',
 		date: 'October 2, 2026',
-		lastUpdated: 'October 22, 2026'
+		lastUpdated: 'December 28, 2026'
 	};
 
 	const pageUrl = 'https://mochify.app/guides/lossless-image-formats';
@@ -165,7 +165,7 @@
 		url={pageUrl}
 		description={metadata.description}
 		datePublished="2026-10-02"
-		dateModified="2026-10-22"
+		dateModified="2026-12-28"
 		article={{
 			about: ['Lossless compression', 'PNG', 'WebP', 'JPEG XL', 'AVIF', 'Image formats'],
 			keywords
@@ -581,7 +581,9 @@
 			<p class="mb-4">
 				<strong>An existing JPEG.</strong> Leave it as a JPEG. Converting a JPEG to PNG, lossless
 				WebP or lossless JXL produces a much larger file that faithfully preserves the JPEG's
-				compression artifacts; you have paid in bytes for a perfect copy of an imperfect image. The
+				compression artifacts; you have paid in bytes for a perfect copy of an imperfect image. If
+				the artifacts bother you, use a
+				<a href="https://mochify.app/solutions/remove-jpeg-artifacts">JPEG artifact remover</a> first. The
 				one exception is JPEG XL's reversible transcode, which stores the JPEG itself around 20%
 				smaller and can give you the original bytes back; that is a feature of the <code>cjxl</code> encoder,
 				and converting through a tool that decodes and re-encodes the pixels, which is what most converters

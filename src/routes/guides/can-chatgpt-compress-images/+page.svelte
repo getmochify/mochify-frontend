@@ -23,6 +23,7 @@
 		category: 'AI & Automation',
 		readTime: '29 min read',
 		date: 'October 16, 2026',
+		lastUpdated: 'December 28, 2026',
 		bylineNote:
 			"Every figure comes from one iPhone 15 photo attached to each platform on October 15, 2026 and measured by script; the chatbots' statements are quoted from that test, not from their documentation. The 50KB section, added December 28, 2026, uses a second photo, our own script, and three chatbot runs from the same day: two in ChatGPT and one in Gemini."
 	};
@@ -81,7 +82,7 @@
 		},
 		{
 			q: 'Can ChatGPT compress a PDF or a video?',
-			a: "We tested photos only, so we cannot say what the upload step does to a PDF or a video on any chat platform. On Mochify, PDF compression (recompressing the images inside a PDF while the text stays searchable) is free for PDFs up to 10 pages and 20 MB, with longer ones on the paid plans and the Day Pass, and each PDF compressed counts as one image against the plan's monthly allowance, however many images are inside it. Video compression is a web app feature that runs entirely in your browser, so the video never leaves your device."
+			a: "We tested photos only, so we cannot say what the upload step does to a PDF or a video on any chat platform. On Mochify, <a href='https://mochify.app/solutions/compress-pdf'>PDF compression</a> (recompressing the images inside a PDF while the text stays searchable) is free for PDFs up to 10 pages and 20 MB, with longer ones on the paid plans and the Day Pass, and each PDF compressed counts as one image against the plan's monthly allowance, however many images are inside it. Video compression is a web app feature that runs entirely in your browser, so the video never leaves your device."
 		},
 		{
 			q: 'Does the ".zip trick" keep the full resolution in ChatGPT?',
@@ -175,7 +176,7 @@
 		</h1>
 		<div class="mt-5 h-1 w-16 rounded-full bg-gradient-to-r from-mochi-pink to-mochi-pink-soft"></div>
 		<p class="mt-5 mb-0 text-sm font-bold text-cocoa-milk">
-			{metadata.readTime} · {metadata.date} · Mochify Engineering Team
+			{metadata.readTime} · Published {metadata.date} · Updated {metadata.lastUpdated} · Mochify Engineering Team
 		</p>
 
 		<p class="article-intro mt-8 mb-0 text-xl leading-relaxed text-cocoa-deep opacity-90">

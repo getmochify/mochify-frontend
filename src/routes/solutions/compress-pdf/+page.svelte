@@ -4,7 +4,7 @@
 	import { faqSchema, type FaqItem } from '$lib/faq';
 
 	const metaDescription =
-		'Reduce PDF file size without touching the text. Private by design: your PDF is compressed in memory and never stored. Free up to 10 pages, no signup.';
+		'Reduce PDF file size for email and uploads, free and online. Text stays sharp and searchable. Up to 10 pages, no signup, and your PDF is never stored.';
 
 	const faqs: FaqItem[] = [
 		{
@@ -24,8 +24,16 @@
 			]
 		},
 		{
-			q: 'Can I get my PDF under 2 MB for an upload form?',
+			q: 'Can I compress a PDF to 1 MB or 2 MB?',
 			a: 'Often. Choose Screen / Email, which makes the smallest file, and check the new size shown when it finishes. There is no setting for an exact size, because the result depends on how many pictures the PDF holds and how large they are. If it is still too big, removing pages you do not need is the next thing to try.'
+		},
+		{
+			q: 'What if my PDF is too big to email?',
+			a: [
+				"Choose Screen / Email and check the new size. Gmail's limit is 25 MB and Outlook.com's is 20 MB, but Exchange business accounts default to 10 MB, so aim below that for a work address. The free plan takes PDFs up to 20 MB. If yours is larger, a Day Pass or a paid plan takes up to 100 MB. If it still will not fit, our guide covers ",
+				{ href: '/guides/compress-pdf-on-mac', label: 'other ways to send a large PDF' },
+				'.'
+			]
 		},
 		{
 			q: 'Will I still be able to select and search the text?',
@@ -44,8 +52,8 @@
 			a: 'Not a protected one: save a copy without the password first. A PDF with a certificate-based digital signature will open, but any change to the file, including compressing it, makes that signature show as invalid. Compress first, then sign.'
 		},
 		{
-			q: 'Which setting should I choose?',
-			a: 'Balanced suits most PDFs. Use Screen / Email when the file has to be as small as possible, and Print quality when it is going to a printer or has photos people will zoom into.'
+			q: 'Can I compress a PDF without losing quality?',
+			a: 'The text, fonts and drawings lose nothing, because they are not touched. The pictures are saved again, so they lose a little detail. Print quality keeps the most, which suits photos people will zoom into. Balanced looks sharp on screen.'
 		}
 	];
 
@@ -70,7 +78,7 @@
 </script>
 
 <svelte:head>
-	<title>Compress PDF - Free, Private, Text Stays Sharp | Mochify</title>
+	<title>Compress PDF - Free PDF Compressor, No Signup | Mochify</title>
 	<meta name="description" content={metaDescription} />
 	<meta property="og:description" content={metaDescription} />
 	<meta name="twitter:description" content={metaDescription} />
@@ -100,11 +108,11 @@
 		</div>
 
 		<h1 class="text-4xl font-black tracking-tight text-cocoa-ink sm:text-5xl">
-			Compress a
+			PDF
 			<span
 				class="bg-gradient-to-r from-mochi-pink-soft to-mochi-pink bg-clip-text text-transparent"
 			>
-				PDF
+				Compressor
 			</span>
 		</h1>
 

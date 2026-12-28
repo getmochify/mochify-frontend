@@ -23,7 +23,8 @@ export const guides: Guide[] = [
 		url: '/guides/should-you-blur-product-photo-background',
 		category: 'Quick Guides',
 		readTime: '3 min read',
-		date: 'December 27, 2026'
+		date: 'December 27, 2026',
+		lastUpdated: 'December 28, 2026'
 	},
 	{
 		title: 'How to Reduce Photo File Size on iPhone: The Fast Way and the Free Built-In Way',
@@ -688,7 +689,7 @@ export const guides: Guide[] = [
 		category: 'Image Optimization',
 		readTime: '15 min read',
 		date: 'April 13, 2026',
-		lastUpdated: 'October 16, 2026'
+		lastUpdated: 'December 28, 2026'
 	},
 	{
 		title: 'Is JPEG XL Ready for Shopify Product Images in 2026?',
@@ -736,7 +737,8 @@ export const guides: Guide[] = [
 		url: '/guides/can-chatgpt-compress-images',
 		category: 'AI & Automation',
 		readTime: '29 min read',
-		date: 'October 16, 2026'
+		date: 'October 16, 2026',
+		lastUpdated: 'December 28, 2026'
 	},
 	{
 		title: "Convert a Website's Images to WebP and AVIF, and Keep Them That Way",
@@ -795,7 +797,7 @@ export const guides: Guide[] = [
 		category: 'Image Formats',
 		readTime: '26 min read',
 		date: 'October 2, 2026',
-		lastUpdated: 'October 22, 2026'
+		lastUpdated: 'December 28, 2026'
 	},
 	{
 		title: 'Should I Shoot HEIF or JPEG on My Mirrorless Camera?',
