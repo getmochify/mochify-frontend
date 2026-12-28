@@ -5,6 +5,7 @@
 	import GlassCTA from '$lib/components/guide-demo/GlassCTA.svelte';
 	import GuideTable from '$lib/components/guide-demo/GuideTable.svelte';
 	import GlassPanel from '$lib/components/guide-demo/GlassPanel.svelte';
+	import CodeCard from '$lib/components/guide-demo/CodeCard.svelte';
 	import GuideTOC from '$lib/components/guide-demo/GuideTOC.svelte';
 	import RelatedGuidesGrid from '$lib/components/guide-demo/RelatedGuidesGrid.svelte';
 	import AccentTitle from '$lib/components/guide-demo/AccentTitle.svelte';
@@ -23,7 +24,7 @@
 		readTime: '29 min read',
 		date: 'October 16, 2026',
 		bylineNote:
-			"Every figure comes from one iPhone 15 photo attached to each platform on October 15, 2026 and measured by script; the chatbots' statements are quoted from that test, not from their documentation."
+			"Every figure comes from one iPhone 15 photo attached to each platform on October 15, 2026 and measured by script; the chatbots' statements are quoted from that test, not from their documentation. The 50KB section, added December 28, 2026, uses a second photo and our own script."
 	};
 
 	const keywords =
@@ -46,6 +47,7 @@
 			label: 'Why the chatbot told you the wrong number (and how to check)'
 		},
 		{ id: 'when-fine', label: 'When the chat route is fine, and when it is not' },
+		{ id: 'size-only-prompt', label: 'Why "make it 50KB" gets you a basic result' },
 		{ id: 'mochify-workflow', label: 'Mochify workflow: compress the photo you actually have' },
 		{ id: 'surface-split', label: 'Three routes that give an assistant the real file' },
 		{ id: 'cheat-sheet', label: 'Cheat sheet' },
@@ -86,6 +88,16 @@
 			a: 'Yes, on the day we tested it (October 15, 2026). Attaching the same 24 MP photo inside a .zip archive bypassed the image pipeline: ChatGPT\'s sandbox received the original 10 MB and returned a 5712 x 4284 JPEG at 5.6 MB, 44% smaller, with the Display P3 profile kept, the EXIF removed by ChatGPT\'s own script (it said so), and the HDR gain map dropped. We tried it once, on ChatGPT only; it is an undocumented side door, so run the "what exactly did you receive" check each time rather than assuming it still works.'
 		}
 	];
+
+	// Both made by our own Pillow script from one 5152 x 7728 photo and served as
+	// they came out. Not any chatbot's output, and the copy says so.
+	const sizeOnly = [
+		{ quality: 10, width: 1796, height: 2695, kb: 43 },
+		{ quality: 60, width: 1061, height: 1591, kb: 49 }
+	];
+
+	const betterPrompt =
+		'Make this photo a JPG under 50KB. Shrink the width and height before you go below quality 60, use a high-quality resize such as Lanczos, and tell me the final width, height, file size and quality setting.';
 
 	const related = [
 		{
@@ -139,6 +151,7 @@
 		url={pageUrl}
 		description={metadata.description}
 		datePublished="2026-10-16"
+		dateModified="2026-12-28"
 		article={{
 			about: ['ChatGPT', 'Claude', 'Perplexity', 'Gemini', 'DeepSeek', 'image compression', 'image upload pipelines', 'EXIF metadata', 'Display P3', 'Ultra HDR gain maps', 'Magic Flow'],
 			keywords
@@ -789,6 +802,57 @@
 			<p class="mb-4">
 				A quick test for which side you are on: if someone will ever look at the result at more than
 				phone size, or do anything to it other than look, keep the pixels.
+			</p>
+		</section>
+
+		<section id="size-only-prompt" class="scroll-mt-24">
+			<SectionHeading>Why "make it 50KB" gets you a basic result</SectionHeading>
+			<p class="mb-4">
+				A prompt like "make this 50KB" gives the assistant one thing to aim for: the file size. It
+				says nothing about how the photo should look, so the width, the height and the JPEG quality
+				are left for the assistant to pick, and it may not tell you what it picked. A short script
+				that lowers the quality until the file fits has done exactly what you asked.
+			</p>
+			<p class="mb-4">
+				Here is how much that leaves open. We wrote a simple script of that kind and ran it twice on
+				the same photo. The only difference is how low the quality was allowed to go before the
+				script started shrinking the picture instead. Both files are under 50KB.
+			</p>
+			<div class="my-6 grid grid-cols-2 gap-3 sm:gap-6">
+				{#each sizeOnly as v (v.quality)}
+					<figure class="!m-0">
+						<img
+							src="/img/chatbot-50kb/cat-quality-{v.quality}.jpg"
+							alt="Sleeping black cat saved at JPEG quality {v.quality}, {v.width} x {v.height} pixels and {v.kb}KB"
+							width={v.width}
+							height={v.height}
+							loading="lazy"
+							class="!m-0 h-auto w-full rounded-2xl border border-pink-50 shadow-sm"
+						/>
+						<figcaption class="!mt-3 text-center text-sm leading-relaxed text-cocoa-deep">
+							<strong class="block text-cocoa-ink">Quality {v.quality}, {v.kb}KB</strong>
+							{v.width} x {v.height}
+						</figcaption>
+					</figure>
+				{/each}
+			</div>
+			<p class="mb-4">
+				The first file kept more pixels and spoiled them: the wall has broken into bands and the
+				color has gone from the blanket. The second is smaller in width and height and looks like
+				the photo. These are our own script's files, not any chatbot's, and they show the range the
+				request allows, not what a particular assistant will send you.
+			</p>
+			<p class="mb-4">
+				So ask for what you care about as well as the size. A prompt that settles the open questions
+				looks like this:
+			</p>
+			<CodeCard filename="Prompt" code={betterPrompt} wrap />
+			<p class="mb-4">
+				The last part matters most, because it lets you check the answer. We have not run this
+				prompt through any chatbot, so treat it as a clearer request, not a guarantee, and look at
+				the file before you send it. If you would rather not think about quality settings, our
+				<a href="/solutions/compress-image-to-50kb">50KB image compressor</a>
+				makes those choices for you and shows the final width and height with the result.
 			</p>
 		</section>
 
