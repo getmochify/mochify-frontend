@@ -24,7 +24,7 @@
 		readTime: '29 min read',
 		date: 'October 16, 2026',
 		bylineNote:
-			"Every figure comes from one iPhone 15 photo attached to each platform on October 15, 2026 and measured by script; the chatbots' statements are quoted from that test, not from their documentation. The 50KB section, added December 28, 2026, uses a second photo and our own script."
+			"Every figure comes from one iPhone 15 photo attached to each platform on October 15, 2026 and measured by script; the chatbots' statements are quoted from that test, not from their documentation. The 50KB section, added December 28, 2026, uses a second photo, our own script, and three chatbot runs from the same day: two in ChatGPT and one in Gemini."
 	};
 
 	const keywords =
@@ -97,7 +97,7 @@
 	];
 
 	const betterPrompt =
-		'Make this photo a JPG under 50KB. Shrink the width and height before you go below quality 60, use a high-quality resize such as Lanczos, and tell me the final width, height, file size and quality setting.';
+		'Make this photo a JPG under 50,000 bytes. Shrink the width and height before you go below quality 60, use a high-quality resize such as Lanczos, and tell me the final width, height, file size and quality setting.';
 
 	const related = [
 		{
@@ -843,14 +843,37 @@
 				request allows, not what a particular assistant will send you.
 			</p>
 			<p class="mb-4">
+				On December 28, 2026 we also gave that photo to two chatbots, once each, with the prompt
+				"can you make this 50kb". Gemini declined and suggested using a local tool. ChatGPT returned
+				a good-looking JPG: 1365 x 2048 at about quality 40, much nearer our second file than our
+				first. The 2048 matches the longest side ChatGPT kept in our October test, so the resize may
+				have happened at upload rather than being a choice about quality.
+			</p>
+			<p class="mb-4">
+				Its size shows another gap in the prompt. The file is 50,961 bytes, which is 49.8KB if you
+				count 1,024 bytes to a KB and 51KB if you count 1,000, as a Mac does. An upload form that
+				counts the second way would refuse it. If you have a hard limit, ask for "under 50,000
+				bytes", which passes both ways.
+			</p>
+			<p class="mb-4">
 				So ask for what you care about as well as the size. A prompt that settles the open questions
 				looks like this:
 			</p>
 			<CodeCard filename="Prompt" code={betterPrompt} wrap />
 			<p class="mb-4">
-				The last part matters most, because it lets you check the answer. We have not run this
-				prompt through any chatbot, so treat it as a clearer request, not a guarantee, and look at
-				the file before you send it. If you would rather not think about quality settings, our
+				We ran that once in a new ChatGPT chat, with the same photo. It took 27 seconds and returned
+				a 682 x 1024 JPG at quality 85: 48,989 bytes, under the limit whichever way you count. It
+				looks cleaner than ChatGPT's first file, and it scored higher against the original on an
+				automated similarity test (SSIMULACRA2). The cost is size on screen: it has a quarter of the
+				pixels, because ChatGPT stopped at quality 85 when the prompt allowed it to go down to 60.
+				If you need a larger picture, add "keep the width and height as large as you can". We have not
+				tested that extra line.
+			</p>
+			<p class="mb-4">
+				Asking for the final numbers is worth it, because it lets you check the answer. All four
+				matched the file. ChatGPT also listed the "original size" as 323,498 bytes, less than a
+				tenth of the size of the photo we attached, so it was working from a reduced copy again. If
+				you would rather not think about quality settings, our
 				<a href="/solutions/compress-image-to-50kb">50KB image compressor</a>
 				makes those choices for you and shows the final width and height with the result.
 			</p>
