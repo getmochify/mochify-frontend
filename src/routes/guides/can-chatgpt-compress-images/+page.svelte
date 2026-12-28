@@ -244,7 +244,7 @@
 							></tr
 						>
 						<tr
-							><td>Gemini (3.6 Flash; 3.8 Flash on Oct 16)</td><td>No</td><td>not reported</td><td
+							><td>Gemini (3.6 Flash; 3.8 Flash on Oct 16; Helium on Dec 28)</td><td>No</td><td>not reported</td><td
 								>nothing; recommended Preview, Paint, TinyJPG, Squoosh</td
 							><td>n/a</td></tr
 						>
@@ -257,10 +257,11 @@
 				</table>
 			</GuideTable>
 			<p class="mb-4">
-				We re-checked Gemini on 3.8 Flash, the current Flash model, on October 16, 2026, with a
+				We re-checked Gemini on 3.8 Flash, then the current Flash model, on October 16, 2026, with a
 				different image (a PNG graphic rather than the iPhone photo): the same result, no file
 				returned, and a list of other tools instead (Squoosh, TinyJPG, TinyPNG, Paint, Preview and a
-				Python script using Pillow).
+				Python script using Pillow). On December 28, 2026 we tried once more on Gemini Helium, which
+				Google launched ten days earlier, with a second photo and a shorter prompt. It declined too.
 			</p>
 			<p class="mb-4">
 				The returned files are 90% to 95% smaller than the photo on disk, which sounds like a
@@ -844,10 +845,11 @@
 			</p>
 			<p class="mb-4">
 				On December 28, 2026 we also gave that photo to two chatbots, once each, with the prompt
-				"can you make this 50kb". Gemini declined and suggested using a local tool. ChatGPT returned
-				a good-looking JPG: 1365 x 2048 at about quality 40, much nearer our second file than our
-				first. The 2048 matches the longest side ChatGPT kept in our October test, so the resize may
-				have happened at upload rather than being a choice about quality.
+				"can you make this 50kb". Gemini, running its new Helium model, declined and suggested using
+				a local tool. ChatGPT, on a free account with the default model, returned a good-looking JPG:
+				1365 x 2048 at about quality 40, much nearer our second file than our first. The 2048
+				matches the longest side ChatGPT kept in our October test, so the resize may have happened
+				at upload rather than being a choice about quality.
 			</p>
 			<p class="mb-4">
 				Its size shows another gap in the prompt. The file is 50,961 bytes, which is 49.8KB if you
@@ -1022,7 +1024,7 @@
 						><tr
 							><th>n/a</th><th>ChatGPT (Free)</th><th>Claude (Sonnet 5.5)</th><th
 								>Perplexity (Pro)</th
-							><th>Gemini (3.6 and 3.8 Flash)</th><th>DeepSeek (free)</th><th>Mochify</th></tr
+							><th>Gemini (3.6 and 3.8 Flash, Helium)</th><th>DeepSeek (free)</th><th>Mochify</th></tr
 						></thead
 					>
 					<tbody>
