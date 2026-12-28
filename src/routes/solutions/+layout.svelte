@@ -32,6 +32,7 @@
         'svg-to-png': 'SVG to PNG',
         'svg-to-jpg': 'SVG to JPG',
         'mov-to-mp4': 'MOV to MP4',
+        'mov-to-mp3': 'MOV to MP3',
         'mp4-to-webm': 'MP4 to WebM',
         'webm-to-mp4': 'WebM to MP4',
         'extract-audio-from-video': 'Extract Audio from Video',

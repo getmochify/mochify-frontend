@@ -246,8 +246,15 @@
 				AAC. M4V files work the same way.
 			</li>
 			<li>
-				<strong class="text-cocoa-ink">MOV to MP3:</strong> the file an iPhone or a Mac records. Only
-				the sound is read, so it does not matter which format the picture uses.
+				<strong class="text-cocoa-ink">
+					<a
+						href="/solutions/mov-to-mp3"
+						class="font-bold text-mochi-pink transition-colors hover:text-mochi-pink-deep"
+					>
+						MOV to MP3
+					</a>:
+				</strong> the file an iPhone or a Mac records. Only the sound is read, so it does not matter which
+				format the picture uses.
 			</li>
 			<li>
 				<strong class="text-cocoa-ink">WebM to MP3:</strong> common for screen recordings and videos saved

@@ -629,6 +629,11 @@ export const cards = [
 		title: 'Extract Audio from Video - Free Video to MP3'
 	},
 	{
+		path: '/solutions/mov-to-mp3',
+		eyebrow: 'TOOL',
+		title: 'MOV to MP3 Converter - Free, No Upload'
+	},
+	{
 		path: '/solutions/mov-to-mp4',
 		eyebrow: 'TOOL',
 		title: 'MOV to MP4 - Free & Private In-Browser Converter'

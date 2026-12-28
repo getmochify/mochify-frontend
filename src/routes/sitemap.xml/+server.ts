@@ -73,6 +73,7 @@ export async function GET() {
 		'/solutions/jfif-to-pdf',
 		'/solutions/bulk-ai-square-cropper',
 		'/solutions/mov-to-mp4',
+		'/solutions/mov-to-mp3',
 		'/solutions/mp4-to-webm',
 		'/solutions/webm-to-mp4',
 		'/solutions/extract-audio-from-video',

@@ -504,6 +504,17 @@ export const videoTools: SolutionTool[] = [
 		category: 'Video'
 	},
 	{
+		name: 'MOV to MP3',
+		slug: 'solutions/mov-to-mp3',
+		short: 'The sound of an iPhone video',
+		desc: 'Save the sound of an iPhone, Mac or camera MOV as an MP3, entirely in your browser: nothing uploaded, free.',
+		iconPaths: [
+			'M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z'
+		],
+		keywords: 'video audio sound music iphone quicktime',
+		category: 'Video'
+	},
+	{
 		name: 'Extract Audio from Video',
 		slug: 'solutions/extract-audio-from-video',
 		short: 'Any video to MP3',
