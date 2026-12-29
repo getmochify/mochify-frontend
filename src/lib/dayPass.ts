@@ -271,6 +271,16 @@ export async function startDayPassCheckout(opts: {
 	});
 }
 
+/** The default notice card, for an `onPaid` handler that only wants some outcomes. */
+export function showPaidNotice(
+	url: string,
+	activation: DayPassActivation,
+	paid: boolean,
+	pass: { name: string; ops: number }
+): void {
+	announcePaid(url, { activation, paid }, pass);
+}
+
 /** Tell the page how a paid checkout ended: its own handler, or a notice card. */
 function announcePaid(
 	url: string,

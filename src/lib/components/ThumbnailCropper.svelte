@@ -4,10 +4,16 @@
 	// original file in one /v1/squish call, so a JPG is never compressed twice.
 	import { onDestroy } from 'svelte';
 	import { env } from '$env/dynamic/public';
-	import { getSessionToken, getPlan } from '$lib/user';
+	import {
+		getSessionToken,
+		getPlan,
+		invalidatePlanCache,
+		resolveRemaining,
+		type UsageResponse
+	} from '$lib/user';
 	import { posthog } from '$lib/analytics';
 	import DayPassButton from '$lib/components/DayPassButton.svelte';
-	import { dayPassEnabled } from '$lib/dayPass';
+	import { dayPassEnabled, showPaidNotice, type DayPassPaidHandler } from '$lib/dayPass';
 	import { formatPrice, USD_PRICES } from '$lib/currency';
 	import { clientQuery } from '$lib/apiClient';
 	import { withRetry } from '$lib/uploadRetry';
@@ -17,6 +23,7 @@
 	import type { MochiPose } from '$lib/components/mochi/pose';
 
 	const API_URL = env.PUBLIC_API_URL || 'https://api.mochify.app';
+	const WORKER_URL = env.PUBLIC_WORKER_URL || 'https://id.mochify.app';
 	// Core's caps: PlanLimits.h for file size, Upscale.h for enlarging.
 	const FREE_MAX_BYTES = 20 * 1024 * 1024;
 	const PAID_MAX_BYTES = 75 * 1024 * 1024;
@@ -165,7 +172,7 @@
 	// ---- State -------------------------------------------------------------
 	let isDragging = $state(false);
 	let isProcessing = $state(false);
-	let phase: 'uploading' | 'processing' = $state('uploading');
+	let phase: 'checking' | 'uploading' | 'processing' = $state('checking');
 	let uploadPercent = $state(0);
 	let errorMessage = $state('');
 	let errorPose: MochiPose | null = $state(null);
@@ -196,6 +203,58 @@
 		}
 	}
 
+	/** Uploads left, or null when the check fails: the server then has the say. */
+	async function uploadsLeft(jwt: string | null): Promise<number | null> {
+		try {
+			const res = await fetch(`${WORKER_URL}/v1/usage`, {
+				headers: jwt ? { Authorization: `Bearer ${jwt}` } : {},
+				signal: AbortSignal.timeout(4000)
+			});
+			return res.ok ? resolveRemaining((await res.json()) as UsageResponse, !jwt) : null;
+		} catch {
+			return null;
+		}
+	}
+
+	async function showLimit(jwt: string | null) {
+		fail(
+			jwt
+				? "You've used this month's allowance. A bigger plan or a Day Pass gets you going again."
+				: "You've used your free uploads for this month. A free account gives you 25 a month.",
+			'sheepish'
+		);
+		afterPayment = run;
+		// A subscriber out of allowance is not the Day Pass's buyer.
+		if ((await getPlan()) === 'free') void showOffer();
+	}
+
+	// What the limit stopped, picked up again once a Day Pass is paid for. The
+	// webhook grants the pass a few seconds after the payment, so wait for it.
+	let afterPayment: (() => unknown) | null = null;
+	let activating = $state(false);
+	let left = false;
+
+	const onPaid: DayPassPaidHandler = async (url, activation, paid, pass) => {
+		if (!paid || activation !== 'signed_in') {
+			showPaidNotice(url, activation, paid, pass);
+			return;
+		}
+		clearMessages();
+		activating = true;
+		const resume = afterPayment;
+		let ready = false;
+		for (let tries = 0; tries < 10 && !ready && !left; tries++) {
+			if (tries > 0) await new Promise((r) => setTimeout(r, 3000));
+			invalidatePlanCache();
+			const [plan, remaining] = await Promise.all([getPlan(), getSessionToken().then(uploadsLeft)]);
+			ready = plan !== 'free' && remaining !== null && remaining > 0;
+		}
+		activating = false;
+		if (left) return;
+		if (ready && resume) resume();
+		else showPaidNotice(url, activation, paid, pass);
+	};
+
 	// Decimal, like the 2 MB switch and YouTube's own limits.
 	const fmtBytes = (n: number) =>
 		n < 1_000_000 ? `${Math.max(1, Math.round(n / 1000))} KB` : `${(n / 1_000_000).toFixed(1)} MB`;
@@ -224,6 +283,7 @@
 	}
 	onDestroy(() => {
 		reading++;
+		left = true;
 		clearAll();
 	});
 
@@ -274,6 +334,7 @@
 				`This image is ${fmtBytes(file.size)}. Free uploads go up to 20MB; a Day Pass or a paid plan takes 75MB.`,
 				'sheepish'
 			);
+			afterPayment = () => addFile([file]);
 			void showOffer();
 			return;
 		}
@@ -333,6 +394,7 @@
 		const src = source;
 		if (!src || isProcessing) return;
 		isProcessing = true;
+		phase = 'checking';
 		clearMessages();
 		const type = format;
 		const capped = under2mb;
@@ -372,6 +434,12 @@
 
 		try {
 			const jwt = await getSessionToken();
+			// Asked first, so nobody waits for an upload that is going to be refused.
+			if ((await uploadsLeft(jwt)) === 0) {
+				await showLimit(jwt);
+				posthog.capture('thumbnail_resizer_failed', { ...track, status: 429, before_upload: true });
+				return;
+			}
 			const blob = await withRetry(
 				() =>
 					new Promise<Blob>((resolve, reject) => {
@@ -452,14 +520,7 @@
 		} catch (e) {
 			const status = (e as { status?: number })?.status ?? 0;
 			if (status === 429) {
-				fail(
-					(await getSessionToken())
-						? "You've used this month's allowance. A bigger plan or a Day Pass gets you going again."
-						: "You've used your free uploads for this month. A free account gives you 25 a month.",
-					'sheepish'
-				);
-				// A subscriber out of allowance is not the Day Pass's buyer.
-				if ((await getPlan()) === 'free') void showOffer();
+				await showLimit(await getSessionToken());
 			} else {
 				fail(e instanceof Error ? e.message : 'Something went wrong. Please try again.', 'dizzy');
 			}
@@ -695,13 +756,17 @@
 		<button
 			type="button"
 			onclick={run}
-			disabled={isProcessing}
+			disabled={isProcessing || activating}
 			class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-mochi-pink px-6 py-3.5 font-black text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-mochi-pink-deep hover:shadow-pink-300/50 disabled:opacity-60 disabled:hover:translate-y-0"
 		>
 			{#if isProcessing}
 				<LazyMochi pose="squish" size={28} />
 				<span>
-					{phase === 'uploading' ? `Uploading… ${uploadPercent}%` : 'Making your thumbnail…'}
+					{phase === 'checking'
+						? 'Getting ready…'
+						: phase === 'uploading'
+							? `Uploading… ${uploadPercent}%`
+							: 'Making your thumbnail…'}
 				</span>
 			{:else}
 				Make {source.url ? dims(outWidth) : '16:9'} thumbnail
@@ -713,6 +778,11 @@
 	{/if}
 
 	<div aria-live="polite">
+		{#if activating}
+			<p class="mt-4 rounded-2xl bg-mochi-blush px-4 py-3 text-xs font-bold text-cocoa-deep">
+				Payment received. Turning on your Day Pass, then we'll carry on where you left off…
+			</p>
+		{/if}
 		{#if errorMessage}
 			<div
 				class="mt-4 flex items-start gap-2 rounded-2xl border border-red-100 bg-red-50 px-4 py-3"
@@ -758,6 +828,7 @@
 		<div class="mt-3 flex flex-col items-start gap-1">
 			<DayPassButton
 				prewarm
+				{onPaid}
 				trigger="thumbnail_resizer_quota"
 				source="thumbnail_resizer_tool"
 				class="rounded-full bg-gradient-to-br from-mochi-pink-light to-mochi-pink px-3.5 py-1.5 text-xs font-black text-white shadow-[0_2px_8px_rgba(240,98,146,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(240,98,146,0.5)]"

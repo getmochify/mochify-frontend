@@ -387,12 +387,13 @@ Examples:
 ### Platform presets
 Named platform presets apply a full recipe of dimensions, crop, compression, and format.
 
-Supported: eBay, Etsy, Amazon, Shopify, Instagram, Mercari, Poshmark, Depop, Vinted.
+Supported: eBay, Etsy, Amazon, Shopify, Instagram, Mercari, Poshmark, Depop, Vinted, YouTube thumbnail (16:9, up to 3840x2160), YouTube Shorts thumbnail (9:16, up to 2160x3840).
 
 Examples:
   "optimize for eBay"
   "make this Shopify-ready"
   "resize for Instagram"
+  "make this a YouTube thumbnail"
 
 ### Rotation
 Examples:
