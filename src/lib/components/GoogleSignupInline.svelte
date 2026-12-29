@@ -24,6 +24,7 @@
 		trigger,
 		source,
 		block = false,
+		centered = false,
 		heading,
 		emailHref,
 		onEmailClick
@@ -36,6 +37,8 @@
 		source?: string;
 		/** Full-width, for the limit modal. */
 		block?: boolean;
+		/** Centers the compact version, for a card whose main button is full width. */
+		centered?: boolean;
 		/** The offer, in plain text above the button. */
 		heading?: string;
 		/** The register page, shown as "or use email" beside the button. */
@@ -80,11 +83,13 @@
 
 <svelte:window onpageshow={onPageShow} />
 
-<div class="flex flex-col gap-1.5 {block ? 'w-full' : 'items-start py-0.5'}">
+<div class="flex flex-col gap-1.5 {block ? 'w-full' : centered
+		? 'items-center'
+		: 'items-start py-0.5'}">
 	{#if heading}
 		<p class="text-xs font-bold text-cocoa-deep">{heading}</p>
 	{/if}
-	<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 {block ? 'w-full' : ''}">
+	<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 {block ? 'w-full' : centered ? 'justify-center' : ''}">
 		<button
 			type="button"
 			onclick={start}

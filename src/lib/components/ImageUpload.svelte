@@ -61,7 +61,6 @@
 	import DayPassButton from '$lib/components/DayPassButton.svelte';
 	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
 	import type { MochiPose } from '$lib/components/mochi/pose';
-	import { setCheckoutMascotPose } from '$lib/embedCheckout';
 	import { recordToolUse } from '$lib/recentTools';
 	import { withoutMacMetadata, MAC_METADATA_ONLY_MESSAGE } from '$lib/macMetadata';
 	import {
@@ -343,51 +342,6 @@
 	// 10 when enlarging: it is seconds of server time a photo, not a fraction of one.
 	const BATCH_LIMIT_PAID = $derived(upscale ? 10 : 25);
 
-	// ---- `free-batch-10` experiment -------------------------------------------
-	// Replays of guests who dropped 4-10 files (Dec 2026) showed them reading
-	// the batch-cap box and leaving: 3 of 9 does not do the job, and signing up
-	// bought nothing for the queue (still 3 a batch). The test arm gives free
-	// accounts batches of FREE_BATCH_TEST, and tells a guest whose drop fits
-	// that signing up converts the whole drop. Guests' own limits are unchanged.
-	//
-	// Read only where the arm changes what the visitor sees (a guest with a
-	// 4-10 file drop, a free account with more than 3), since reading records
-	// the exposure. The flag must have "persist across authentication" on, so
-	// a guest keeps their arm after signing up.
-	const FREE_BATCH_FLAG = 'free-batch-10';
-	const FREE_BATCH_TEST = 10;
-	let freeBatchVariant: string | null = $state(null);
-	let freeBatchRead: Promise<void> | null = null;
-	function readFreeBatchFlag(): Promise<void> {
-		return (freeBatchRead ??= posthog.getFeatureFlag(FREE_BATCH_FLAG).then((value) => {
-			freeBatchVariant = typeof value === 'string' ? value : null;
-		}));
-	}
-	const freeBatchTest = $derived(freeBatchVariant === 'test');
-
-	// ---- `convert-first` experiment -------------------------------------------
-	// Guests who drop more than FREE_BATCH_TEST files with their free batch
-	// available mostly leave without converting even that (7 days to 2026-12-10:
-	// 33% converted at 16-50 files, 29% at 51+), and 4 of 102 opened checkout,
-	// against 47% of guests who had already converted something. The box put six
-	// routes (Day Pass, Seller, Google, email, opt-out, why) between the count and
-	// the Convert button. The test arm keeps the count line and folds the routes
-	// into a closed <details>, so the free batch is the obvious next step; after
-	// that batch the full offer shows as before. Auto-starting the batch was ruled
-	// out because most pages show settings (Strip EXIF) that must be choosable.
-	//
-	// Drops of 4-10 belong to `free-batch-10`, so the two never share a visitor's
-	// box. Read only on a fresh guest's drop of more than 10 (reading records the
-	// exposure).
-	const CONVERT_FIRST_FLAG = 'convert-first';
-	let convertFirstVariant: string | null = $state(null);
-	let convertFirstRead: Promise<void> | null = null;
-	function readConvertFirstFlag(): Promise<void> {
-		return (convertFirstRead ??= posthog.getFeatureFlag(CONVERT_FIRST_FLAG).then((value) => {
-			convertFirstVariant = typeof value === 'string' ? value : null;
-		}));
-	}
-	const convertFirstTest = $derived(convertFirstVariant === 'test');
 	const FILE_SIZE_LIMIT_STANDARD = 20 * 1024 * 1024;
 	const FILE_SIZE_LIMIT_PAID = 75 * 1024 * 1024;
 	// Files past the batch cap are held in the queue rather than discarded, up
@@ -504,18 +458,7 @@
 	const isSubscriber = $derived(
 		limitTier === 'seller' || limitTier === 'pro' || limitTier === 'growth'
 	);
-	// The batch a free account gets: FREE_BATCH_TEST in the test arm.
-	const freeBatchLimit = $derived(freeBatchTest ? FREE_BATCH_TEST : BATCH_LIMIT_STANDARD);
-	const batchLimit = $derived(
-		userTier === 'pro'
-			? BATCH_LIMIT_PAID
-			: userTier === 'free'
-				? freeBatchLimit
-				: BATCH_LIMIT_STANDARD
-	);
-	// A guest whose drop a free account would take in one batch (test arm only).
-	const signupFitsDrop = (n: number) =>
-		limitTier === 'guest' && freeBatchTest && n > BATCH_LIMIT_STANDARD && n <= FREE_BATCH_TEST;
+	const batchLimit = $derived(userTier === 'pro' ? BATCH_LIMIT_PAID : BATCH_LIMIT_STANDARD);
 	const maxFileSize = $derived(
 		userTier === 'pro' ? FILE_SIZE_LIMIT_PAID : FILE_SIZE_LIMIT_STANDARD
 	);
@@ -1121,19 +1064,6 @@
 		);
 		const newFiles = allFiles.filter((f) => !existingFileKeys.has(`${f.name}-${f.size}`));
 
-		// The `free-batch-10` arm, before anything is sliced: it sets a free
-		// account's cap, and a guest's box copy. Only these drops enter the test.
-		{
-			const total = selectedFiles.length + queuedFiles.length + newFiles.length;
-			if (
-				(userTier === 'guest' && total > BATCH_LIMIT_STANDARD && total <= FREE_BATCH_TEST) ||
-				(userTier === 'free' && total > BATCH_LIMIT_STANDARD)
-			)
-				await readFreeBatchFlag();
-			if (userTier === 'guest' && total > FREE_BATCH_TEST && doneThisVisit === 0)
-				await readConvertFirstFlag();
-		}
-
 		// Everything that could be staged if there were no cap, then what the cap
 		// allows now. The rest is held in the queue, not dropped.
 		const eligibleFiles = [...selectedFiles, ...newFiles];
@@ -1471,11 +1401,6 @@
 	// What the wall button offers to convert: the batch, or with nothing left
 	// to spend (an empty batch), everything waiting.
 	const wallCount = $derived(stagedCount > 0 ? stagedCount : filesLeft);
-	// "all {N}" is only promised when the pass offered for N covers them.
-	const passCovers = (n: number) => {
-		const { ops } = passForDrop(n);
-		return n > ops ? `${ops} of them` : `all ${n}`;
-	};
 	// The batch-cap box offers a guest or free account the route that fits the
 	// number of files dropped (content-ops handoff 2026-10-26-batch-cap-box-
 	// routes-by-drop-size): the pass while it covers the drop, in one batch or
@@ -1517,8 +1442,7 @@
 		trigger: 'batch_cap_banner',
 		source: 'batch_cap_box',
 		files_dropped: n,
-		plan_offered: planOffered,
-		...(freeBatchVariant ? { free_batch_variant: freeBatchVariant } : {})
+		plan_offered: planOffered
 	});
 	// Change 4: shown once in this tab after a signup or a pass unlocks the queue.
 	let unlockNote = $state('');
@@ -1557,41 +1481,21 @@
 							: null
 	);
 
-	// ---- Paywall mascot (`mascot-paywall` test) ------------------------------
-	// The monthly-allowance banner is the paywall. Its first showing reads the
-	// flag (which records the exposure, so only visitors who reach a paywall
-	// enter the test) and sends paywall_shown, the test's first funnel step;
-	// checkout_overlay_opened then carries the same mascot_pose. The test arm
-	// swaps the banner's warning icon for a small sheepish mochi and changes
-	// nothing else: same copy, same buttons, same limits.
-	let mascotPaywallVariant: string | null = $state(null);
-	const paywallPose: MochiPose | null = $derived(
-		activeBanner?.kind === 'allowance' && mascotPaywallVariant === 'test' ? 'sheepish' : null
-	);
+	// ---- Paywall shown -------------------------------------------------------
+	// The monthly-allowance banner is the paywall. Its first showing sends
+	// paywall_shown, the first step of the checkout funnel, and loads the
+	// sheepish mochi that sits in its icon slot.
 	let paywallSeen = false;
 	$effect(() => {
 		if (activeBanner?.kind !== 'allowance') {
 			paywallSeen = false;
-			setCheckoutMascotPose(null);
 			return;
 		}
 		if (paywallSeen) return;
 		paywallSeen = true;
-		const tier = limitTier;
-		void posthog.getFeatureFlag('mascot-paywall').then((value) => {
-			mascotPaywallVariant = typeof value === 'string' ? value : null;
-			const pose = mascotPaywallVariant === 'test' ? 'sheepish' : null;
-			if (pose) void loadMochi();
-			setCheckoutMascotPose(pose);
-			posthog.capture('paywall_shown', {
-				surface: 'manual',
-				tier,
-				mascot_pose: pose,
-				variant: mascotPaywallVariant ?? 'none'
-			});
-		});
+		void loadMochi();
+		posthog.capture('paywall_shown', { surface: 'manual', tier: limitTier });
 	});
-	$effect(() => () => setCheckoutMascotPose(null));
 
 	// Change 2: a guest who has converted something, used the month, and still
 	// has files here. The moment with the most intent, so the pass is primary.
@@ -1601,6 +1505,16 @@
 			activeBanner.k === 0 &&
 			doneThisVisit > 0 &&
 			filesLeft > 0
+	);
+
+	// Nothing left to spend, files waiting, and a pass is the way on: the banner
+	// becomes one card holding the only Day Pass button, and the main button
+	// steps aside. The two used to sell the same pass in two colors.
+	const wallCard = $derived(
+		activeBanner?.kind === 'allowance' &&
+			activeBanner.k === 0 &&
+			filesLeft > 0 &&
+			(allowanceDayPass || guestWallWithQueue)
 	);
 
 	// The main button sells the Day Pass in these two states; load the
@@ -1670,19 +1584,15 @@
 		if (insufficientTokens) {
 			// Mirrors the allowance box's primary route (see allowanceButtonLabel).
 			if (allowanceDayPass) {
-				// The guest wall's button sells whichever pass its label quotes.
-				const tier: PassTier = guestWallWithQueue ? passForDrop(filesLeft).tier : 'day';
 				posthog.capture('day_pass_cta_clicked', {
 					trigger: 'button_click_no_tokens',
 					source: 'allowance_box',
-					pass: tier
+					pass: 'day'
 				});
 				void startDayPassCheckout({
 					next: dayPassReturnTo,
 					trigger: 'button_click_no_tokens',
-					tier,
-					// The hidden form posts the Day Pass, so it is no fallback for a bigger pass.
-					fallbackForm: tier === 'day' ? dayPassDirectForm : null,
+					fallbackForm: dayPassDirectForm,
 					onPaid: handleDayPassPaid
 				});
 			} else if (!isAuthed) {
@@ -2540,14 +2450,6 @@
 			// topped up with a pass stays 'pro' but is no longer blocked.
 			await checkTokenLimit();
 			const upgraded = userTier !== before && (before === 'guest' || userTier === 'pro');
-			// A guest who signed up with more than a batch waiting: the arm sets how
-			// much of it the refill below stages.
-			if (
-				upgraded &&
-				userTier === 'free' &&
-				stagedCount + queuedFiles.length > BATCH_LIMIT_STANDARD
-			)
-				await readFreeBatchFlag();
 			const sizeLifted = oversizedFiles.some((b) => b.size <= maxFileSize);
 			if (!upgraded && !(wasBlocked && !insufficientTokens) && !sizeLifted) return;
 			if (isLoading) return;
@@ -2561,19 +2463,11 @@
 			const files = `${here} file${here !== 1 ? 's' : ''}`;
 			if (limitTier === 'day' && !insufficientTokens)
 				unlockNote = `Day Pass active. Converting your ${files} now.`;
-			else if (
-				before === 'guest' &&
-				userTier === 'free' &&
-				freeBatchTest &&
-				here <= FREE_BATCH_TEST
-			)
-				unlockNote = `You're signed in: ${FREE_PLAN_QUOTA} uploads a month. All ${files} are in this batch, ready to convert.`;
 			else if (before === 'guest' && userTier === 'free')
 				unlockNote = `You're signed in: ${FREE_PLAN_QUOTA} uploads a month. Your ${files} ${here !== 1 ? 'are' : 'is'} still here.`;
 			posthog.capture('queue_unlocked', {
 				from: before,
 				to: userTier,
-				...(freeBatchVariant ? { free_batch_variant: freeBatchVariant } : {}),
 				staged: selectedFiles.length,
 				queued: queuedFiles.length,
 				released_oversize: released
@@ -3340,30 +3234,6 @@
 			</p>
 		{/if}
 		<div class="mt-1.5 flex flex-col items-start gap-1 sm:max-w-sm">
-			{#if signupFitsDrop(n)}
-				<!-- Test arm: for a drop a free account takes in one batch, the account
-				     is the route that finishes the job, so it leads. The register page
-				     (new tab, files kept) or one-tap Google beside it, which offers the
-				     marketing refusal itself (PECR soft opt-in) and keeps files the
-				     same way. -->
-				<a
-					href={registerHref}
-					target={registerInNewTab ? '_blank' : undefined}
-					onclick={() => posthog.capture('signup_cta_clicked', capClick(n, 'signup'))}
-					class={primary}
-				>
-					Sign up free: convert all {n} at once{arrow}
-				</a>
-				<p class={facts}>
-					{FREE_PLAN_QUOTA} uploads a month, {FREE_BATCH_TEST} at a time. Your {n} files stay here.
-				</p>
-				<GoogleSignupInline
-					next={dayPassReturnTo}
-					newTab={registerInNewTab}
-					trigger="batch_cap_banner"
-					source="batch_cap_box"
-				/>
-			{/if}
 			{#if route === 'pass_one_batch' || route === 'pass_batches' || route === 'pass_plus' || route === 'pass_max'}
 				{#if dayPassOffered}
 					{@const pass = passOffer(n)}
@@ -3418,13 +3288,13 @@
 						Upgrade from {cheapestPlanPrice}/mo for {BATCH_LIMIT_PAID} at a time{arrow}
 					</a>
 				{/if}
-				{#if limitTier === 'guest' && !signupFitsDrop(n)}
+				{#if limitTier === 'guest'}
 					<GoogleSignupInline
 						next={dayPassReturnTo}
 						newTab={registerInNewTab}
 						trigger="batch_cap_banner"
 						source="batch_cap_box"
-						heading={`Or sign up free: ${FREE_PLAN_QUOTA} uploads a month, ${freeBatchLimit} at a time`}
+						heading={`Or sign up free: ${FREE_PLAN_QUOTA} uploads a month, ${BATCH_LIMIT_STANDARD} at a time`}
 						emailHref={registerHref}
 						onEmailClick={() => posthog.capture('signup_cta_clicked', capClick(n, 'signup'))}
 					/>
@@ -3724,10 +3594,137 @@
 		</div>
 	{/if}
 
+	<!-- Shared by the wall card and the banner slot: the visitor did nothing
+	     wrong, so a sheepish mochi rather than a warning icon. The batch-cap
+	     notice keeps the icon. -->
+	{#snippet limitIcon()}
+		{#if activeBanner?.kind === 'allowance'}
+			<LazyMochi pose="sheepish" size={28} class="-my-0.5" />
+		{:else}
+			<svg class="mt-0.5 h-4 w-4 shrink-0 text-[#F57C00]" fill="currentColor" viewBox="0 0 20 20">
+				<path
+					fill-rule="evenodd"
+					d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+					clip-rule="evenodd"
+				/>
+			</svg>
+		{/if}
+	{/snippet}
+
 	<!-- Single banner slot. Exactly one of these renders (see activeBanner):
          error > allowance > batch-cap > limits-ok. A trimmed batch is a
          notice, not a failure, so only 'error' gets the red treatment. -->
-	{#if activeBanner}
+	{#if wallCard}
+		{@const pass = guestWallWithQueue ? passOffer(filesLeft) : passOffer(1)}
+		<!-- One main action, one quieter alternative. The pass is the only thing
+		     that converts these files today, so it gets the card's one filled
+		     button; signing up (or Seller) follows below the divider. -->
+		<div
+			class="mx-4 mb-4 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-4 sm:mx-6 sm:mb-6 sm:px-5"
+		>
+			<div class="flex items-start gap-2">
+				{@render limitIcon()}
+				<p class="text-sm font-bold text-cocoa-deep">
+					{#if doneThisVisit > 0}
+						{doneThisVisit} done, {filesLeft} to go.
+					{:else if filesLeft === 1}
+						Your image is ready.
+					{:else}
+						Your {filesLeft} images are ready.
+					{/if}
+					<span class="font-medium">
+						{#if limitTier === 'day'}
+							Your Day Pass has used its {allowanceTotal} uploads.
+						{:else}
+							You've used your {allowanceTotal} free uploads this month.
+						{/if}
+					</span>
+				</p>
+			</div>
+
+			<DayPassButton
+				prewarm
+				onPaid={handleDayPassPaid}
+				trigger="token_wall_banner"
+				source="allowance_box"
+				tier={pass.tier}
+				class="mt-3 w-full rounded-2xl bg-gradient-to-br from-mochi-pink-light to-mochi-pink px-4 py-3.5 text-base font-bold text-balance text-white shadow-[0_4px_16px_rgba(240,98,146,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(240,98,146,0.5)]"
+			>
+				Convert {filesLeft > pass.ops
+					? `${pass.ops} of them`
+					: filesLeft === 1
+						? 'it'
+						: `all ${filesLeft}`} now: {pass.name}
+				{pass.price}
+			</DayPassButton>
+			<p class="mt-2 text-center text-xs font-medium text-balance text-cocoa-deep/70">
+				{pass.ops} uploads today. {#if upiOffered}Pay by UPI or card.{/if} One-time payment, {limitTier ===
+				'guest'
+					? 'no signup needed'
+					: 'no subscription'}.
+			</p>
+
+			{#if limitTier === 'guest'}
+				<div class="mt-4 mb-3 flex items-center gap-3">
+					<span class="h-px flex-1 bg-cocoa-milk/20"></span>
+					<p class="text-center text-xs font-bold text-balance text-cocoa-deep">
+						or sign up free: {FREE_PLAN_QUOTA} uploads a month{filesLeft > BATCH_LIMIT_STANDARD
+							? `, ${BATCH_LIMIT_STANDARD} at a time`
+							: ''}
+					</p>
+					<span class="h-px flex-1 bg-cocoa-milk/20"></span>
+				</div>
+				<GoogleSignupInline
+					centered
+					next={dayPassReturnTo}
+					newTab={registerInNewTab}
+					trigger="token_wall_banner"
+					source="allowance_box"
+					emailHref={registerHref}
+					onEmailClick={() =>
+						posthog.capture('signup_cta_clicked', {
+							trigger: 'token_wall_banner',
+							source: 'allowance_box'
+						})}
+				/>
+			{:else}
+				<p class="mt-3 text-center text-xs">
+					<a
+						href="/pricing"
+						onclick={() =>
+							posthog.capture('upgrade_cta_clicked', {
+								trigger: 'token_wall_banner',
+								source: 'allowance_box'
+							})}
+						class="font-bold text-mochi-pink underline underline-offset-2 hover:text-mochi-pink-hot"
+					>
+						{limitTier === 'free'
+							? `Or Seller: ${SELLER_OPS} a month, ${BATCH_LIMIT_PAID} per batch, ${paidFileSizeMb}MB files`
+							: `For regular volume, Seller is ${SELLER_OPS} a month`}
+					</a>
+				</p>
+			{/if}
+
+			<div
+				class="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 text-center text-xs font-medium text-cocoa-deep/70"
+			>
+				<span>
+					{#if limitTier === 'guest'}
+						Free uploads reset monthly.
+					{:else if limitTier === 'free'}
+						Your free {FREE_PLAN_QUOTA} starts fresh after the pass.
+					{:else}
+						Your free {FREE_PLAN_QUOTA} starts fresh when this pass ends.
+					{/if}
+				</span>
+				<LimitsWhy
+					errorKey="quota_exhausted"
+					surface="token_wall_banner"
+					class="text-cocoa-latte"
+				/>
+			</div>
+		</div>
+	{:else if activeBanner}
 		<div
 			class="mx-4 flex items-start gap-2 rounded-2xl border px-4 py-3 sm:mx-6 {showSubmitBlock
 				? 'mb-3'
@@ -3753,18 +3750,8 @@
 						clip-rule="evenodd"
 					/>
 				</svg>
-			{:else if paywallPose}
-				<!-- Same slot as the warning icon it replaces, and shorter than the
-				     banner's first line pair, so the button below never moves. -->
-				<LazyMochi pose={paywallPose} size={28} class="-my-0.5" />
 			{:else}
-				<svg class="mt-0.5 h-4 w-4 shrink-0 text-[#F57C00]" fill="currentColor" viewBox="0 0 20 20">
-					<path
-						fill-rule="evenodd"
-						d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-						clip-rule="evenodd"
-					/>
-				</svg>
+				{@render limitIcon()}
 			{/if}
 
 			<div class="flex flex-col gap-1">
@@ -3821,46 +3808,18 @@
 							{k === 1 ? 'is' : 'are'} ready.
 						{:else}
 							{k} of your {n} files {k === 1 ? 'is' : 'are'} in this batch.
-							{#if signupFitsDrop(n)}
-								Convert {k === 1 ? 'it' : 'these'} free now, or sign up free and convert all {n} at once.
-							{:else if limitTier === 'guest'}
+							{#if limitTier === 'guest'}
 								Convert {k === 1 ? 'it' : 'these'} free now; the other {q} wait here for a free account
 								or a Day Pass.
 							{:else if limitTier === 'free'}
-								The next {freeBatchLimit} line up after each one{#if hasCheckedTokens}; you have {monthlyUploadsRemaining}
+								The next {BATCH_LIMIT_STANDARD} line up after each one{#if hasCheckedTokens}; you have {monthlyUploadsRemaining}
 									uploads left this month{/if}.
 							{:else}
 								The rest follow on their own, {BATCH_LIMIT_PAID} at a time.
 							{/if}
 						{/if}
 					</p>
-					{#if limitTier === 'guest' && convertFirstTest && !afterBatch}
-						<!-- `convert-first` test arm: the routes wait behind one line, so
-						     Convert is the next thing on screen. -->
-						<details
-							class="group mt-1"
-							ontoggle={(e) => {
-								if ((e.currentTarget as HTMLDetailsElement).open)
-									posthog.capture('convert_first_routes_opened', { files: n });
-							}}
-						>
-							<summary
-								class="cursor-pointer list-none text-xs font-bold text-mochi-pink underline underline-offset-2 hover:text-mochi-pink-hot [&::-webkit-details-marker]:hidden"
-							>
-								Convert all {n} at once
-								<span class="inline-block transition-transform group-open:rotate-90">›</span>
-							</summary>
-							<div class="mt-1.5 flex flex-col gap-1">
-								{@render capRouteBlock(n)}
-								<LimitsWhy
-									errorKey="batch_trimmed"
-									surface="batch_cap_banner"
-									label={`Why ${batchLimit} at a time?`}
-									class="mt-1.5 self-start text-cocoa-latte"
-								/>
-							</div>
-						</details>
-					{:else if limitTier === 'guest' || limitTier === 'free'}
+					{#if limitTier === 'guest' || limitTier === 'free'}
 						{@render capRouteBlock(n)}
 					{:else if limitTier === 'day' && hasCheckedTokens && n > monthlyUploadsRemaining}
 						<p class="mt-1 text-xs font-medium text-cocoa-deep/70">
@@ -3877,14 +3836,12 @@
 							>
 						</p>
 					{/if}
-					{#if !(limitTier === 'guest' && convertFirstTest && !afterBatch)}
-						<LimitsWhy
-							errorKey="batch_trimmed"
-							surface="batch_cap_banner"
-							label={`Why ${batchLimit} at a time?`}
-							class="mt-1.5 self-start text-cocoa-latte"
-						/>
-					{/if}
+					<LimitsWhy
+						errorKey="batch_trimmed"
+						surface="batch_cap_banner"
+						label={`Why ${batchLimit} at a time?`}
+						class="mt-1.5 self-start text-cocoa-latte"
+					/>
 				{:else if activeBanner.kind === 'allowance'}
 					<!-- The monthly allowance (or the pass's 100) cannot cover what was
                          dropped. Same shape as the batch box. At zero nothing was
@@ -3896,50 +3853,6 @@
                          offered one; their route is the next tier. -->
 					{@const k = activeBanner.k}
 					{@const n = activeBanner.n}
-					{#if guestWallWithQueue}
-						{@const pass = passOffer(filesLeft)}
-						<!-- Change 2 of the queue handoff: something converted, the month
-						     is used, files are waiting. Replaces "Nothing has been
-						     uploaded", which is false right after a successful batch. -->
-						<p class="text-xs font-bold text-cocoa-deep">
-							{doneThisVisit} done, {filesLeft} to go.
-						</p>
-						<div class="mt-1.5 flex flex-col items-start gap-1">
-							<DayPassButton
-								prewarm
-								onPaid={handleDayPassPaid}
-								trigger="token_wall_banner"
-								source="allowance_box"
-								tier={pass.tier}
-								class="rounded-full bg-gradient-to-br from-mochi-pink-light to-mochi-pink px-3.5 py-1.5 text-xs font-black text-white shadow-[0_2px_8px_rgba(240,98,146,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(240,98,146,0.5)]"
-							>
-								Convert {passCovers(filesLeft)} now: {pass.name} ({pass.price})
-							</DayPassButton>
-							<p class="text-xs font-medium text-cocoa-deep/70">
-								No signup needed. {pass.ops} uploads today, {BATCH_LIMIT_PAID} at a time, files up to
-								{paidFileSizeMb}MB.
-							</p>
-							<GoogleSignupInline
-								next={dayPassReturnTo}
-								newTab={registerInNewTab}
-								trigger="token_wall_banner"
-								source="allowance_box"
-								heading={limitTier === 'guest' && freeBatchTest && filesLeft <= FREE_BATCH_TEST
-									? `Or sign up free and convert all ${filesLeft} at once`
-									: `Or sign up free: ${FREE_PLAN_QUOTA} uploads a month, ${freeBatchLimit} at a time`}
-								emailHref={registerHref}
-								onEmailClick={() =>
-									posthog.capture('signup_cta_clicked', {
-										trigger: 'token_wall_banner',
-										source: 'allowance_box',
-										...(freeBatchVariant ? { free_batch_variant: freeBatchVariant } : {})
-									})}
-							/>
-							<p class="text-xs font-medium text-cocoa-deep/70">
-								Your {filesLeft} file{filesLeft !== 1 ? 's' : ''} stay here while you do either.
-							</p>
-						</div>
-					{:else}
 						<p class="text-xs font-bold text-cocoa-deep">
 							{#if k === 0}
 								{#if limitTier === 'guest'}
@@ -4060,7 +3973,6 @@
 							surface="token_wall_banner"
 							class="mt-1.5 self-start text-cocoa-latte"
 						/>
-					{/if}
 				{:else}
 					<p
 						class="text-xs font-bold {activeBanner.kind === 'error'
@@ -4092,7 +4004,7 @@
 	{#if showSubmitBlock}
 		<!-- Submit / CTA button. Absent when the tray holds only files over 75MB:
              no plan takes them, so there is no action to offer. -->
-		<div class="px-4 pb-4 sm:px-6" class:hidden={blockedByFileSize && inBandFiles.length === 0}>
+		<div class="px-4 pb-4 sm:px-6" class:hidden={(blockedByFileSize && inBandFiles.length === 0) || (wallCard && !isLoading)}>
 			<button
 				onclick={handleButtonClick}
 				onpointerenter={warmIfSelling}
@@ -4139,9 +4051,7 @@
                      underneath offered a free account, so the two loudest elements
                      on the card pushed different products at the same moment. -->
 					<span>
-						{guestWallWithQueue
-							? `Convert ${passCovers(filesLeft)} with a ${passOffer(filesLeft).name} (${passOffer(filesLeft).price})`
-							: allowanceDayPass
+						{allowanceDayPass
 								? `Get a Day Pass to convert ${wallCount} image${wallCount !== 1 ? 's' : ''}`
 								: !isAuthed
 									? `Create free account to convert ${wallCount} image${wallCount !== 1 ? 's' : ''}`
