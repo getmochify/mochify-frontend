@@ -860,6 +860,14 @@
 	function removeQueued(file: File) {
 		releaseImagePreview(file);
 		queuedFiles = queuedFiles.filter((q) => q.file !== file);
+		// The allowance notice counts the waiting files too: recount it, and drop
+		// it once nothing is waiting, or it outlives the files it was about.
+		if (allowanceTrim) {
+			allowanceTrim =
+				queuedFiles.length > 0
+					? { ...allowanceTrim, offered: selectedFiles.length + queuedFiles.length }
+					: null;
+		}
 		attachQueuedThumbnails();
 	}
 
