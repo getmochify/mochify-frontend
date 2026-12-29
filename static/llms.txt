@@ -504,6 +504,7 @@ Images can also go the other way -- attach images and ask for a PDF:
 - Product photo compression: [compress product photos](https://mochify.app/solutions/compress-product-photos) -- smartCompress with a switch to turn it off, JPG at quality 85, optional resize to a 2,048px long edge.
 - Upscaling: [enlarge product photos](https://mochify.app/solutions/enlarge-product-photos) -- enlarges photos up to 2x with a model on Mochify's servers, or to a 1,000px or 1,600px long edge; input up to about 2 megapixels; output JPG.
 - Artifact removal: [remove JPEG artifacts](https://mochify.app/solutions/remove-jpeg-artifacts) -- cleans blocks, ringing and mosquito noise out of compressed images (WhatsApp and social re-saves, screenshots, low-quality JPEGs) at the original dimensions, or enlarged 2x; restoration model on Mochify's servers, not generative AI; input up to about 2 megapixels; output JPG, PNG or WebP. Does not fix camera blur.
+- YouTube thumbnails: [YouTube thumbnail resizer](https://mochify.app/solutions/youtube-thumbnail-resizer) -- crop one image to 16:9 by dragging and zooming, with YouTube's timestamp area marked, and save a JPG or PNG at 3840x2160 (the size YouTube recommends), 1920x1080 or 1280x720. Optional 2MB ceiling and up to 2x enlarging for small crops. JPG, PNG, WebP, AVIF and HEIC input.
 - Marketplace pages: [eBay image converter](https://mochify.app/solutions/ebay-image-converter), [eBay seller](https://mochify.app/ebay-seller), [Vinted seller](https://mochify.app/vinted-seller).
 
 ## 9. MCP server and CLI

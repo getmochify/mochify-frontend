@@ -42,6 +42,7 @@ export async function GET() {
 		'/solutions/compress-product-photos',
 		'/solutions/enlarge-product-photos',
 		'/solutions/remove-jpeg-artifacts',
+		'/solutions/youtube-thumbnail-resizer',
 		'/solutions/hif-to-jpg',
 		'/solutions/heif-to-jpg',
 		'/solutions/svg-to-webp',

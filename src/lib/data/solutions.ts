@@ -437,6 +437,18 @@ export const imageTools: SolutionTool[] = [
 		category: 'Compress and edit'
 	},
 	{
+		name: 'YouTube Thumbnail Resizer',
+		slug: 'solutions/youtube-thumbnail-resizer',
+		short: 'Crop to 16:9 and save in 4K',
+		desc: 'Crop an image to 16:9 for a YouTube thumbnail, see the timestamp area, and save it at 3840 x 2160, 1920 x 1080 or 1280 x 720.',
+		iconPaths: [
+			'M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25z'
+		],
+		keywords:
+			'youtube yt thumbnail resize resizer crop cropper 16:9 1280x720 1920x1080 3840x2160 4k 2mb video cover',
+		category: 'Compress and edit'
+	},
+	{
 		name: 'EXIF Remover',
 		slug: 'solutions/exif-remover',
 		short: 'Strip location and camera data',

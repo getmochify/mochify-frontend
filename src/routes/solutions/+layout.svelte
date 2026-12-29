@@ -40,6 +40,7 @@
         'compress-product-photos': 'Compress Product Photos',
         'enlarge-product-photos': 'Enlarge Product Photos',
         'remove-jpeg-artifacts': 'Remove JPEG Artifacts',
+        'youtube-thumbnail-resizer': 'YouTube Thumbnail Resizer',
         'bulk-ai-square-cropper': 'Bulk Square Cropper',
         'sdr-to-hdr': 'SDR to HDR',
         'reduce-image-size-in-kb': 'Reduce Image Size in KB',

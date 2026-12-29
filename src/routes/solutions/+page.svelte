@@ -112,6 +112,10 @@
                     links: [{ href: '/solutions/remove-jpeg-artifacts', label: 'Remove JPEG Artifacts' }]
                 },
                 {
+                    text: 'A picture that has to fit a YouTube thumbnail: {0}.',
+                    links: [{ href: '/solutions/youtube-thumbnail-resizer', label: 'YouTube Thumbnail Resizer' }]
+                },
+                {
                     text: 'The location and camera details stored in a photo: {0} to look, {1} to clean a batch.',
                     links: [
                         { href: '/solutions/exif-viewer', label: 'EXIF Viewer' },

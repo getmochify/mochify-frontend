@@ -598,6 +598,12 @@ export const cards = [
 		alt: 'Mochify JPEG artifact remover'
 	},
 	{
+		path: '/solutions/youtube-thumbnail-resizer',
+		eyebrow: 'TOOL',
+		title: 'YouTube Thumbnail Resizer - Free 4K 16:9 Crop',
+		alt: 'Mochify YouTube thumbnail resizer'
+	},
+	{
 		path: '/solutions/ebay-image-converter',
 		eyebrow: 'TOOL',
 		title: 'eBay Image Resizer and Converter - 1600px JPEG',
