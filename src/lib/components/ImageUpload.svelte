@@ -347,9 +347,11 @@
 	// Files past the batch cap are held in the queue rather than discarded, up
 	// to this many. A queued File is a handle, not its bytes, so this is cheap;
 	// it is sized to hif-to-jpg's camera-shoot drops (mean 52 files per cap hit,
-	// max 1,710, content-ops 2026-10-19 baseline). Only the first QUEUE_VISIBLE
-	// get a (frosted) thumbnail decoded for them.
-	const QUEUE_HOLD_LIMIT = 500;
+	// max 1,710, content-ops 2026-10-19 baseline; 37 people in December 2026
+	// dropped more than the 500 this used to be, up to 2,490, and lost the rest
+	// without a word). Anything past it is counted in `notHeld` and said. Only the
+	// first QUEUE_VISIBLE get a (frosted) thumbnail decoded for them.
+	const QUEUE_HOLD_LIMIT = 3000;
 	const QUEUE_VISIBLE = 4;
 	// What the Day Pass actually buys (DAY_PASS_OPS), and Day Pass+'s
 	// (DAY_PASS_PLUS_OPS), in the unit the count walls are denominated in.
@@ -555,7 +557,8 @@
 		if (dayPassResumeTried) return;
 		dayPassResumeTried = true;
 		void resumeDayPassReturn(returned).then((resumed) => {
-			if (resumed) handleDayPassPaid(resumed.checkoutUrl, resumed.activation);
+			if (resumed)
+				handleDayPassPaid(resumed.checkoutUrl, resumed.activation, true, resumed.pass);
 			// Paid here earlier and still not activated: say so, rather than
 			// leave the limit wall reading as an invitation to pay again.
 			else if (dayPassOwed()) dayPassSuccess = dayPassActivating = true;
@@ -589,13 +592,23 @@
 		retryingOwed = true;
 		try {
 			const retried = await retryPaidCheckout();
-			if (retried) handleDayPassPaid(retried.checkoutUrl, retried.activation, retried.paid);
+			if (retried)
+				handleDayPassPaid(retried.checkoutUrl, retried.activation, retried.paid, retried.pass);
 			else dayPassActivating = false;
 		} finally {
 			retryingOwed = false;
 		}
 	}
-	function handleDayPassPaid(checkoutUrl: string, activation: DayPassActivation, paid = true) {
+	// Which pass was bought, so the note states its real allowance. Unknown when
+	// the buyer lands back with nothing to resume; the note then gives no number.
+	let paidPass: { name: string; ops: number } | null = $state(null);
+	function handleDayPassPaid(
+		checkoutUrl: string,
+		activation: DayPassActivation,
+		paid = true,
+		pass: { name: string; ops: number } | null = null
+	) {
+		paidPass = pass;
 		dayPassSuccess = true;
 		dayPassActivating = !paid;
 		if (activation === 'signed_in') isAuthed = true;
@@ -830,11 +843,17 @@
 	}
 
 	// Front for files sent back out of the tray (they were next in line), back
-	// for a new drop's overflow. Anything past QUEUE_HOLD_LIMIT is let go.
+	// for a new drop's overflow. Only a new drop can go past QUEUE_HOLD_LIMIT: a
+	// file already held is never let go to make room for one coming back.
+	let notHeld = $state(0);
 	function holdInQueue(items: QueuedFile[], end: 'front' | 'back') {
-		const next = end === 'front' ? [...items, ...queuedFiles] : [...queuedFiles, ...items];
-		next.slice(QUEUE_HOLD_LIMIT).forEach((q) => releaseImagePreview(q.file));
-		queuedFiles = next.slice(0, QUEUE_HOLD_LIMIT);
+		if (end === 'front') {
+			queuedFiles = [...items, ...queuedFiles];
+		} else {
+			const room = Math.max(0, QUEUE_HOLD_LIMIT - queuedFiles.length);
+			notHeld = Math.max(0, items.length - room);
+			queuedFiles = [...queuedFiles, ...items.slice(0, room)];
+		}
 		attachQueuedThumbnails();
 	}
 
@@ -937,8 +956,9 @@
 		});
 		if (!tierResolved) await tierRefresh;
 
-		// A fresh ingest supersedes the previous one's trim notice.
+		// A fresh ingest supersedes the previous one's notices.
 		allowanceTrim = null;
+		notHeld = 0;
 
 		// Rejections raised by THIS ingest, committed in one place at the end.
 		// They used to be written straight to errorMessage and read back later,
@@ -1012,14 +1032,10 @@
 						overMax: r.size.size > FILE_SIZE_LIMIT_PAID,
 						thumbnailUrl: undefined as string | undefined
 					}));
-				// Capped like the staging tray: a drop of fifty large files should
-				// make the point, not fill the card with identical error rows. The
-				// ones past the cap never get a thumbnail decoded for them at all
-				// (nothing to revoke — see attachBlockedThumbnail below).
-				const room = Math.max(0, batchLimit - oversizedFiles.length);
-				const accepted = newlyBlocked.slice(0, room);
-				oversizedFiles = [...oversizedFiles, ...accepted];
-				accepted.forEach((b) => attachBlockedThumbnail(b.file));
+				// All of them are held, since a pass or plan converts them. The rows
+				// group them, so only the first few need a thumbnail.
+				oversizedFiles = [...oversizedFiles, ...newlyBlocked];
+				newlyBlocked.slice(0, QUEUE_VISIBLE).forEach((b) => attachBlockedThumbnail(b.file));
 				posthog.capture('file_size_blocked', {
 					error_key: 'file_too_large',
 					files: oversized.length,
@@ -1336,8 +1352,13 @@
 	// in place.
 	const registerInNewTab = $derived(stagedCount + queuedFiles.length > 0 || inBandFiles.length > 0);
 
+	// The same for the plan links, which used to navigate in place and drop
+	// everything staged and queued.
+	const pricingTarget = $derived(registerInNewTab ? '_blank' : undefined);
+
 	// Over 75MB: nothing takes these, so their rows carry no route and the
 	// unlock button does not count them.
+	const OVER_MAX_ROWS = 3;
 	const overMaxFiles = $derived(oversizedFiles.filter((b) => b.overMax));
 	const sizeRouteOffered = $derived(
 		dayPassOffered && inBandFiles.length > 0 && (limitTier === 'guest' || limitTier === 'free')
@@ -1422,6 +1443,9 @@
 		| 'seller'
 		| 'pro'
 		| 'growth';
+	// Past 1,000 the biggest pass still leads, for the 1,000 it covers: until the
+	// queue held that many files these drops were cut to 503 and saw it anyway,
+	// and a one-off shoot is no reason to open with an $80 monthly plan.
 	const capRoute = (n: number): CapRoute =>
 		n <= BATCH_LIMIT_PAID
 			? 'pass_one_batch'
@@ -1429,7 +1453,7 @@
 				? 'pass_batches'
 				: n <= DAY_PASS_PLUS_OPS && dayPassOffered
 					? 'pass_plus'
-					: n <= DAY_PASS_MAX_OPS && dayPassOffered
+					: dayPassOffered
 						? 'pass_max'
 						: n <= SELLER_OPS
 							? 'seller'
@@ -1531,19 +1555,19 @@
 			: null
 	);
 
-	// The main button sells the Day Pass in these two states; load the
-	// checkout while it does, so the click only has to show it (see
-	// `prewarmDayPass`). Mirrors the pass handleButtonClick opens.
+	// The pass for files over the size limit: it has to cover those and
+	// everything else waiting beside them.
+	const sizePass = $derived(passOffer(filesLeft + inBandFiles.length));
+
+	// The main button sells a pass in these two states; load the checkout while
+	// it does, so the click only has to show it (see `prewarmDayPass`). Mirrors
+	// the pass handleButtonClick opens. Not beside the wall card, whose own
+	// button is the only one showing.
 	const buttonSellsDayPass = $derived(
-		(blockedByFileSize && sizeRouteOffered) || (insufficientTokens && allowanceDayPass)
+		!wallCard &&
+			((blockedByFileSize && sizeRouteOffered) || (insufficientTokens && allowanceDayPass))
 	);
-	// Which pass that is: the guest wall's label quotes the pass covering
-	// everything left; every other state sells the Day Pass.
-	const buttonSellsTier = $derived<PassTier>(
-		!blockedByFileSize && guestWallWithQueue ? passForDrop(filesLeft).tier : 'day'
-	);
-	// Not mid-drop: the tray is briefly over the allowance before it is trimmed,
-	// which prepared a checkout the settled card does not sell.
+	const buttonSellsTier = $derived<PassTier>(blockedByFileSize ? sizePass.tier : 'day');
 	$effect(() => {
 		if (buttonSellsDayPass && ingesting === 0)
 			prewarmDayPass({ next: dayPassReturnTo, tier: buttonSellsTier });
@@ -1561,14 +1585,17 @@
 			if (sizeRouteOffered) {
 				posthog.capture('day_pass_cta_clicked', {
 					trigger: 'button_click_file_size',
-					source: 'size_row'
+					source: 'size_row',
+					pass: sizePass.tier
 				});
 				// Opens the checkout as an overlay on this page. The hidden form below
 				// is only the fallback now — see `startDayPassCheckout`.
 				void startDayPassCheckout({
 					next: dayPassReturnTo,
 					trigger: 'button_click_file_size',
-					fallbackForm: dayPassDirectForm,
+					tier: sizePass.tier,
+					// The hidden form posts the Day Pass, so it is no fallback for a bigger pass.
+					fallbackForm: sizePass.tier === 'day' ? dayPassDirectForm : null,
 					onPaid: handleDayPassPaid
 				});
 			} else {
@@ -1624,7 +1651,8 @@
 					trigger: 'button_click_no_tokens',
 					source: 'allowance_box'
 				});
-				void goto('/pricing');
+				if (registerInNewTab) window.open('/pricing', '_blank');
+				else void goto('/pricing');
 			}
 			return;
 		}
@@ -2549,6 +2577,7 @@
 		selectedFiles = [];
 		fileProgress = [];
 		oversizedFiles = [];
+		notHeld = 0;
 		queuedFiles = [];
 		totalOriginalSize = 0;
 		errorMessage = '';
@@ -2738,7 +2767,9 @@
 				{#if dayPassPaidAuthed}
 					<p class="text-sm font-black text-cocoa-ink">Payment received</p>
 					<p class="mt-0.5 text-xs text-cocoa-deep/70">
-						Your Day Pass switches on in a few seconds: 100 image ops for 24 hours.
+						Your {paidPass?.name ?? 'Day Pass'} switches on in a few seconds{paidPass
+							? `: ${paidPass.ops.toLocaleString('en-US')} uploads for 24 hours`
+							: ''}.
 					</p>
 				{:else if dayPassActivating}
 					<p class="text-sm font-black text-cocoa-ink">
@@ -2770,8 +2801,10 @@
 				{:else}
 					<p class="text-sm font-black text-cocoa-ink">Payment received. Check your email</p>
 					<p class="mt-0.5 text-xs text-cocoa-deep/70">
-						We've sent a magic link to activate your Day Pass. Click it to unlock 100 image ops for
-						24 hours.{#if stagedCount + queuedFiles.length > 0}
+						We've sent a magic link to activate your {paidPass?.name ?? 'Day Pass'}. Click it to
+						{paidPass
+							? `unlock ${paidPass.ops.toLocaleString('en-US')} uploads for 24 hours`
+							: 'switch it on for 24 hours'}.{#if stagedCount + queuedFiles.length > 0}{' '}
 							Your files stay here and pick up when you come back to this tab.{/if}
 					</p>
 					{#if paidCheckoutUrl}
@@ -3229,8 +3262,14 @@
 			</p>
 		{:else if route === 'pass_max'}
 			<p class="mt-1 text-xs font-bold text-cocoa-deep">
-				Your {n} files fit in a Day Pass Max: {DAY_PASS_MAX_OPS.toLocaleString('en-US')} uploads today,
-				{BATCH_LIMIT_PAID} at a time.
+				{#if n > DAY_PASS_MAX_OPS}
+					A Day Pass Max covers {DAY_PASS_MAX_OPS.toLocaleString('en-US')} of your {n.toLocaleString(
+						'en-US'
+					)} files today, {BATCH_LIMIT_PAID} at a time.
+				{:else}
+					Your {n} files fit in a Day Pass Max: {DAY_PASS_MAX_OPS.toLocaleString('en-US')} uploads today,
+					{BATCH_LIMIT_PAID} at a time.
+				{/if}
 			</p>
 		{:else if route === 'seller'}
 			<p class="mt-1 text-xs font-bold text-cocoa-deep">
@@ -3268,7 +3307,7 @@
 					>
 						{route === 'pass_one_batch'
 							? `Day Pass (${dayPassPrice}): all ${n} in one batch`
-							: `Convert all ${n} with a ${pass.name} (${pass.price})`}{arrow}
+							: `Convert ${n > pass.ops ? `${pass.ops.toLocaleString('en-US')} of them` : `all ${n}`} with a ${pass.name} (${pass.price})`}{arrow}
 					</DayPassButton>
 					<p class={facts}>
 						{route === 'pass_one_batch'
@@ -3279,6 +3318,7 @@
 					{#if route === 'pass_batches' || route === 'pass_plus'}
 						<a
 							href="/pricing"
+							target={pricingTarget}
 							onclick={() => posthog.capture('upgrade_cta_clicked', capClick(n, 'seller'))}
 							class={link}
 						>
@@ -3286,19 +3326,26 @@
 							a time.
 						</a>
 					{:else if route === 'pass_max'}
-						<!-- Past Seller's month, so the monthly alternative is Pro. -->
+						<!-- Past Seller's month, so the monthly alternative is Pro, or Growth
+						     past Pro's. -->
+						{@const monthly =
+							n > PRO_OPS
+								? { plan: 'growth', name: 'Growth', ops: GROWTH_OPS }
+								: { plan: 'pro', name: 'Pro', ops: PRO_OPS }}
 						<a
 							href="/pricing"
-							onclick={() => posthog.capture('upgrade_cta_clicked', capClick(n, 'pro'))}
+							target={pricingTarget}
+							onclick={() => posthog.capture('upgrade_cta_clicked', capClick(n, monthly.plan))}
 							class={link}
 						>
-							Converting this many every month? Pro is {PRO_OPS.toLocaleString('en-US')} a month,
-							{BATCH_LIMIT_PAID} at a time.
+							Converting this many every month? {monthly.name} is {monthly.ops.toLocaleString('en-US')}
+							a month, {BATCH_LIMIT_PAID} at a time.
 						</a>
 					{/if}
 				{:else}
 					<a
 						href="/pricing"
+						target={pricingTarget}
 						onclick={() => posthog.capture('upgrade_cta_clicked', capClick(n, 'seller'))}
 						class={primary}
 					>
@@ -3325,28 +3372,13 @@
 							: { name: 'Growth', price: growthPlanPrice, ops: GROWTH_OPS }}
 				<a
 					href="/pricing"
+					target={pricingTarget}
 					onclick={() => posthog.capture('upgrade_cta_clicked', capClick(n, route))}
 					class={primary}
 				>
 					{offer.name} ({offer.price}/mo): {offer.ops.toLocaleString('en-US')} a month{arrow}
 				</a>
 				<p class={facts}>Files up to {paidFileSizeMb}MB.</p>
-				<!-- Only drops past 1,000 reach here with passes on offer (up to 1,000
-				     is a pass route), so the pass that covers the most of them. -->
-				{#if dayPassOffered}
-					<DayPassButton
-						prewarm
-						onPaid={handleDayPassPaid}
-						trigger="batch_cap_banner"
-						source="batch_cap_box"
-						tier="max"
-						properties={{ files_dropped: n, plan_offered: 'day_pass_max' }}
-						class={link}
-					>
-						Or a Day Pass Max ({dayPassMaxPrice}) for {DAY_PASS_MAX_OPS.toLocaleString('en-US')} of them
-						today, {BATCH_LIMIT_PAID} at a time
-					</DayPassButton>
-				{/if}
 			{/if}
 		</div>
 	{/snippet}
@@ -3358,13 +3390,15 @@
 				onPaid={handleDayPassPaid}
 				trigger="file_size_card"
 				source="size_row"
+				tier={sizePass.tier}
 				class="underline underline-offset-2 hover:text-red-900"
 			>
-				Day Pass ({dayPassPrice}): files up to {paidFileSizeMb}MB
+				{sizePass.name} ({sizePass.price}): files up to {paidFileSizeMb}MB
 			</DayPassButton>
 		{:else}
 			<a
 				href="/pricing"
+				target={pricingTarget}
 				onclick={() =>
 					posthog.capture('upgrade_cta_clicked', { trigger: 'file_size_card', source: 'size_row' })}
 				class="underline underline-offset-2 hover:text-red-900"
@@ -3381,9 +3415,9 @@
 				>
 					{@render blockedThumb(inBandFiles[0])}
 					<div class="min-w-0 flex-1 text-xs font-bold text-red-700">
-						{inBandFiles.length} files are over the {maxFileSizeMb}MB free limit ({inBandFiles
-							.map((b) => sizeMb(b.size))
-							.join(', ')}).
+						{inBandFiles.length} files are over the {maxFileSizeMb}MB free limit ({inBandFiles.length > 4
+							? `up to ${sizeMb(Math.max(...inBandFiles.map((b) => b.size)))}`
+							: inBandFiles.map((b) => sizeMb(b.size)).join(', ')}).
 						{@render sizeRoute()}
 						<LimitsWhy errorKey="file_too_large" surface="file_size_card" class="ml-1.5" />
 					</div>
@@ -3410,7 +3444,7 @@
 					</div>
 				{/each}
 			{/if}
-			{#each overMaxFiles as blocked (blocked.file.name + blocked.file.size)}
+			{#each overMaxFiles.slice(0, OVER_MAX_ROWS) as blocked (blocked.file.name + blocked.file.size)}
 				<div
 					class="ph-no-capture flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50 px-3 py-2.5"
 				>
@@ -3426,16 +3460,24 @@
 					{@render removeBlocked([blocked.file], `Remove ${blocked.file.name}`)}
 				</div>
 			{/each}
+			{#if overMaxFiles.length > OVER_MAX_ROWS}
+				<p class="px-1 text-xs font-bold text-red-700">
+					{overMaxFiles.length - OVER_MAX_ROWS} more {overMaxFiles.length - OVER_MAX_ROWS === 1
+						? 'file is'
+						: 'files are'} over {paidFileSizeMb}MB.
+				</p>
+			{/if}
 			{#if sizeRouteOffered}
 				<!-- Once under the rows, not per row: what the pass is, then the
                      subscription for anyone who will hit this every month. -->
-				<p class="px-1 text-xs font-medium text-cocoa-deep/70">
+				<p class="px-1 pb-3 text-xs font-medium text-cocoa-deep/70">
 					{limitTier === 'guest'
 						? 'The Day Pass needs no signup.'
 						: `When the Day Pass ends, your free ${FREE_PLAN_QUOTA} starts fresh.`}
 					Or
 					<a
 						href="/pricing"
+						target={pricingTarget}
 						onclick={() =>
 							posthog.capture('upgrade_cta_clicked', {
 								trigger: 'file_size_card',
@@ -3611,6 +3653,16 @@
 		</div>
 	{/if}
 
+	{#if notHeld > 0}
+		<p class="mx-4 mb-3 text-xs font-bold text-cocoa-deep sm:mx-6" role="status">
+			This page holds {QUEUE_HOLD_LIMIT.toLocaleString('en-US')} waiting files at a time, so {notHeld.toLocaleString(
+				'en-US'
+			)}
+			{notHeld === 1 ? 'was' : 'were'} not added. Add {notHeld === 1 ? 'it' : 'them'} again once these are
+			done.
+		</p>
+	{/if}
+
 	<!-- Shared by the wall card and the banner slot: the visitor did nothing
 	     wrong, so a sheepish mochi rather than a warning icon. The batch-cap
 	     notice keeps the icon. -->
@@ -3632,7 +3684,7 @@
          error > allowance > batch-cap > limits-ok. A trimmed batch is a
          notice, not a failure, so only 'error' gets the red treatment. -->
 	{#if wallCard}
-		{@const pass = guestWallWithQueue ? passOffer(filesLeft) : passOffer(1)}
+		{@const pass = passOffer(filesLeft)}
 		<!-- One main action, one quieter alternative. The pass is the only thing
 		     that converts these files today, so it gets the card's one filled
 		     button; signing up (or Seller) follows below the divider. -->
@@ -3647,7 +3699,7 @@
 					{:else if filesLeft === 1}
 						Your image is ready.
 					{:else}
-						Your {filesLeft} images are ready.
+						Your {filesLeft.toLocaleString('en-US')} images are ready.
 					{/if}
 					<span class="font-medium">
 						{#if limitTier === 'day'}
@@ -3668,16 +3720,16 @@
 				class="mt-3 w-full rounded-2xl bg-gradient-to-br from-mochi-pink-light to-mochi-pink px-4 py-3.5 text-base font-bold text-balance text-white shadow-[0_4px_16px_rgba(240,98,146,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(240,98,146,0.5)]"
 			>
 				Convert {filesLeft > pass.ops
-					? `${pass.ops} of them`
+					? `${pass.ops.toLocaleString('en-US')} of them`
 					: filesLeft === 1
 						? 'it'
 						: filesLeft === 2
 							? 'both'
-							: `all ${filesLeft}`} now: {pass.name}
+							: `all ${filesLeft.toLocaleString('en-US')}`} now: {pass.name}
 				{pass.price}
 			</DayPassButton>
 			<p class="mt-2 text-center text-xs font-medium text-balance text-cocoa-deep/70">
-				{pass.ops} uploads today. {#if upiOffered}Pay by UPI or card.{/if} One-time payment, {limitTier ===
+				{pass.ops.toLocaleString('en-US')} uploads today. {#if upiOffered}Pay by UPI or card.{/if} One-time payment, {limitTier ===
 				'guest'
 					? 'no signup needed'
 					: 'no subscription'}.
@@ -3710,6 +3762,7 @@
 				<p class="mt-3 text-center text-xs">
 					<a
 						href="/pricing"
+						target={pricingTarget}
 						onclick={() =>
 							posthog.capture('upgrade_cta_clicked', {
 								trigger: 'token_wall_banner',
@@ -3845,6 +3898,7 @@
 							More than your pass covers?
 							<a
 								href="/pricing"
+								target={pricingTarget}
 								onclick={() =>
 									posthog.capture('upgrade_cta_clicked', {
 										trigger: 'batch_cap_banner',
@@ -3956,6 +4010,7 @@
 							{:else if limitTier !== 'growth'}
 								<a
 									href="/pricing"
+									target={pricingTarget}
 									onclick={() =>
 										posthog.capture('upgrade_cta_clicked', {
 											trigger: 'token_wall_banner',
@@ -4104,7 +4159,7 @@
 									inBandFiles.length === oversizedFiles.length
 										? `${inBandFiles.length} file${inBandFiles.length !== 1 ? 's' : ''}`
 										: `${inBandFiles.length} of ${oversizedFiles.length} files`
-								} with a Day Pass (${dayPassPrice}): files up to ${paidFileSizeMb}MB`
+								} with a ${sizePass.name} (${sizePass.price}): files up to ${paidFileSizeMb}MB`
 							: `Upgrade for ${paidFileSizeMb}MB files`}
 					</span>
 				{:else}
@@ -4179,6 +4234,7 @@
 					{:else}
 						<a
 							href="/pricing"
+							target={pricingTarget}
 							onclick={() =>
 								posthog.capture('upgrade_cta_clicked', {
 									trigger: 'token_wall_banner',
@@ -4269,7 +4325,7 @@
 						{/if}
 						{#if queuedFiles.length > 0}
 							{#if stagedCount > 0}·{/if}
-							{queuedFiles.length} waiting
+							{queuedFiles.length.toLocaleString('en-US')} waiting
 						{/if}
 						{#if inBandFiles.length > 0}
 							{#if stagedCount > 0 || queuedFiles.length > 0}·{/if}
@@ -4341,7 +4397,8 @@
 					<h3 class="mb-2 text-lg font-bold text-cocoa-ink">File too large</h3>
 					<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
 						Your plan supports files up to {maxFileSizeMb}MB. Every paid plan handles up to {paidFileSizeMb}MB,
-						from {cheapestPlanPrice}/mo, or a {dayPassPrice} Day Pass covers it for 24 hours.
+						from {cheapestPlanPrice}/mo, or a {sizePass.price}
+						{sizePass.name} covers it for 24 hours.
 					</p>
 					<div class="flex flex-col gap-3">
 						{#if dayPassOffered}
@@ -4349,13 +4406,15 @@
 								prewarm
 								onPaid={handleDayPassPaid}
 								trigger="upgrade_modal_file_size"
+								tier={sizePass.tier}
 								class="block w-full rounded-2xl bg-linear-to-br from-mochi-pink-light to-mochi-pink px-6 py-3 text-center text-sm font-black text-white shadow-[0_4px_16px_rgba(240,98,146,0.3)] transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_24px_rgba(240,98,146,0.45)]"
 							>
-								Day Pass ({dayPassPrice}): files up to {paidFileSizeMb}MB
+								{sizePass.name} ({sizePass.price}): files up to {paidFileSizeMb}MB
 							</DayPassButton>
 						{/if}
 						<a
 							href="/pricing"
+							target={pricingTarget}
 							class="block rounded-2xl {dayPassOffered
 								? 'border border-cocoa-milk/15 text-cocoa-deep hover:border-mochi-pink/30 hover:bg-mochi-blush hover:text-mochi-pink'
 								: 'bg-linear-to-br from-mochi-pink-light to-mochi-pink text-white shadow-[0_4px_16px_rgba(240,98,146,0.3)] hover:-translate-y-0.5 hover:shadow-[0_6px_24px_rgba(240,98,146,0.45)]'} px-6 py-3 text-center text-sm font-black transition-all"
@@ -4378,6 +4437,7 @@
 					<div class="flex flex-col gap-3">
 						<a
 							href="/pricing"
+							target={pricingTarget}
 							class="block rounded-2xl bg-linear-to-br from-mochi-pink-light to-mochi-pink px-6 py-3 text-center text-sm font-black text-white shadow-[0_4px_16px_rgba(240,98,146,0.3)] transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_24px_rgba(240,98,146,0.45)]"
 						>
 							Upgrade plan
@@ -4442,6 +4502,7 @@
 				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">Limit reached</h3>
 
 				{#if dayPassOffered}
+					{@const pass = passOffer(filesLeft)}
 					<!-- Reached now only by a 429 or by a click that beat the token
                          check, both of which are count walls. The pitch is therefore
                          the count: this used to sell "75MB files and larger batches",
@@ -4449,7 +4510,7 @@
                          did not hit. Order matches the banner, free account first. -->
 					<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
 						You've used your {GUEST_QUOTA} guest uploads for this month. A free account gives you {FREE_PLAN_QUOTA}
-						a month. Or a Day Pass is {DAY_PASS_OPS} conversions in 24 hours for {dayPassPrice},
+						a month. Or a {pass.name} is {pass.ops.toLocaleString('en-US')} conversions in 24 hours for {pass.price},
 						with no subscription and no signup needed.
 					</p>
 					<div class="flex flex-col gap-3">
@@ -4471,9 +4532,10 @@
 							prewarm
 							onPaid={handleDayPassPaid}
 							trigger="limit_reached_modal"
+							tier={pass.tier}
 							class="block w-full rounded-2xl border border-cocoa-milk/15 px-6 py-3 text-center text-sm font-bold text-cocoa-deep transition-all hover:border-mochi-pink/30 hover:bg-mochi-blush hover:text-mochi-pink"
 						>
-							Day Pass ({dayPassPrice}): {DAY_PASS_OPS} uploads today
+							{pass.name} ({pass.price}): {pass.ops.toLocaleString('en-US')} uploads today
 						</DayPassButton>
 					</div>
 				{:else}
@@ -4498,6 +4560,7 @@
 						/>
 						<a
 							href="/pricing"
+							target={pricingTarget}
 							class="block rounded-2xl border border-cocoa-milk/15 px-6 py-3 text-center text-sm font-bold text-cocoa-deep transition-all hover:border-mochi-pink/30 hover:bg-mochi-blush hover:text-mochi-pink"
 						>
 							See plans

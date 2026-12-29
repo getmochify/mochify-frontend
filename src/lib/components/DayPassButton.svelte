@@ -7,7 +7,7 @@
 		dayPassNext,
 		prewarmDayPass,
 		startDayPassCheckout,
-		type DayPassActivation,
+		type DayPassPaidHandler,
 		type PassTier
 	} from '$lib/dayPass';
 	import { warmCheckout } from '$lib/embedCheckout';
@@ -32,7 +32,7 @@
 		/** Override the return path; defaults to the page the CTA sits on. */
 		next?: string;
 		/** Called when payment completes in the overlay; the default is a notice card. */
-		onPaid?: (checkoutUrl: string, activation: DayPassActivation, paid: boolean) => void;
+		onPaid?: DayPassPaidHandler;
 		/** Extra properties for `day_pass_cta_clicked` (the batch-cap box sends its drop size). */
 		properties?: Record<string, unknown>;
 		/** Which pass to sell: the Day Pass (100), Day Pass+ (300) or Day Pass Max (1,000). */

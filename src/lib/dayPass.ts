@@ -78,6 +78,14 @@ export const PASSES: Record<
 	}
 };
 
+/** What a surface is told when a pass is paid for, with the pass bought. */
+export type DayPassPaidHandler = (
+	checkoutUrl: string,
+	activation: DayPassActivation,
+	paid: boolean,
+	pass: { name: string; ops: number }
+) => void;
+
 /**
  * The pass to offer for a drop of `n` files: the smallest that covers them,
  * and Day Pass Max for anything bigger (it is still the largest one-off; past
@@ -164,7 +172,7 @@ export async function startDayPassCheckout(opts: {
 	 * The overlay is already closed by then. `paid` is false when activation
 	 * failed outright; the checkout stays remembered for `retryPaidCheckout`.
 	 */
-	onPaid?: (checkoutUrl: string, activation: DayPassActivation, paid: boolean) => void;
+	onPaid?: DayPassPaidHandler;
 }): Promise<void> {
 	// This browser already paid for a pass that never activated: finish that
 	// one instead of selling a second. On 2026-11-19 a buyer whose activation
@@ -268,10 +276,10 @@ function announcePaid(
 	url: string,
 	{ activation, paid }: { activation: DayPassActivation; paid: boolean },
 	pass: { name: string; ops: number },
-	onPaid?: (checkoutUrl: string, activation: DayPassActivation, paid: boolean) => void
+	onPaid?: DayPassPaidHandler
 ): void {
 	if (onPaid) {
-		onPaid(url, activation, paid);
+		onPaid(url, activation, paid, pass);
 	} else if (activation === 'signed_in') {
 		showNotice('active', undefined, undefined, pass);
 	} else if (activation === 'sign_in') {
@@ -424,6 +432,7 @@ export async function retryPaidCheckout(): Promise<{
 	checkoutUrl: string;
 	activation: DayPassActivation;
 	paid: boolean;
+	pass: { name: string; ops: number };
 } | null> {
 	const owed = paidCheckout();
 	if (!owed) return null;
@@ -434,7 +443,7 @@ export async function retryPaidCheckout(): Promise<{
 		attempts: 2
 	});
 	if (result.paid) forgetCheckout();
-	return { checkoutUrl: owed.url, ...result };
+	return { checkoutUrl: owed.url, ...result, pass: PASSES[owed.tier] };
 }
 
 function rememberCheckout(checkout: Omit<RememberedCheckout, 'at'>): void {
@@ -465,6 +474,7 @@ function forgetCheckout(): void {
 export async function resumeDayPassReturn(returned: boolean): Promise<{
 	checkoutUrl: string;
 	activation: DayPassActivation;
+	pass: { name: string; ops: number };
 } | null> {
 	const saved = readCheckout();
 	if (!saved) return null;
@@ -483,7 +493,7 @@ export async function resumeDayPassReturn(returned: boolean): Promise<{
 	if (paid || (returned && !saved.paid)) forgetCheckout();
 	if (!paid) return null;
 	// Already reported when the overlay saw it paid.
-	if (saved.paid) return { checkoutUrl: saved.url, activation };
+	if (saved.paid) return { checkoutUrl: saved.url, activation, pass: PASSES[tier] };
 	// The overlay never saw this payment, so it never reported it.
 	const plan = PASSES[tier].plan;
 	posthog.capture('checkout_overlay_paid', {
@@ -492,7 +502,7 @@ export async function resumeDayPassReturn(returned: boolean): Promise<{
 		amount_usd: listPriceUsd(plan),
 		via
 	});
-	return { checkoutUrl: saved.url, activation };
+	return { checkoutUrl: saved.url, activation, pass: PASSES[tier] };
 }
 
 type DayPassSession = { url: string; price?: string; currency?: string };

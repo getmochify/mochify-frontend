@@ -154,7 +154,7 @@
         </div>
 
         <div class="mb-16">
-            <ImageUpload types=".HEIC, .HEIF, .HIF" showQuality={false} showTypes={false} compact />
+            <ImageUpload types=".HEIC, .HEIF, .HIF" showTypes={false} compact showDayPass={true} />
         </div>
 
         <section class="mt-20 max-w-4xl mx-auto">

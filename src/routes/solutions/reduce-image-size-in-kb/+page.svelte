@@ -104,7 +104,7 @@
 	</div>
 
 	<div class="mb-12">
-		<ImageUpload output="jpg" showTypes={true} showExifOption={false} showTargetInput compact />
+		<ImageUpload output="jpg" showTypes={true} showExifOption={false} showTargetInput compact showDayPass={true} />
 	</div>
 
 	<section class="mx-auto mt-16 max-w-4xl space-y-4">
