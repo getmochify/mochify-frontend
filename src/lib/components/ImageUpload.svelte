@@ -1517,6 +1517,20 @@
 			(allowanceDayPass || guestWallWithQueue)
 	);
 
+	// The last few free uploads: some of the drop is staged, the rest waits.
+	// Converting is still free, so Convert keeps the only filled button, the
+	// banner above it just says so, and the ways to do the whole drop sit below.
+	const lastUploads = $derived(
+		activeBanner?.kind === 'allowance' &&
+			activeBanner.k > 0 &&
+			// Mid-drop the tray is briefly over the allowance, before the trim.
+			(!insufficientTokens || ingesting > 0) &&
+			dayPassOffered &&
+			(limitTier === 'guest' || limitTier === 'free')
+			? { k: activeBanner.k, n: activeBanner.n }
+			: null
+	);
+
 	// The main button sells the Day Pass in these two states; load the
 	// checkout while it does, so the click only has to show it (see
 	// `prewarmDayPass`). Mirrors the pass handleButtonClick opens.
@@ -1528,8 +1542,11 @@
 	const buttonSellsTier = $derived<PassTier>(
 		!blockedByFileSize && guestWallWithQueue ? passForDrop(filesLeft).tier : 'day'
 	);
+	// Not mid-drop: the tray is briefly over the allowance before it is trimmed,
+	// which prepared a checkout the settled card does not sell.
 	$effect(() => {
-		if (buttonSellsDayPass) prewarmDayPass({ next: dayPassReturnTo, tier: buttonSellsTier });
+		if (buttonSellsDayPass && ingesting === 0)
+			prewarmDayPass({ next: dayPassReturnTo, tier: buttonSellsTier });
 	});
 	function warmIfSelling() {
 		if (buttonSellsDayPass) prewarmDayPass({ next: dayPassReturnTo, tier: buttonSellsTier });
@@ -3654,7 +3671,9 @@
 					? `${pass.ops} of them`
 					: filesLeft === 1
 						? 'it'
-						: `all ${filesLeft}`} now: {pass.name}
+						: filesLeft === 2
+							? 'both'
+							: `all ${filesLeft}`} now: {pass.name}
 				{pass.price}
 			</DayPassButton>
 			<p class="mt-2 text-center text-xs font-medium text-balance text-cocoa-deep/70">
@@ -3853,6 +3872,14 @@
                          offered one; their route is the next tier. -->
 					{@const k = activeBanner.k}
 					{@const n = activeBanner.n}
+					{#if lastUploads}
+						<p class="text-sm font-bold text-cocoa-deep">
+							{k} of your {n} images {k === 1 ? 'is' : 'are'} ready.
+							<span class="font-medium">
+								{k === 1 ? "It's your last free upload" : "They're your last free uploads"} this month.
+							</span>
+						</p>
+					{:else}
 						<p class="text-xs font-bold text-cocoa-deep">
 							{#if k === 0}
 								{#if limitTier === 'guest'}
@@ -3973,6 +4000,7 @@
 							surface="token_wall_banner"
 							class="mt-1.5 self-start text-cocoa-latte"
 						/>
+					{/if}
 				{:else}
 					<p
 						class="text-xs font-bold {activeBanner.kind === 'error'
@@ -4102,6 +4130,71 @@
 				<p class="mt-2 text-center text-xs font-bold text-cocoa-deep/70">
 					Pay by UPI or card. One-time payment, no subscription.
 				</p>
+			{/if}
+			{#if lastUploads && !isLoading}
+				{@const n = lastUploads.n}
+				{@const pass = passOffer(n)}
+				<div class="mt-4 mb-2 flex items-center gap-3">
+					<span class="h-px flex-1 bg-cocoa-milk/20"></span>
+					<p class="text-center text-xs font-bold text-balance text-cocoa-deep">
+						to convert {n > pass.ops ? `${pass.ops.toLocaleString('en-US')} of them` : n === 2 ? 'both' : `all ${n}`} today
+					</p>
+					<span class="h-px flex-1 bg-cocoa-milk/20"></span>
+				</div>
+				<div class="flex flex-col items-center gap-1 text-center">
+					<DayPassButton
+						prewarm
+						onPaid={handleDayPassPaid}
+						trigger="token_wall_banner"
+						source="allowance_box"
+						tier={pass.tier}
+						properties={{ uploads_left: lastUploads.k }}
+						class="py-1 text-sm font-bold text-mochi-pink underline underline-offset-2 hover:text-mochi-pink-hot"
+					>
+						{pass.name}
+						{pass.price}: {pass.ops.toLocaleString('en-US')} uploads ›
+					</DayPassButton>
+					<p class="text-xs font-medium text-balance text-cocoa-deep/70">
+						{#if upiOffered}Pay by UPI or card.{/if} One-time payment, {limitTier === 'guest'
+							? 'no signup needed'
+							: 'no subscription'}.
+					</p>
+					{#if limitTier === 'guest'}
+						<p class="mt-2 text-xs font-bold text-balance text-cocoa-deep">
+							or sign up free: {FREE_PLAN_QUOTA} uploads a month, {BATCH_LIMIT_STANDARD} at a time
+						</p>
+						<GoogleSignupInline
+							centered
+							next={dayPassReturnTo}
+							newTab={registerInNewTab}
+							trigger="token_wall_banner"
+							source="allowance_box"
+							emailHref={registerHref}
+							onEmailClick={() =>
+								posthog.capture('signup_cta_clicked', {
+									trigger: 'token_wall_banner',
+									source: 'allowance_box'
+								})}
+						/>
+					{:else}
+						<a
+							href="/pricing"
+							onclick={() =>
+								posthog.capture('upgrade_cta_clicked', {
+									trigger: 'token_wall_banner',
+									source: 'allowance_box'
+								})}
+							class="mt-1 text-xs font-bold text-mochi-pink underline underline-offset-2 hover:text-mochi-pink-hot"
+						>
+							Or Seller: {SELLER_OPS} a month, {BATCH_LIMIT_PAID} per batch, {paidFileSizeMb}MB files
+						</a>
+					{/if}
+					<LimitsWhy
+						errorKey="quota_exhausted"
+						surface="token_wall_banner"
+						class="mt-1 text-cocoa-latte"
+					/>
+				</div>
 			{/if}
 		</div>
 
