@@ -50,6 +50,7 @@
         'compress-image-to-200kb': 'Compress Image to 200KB',
         'exif-viewer': 'EXIF Viewer',
         'exif-remover': 'EXIF Remover',
+        'pdf-metadata-remover': 'PDF Metadata Remover',
     };
 
     function formatSlug(slug: string): string {

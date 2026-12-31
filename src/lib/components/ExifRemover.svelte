@@ -3,6 +3,7 @@
 	import { posthog } from '$lib/analytics';
 	import { saveBlob } from '$lib/saveBlob';
 	import { zipBlobs } from '$lib/zipWorker';
+	import { cleanName, zipNames } from '$lib/cleanNames';
 	import { SECTIONS } from '$lib/exif/sections';
 	import type { SectionId } from '$lib/exif/report';
 	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
@@ -230,24 +231,6 @@
 		avif: 'image/avif'
 	};
 
-	const cleanName = (name: string) => {
-		const dot = name.lastIndexOf('.');
-		return dot > 0 ? `${name.slice(0, dot)}-clean${name.slice(dot)}` : `${name}-clean`;
-	};
-
-	/** ZIP entry names, with "(2)" added where two photos share a name. */
-	function zipNames(list: Item[]): string[] {
-		const seen: Record<string, number> = {};
-		return list.map((i) => {
-			const name = cleanName(i.file.name);
-			const n = (seen[name.toLowerCase()] ?? 0) + 1;
-			seen[name.toLowerCase()] = n;
-			if (n === 1) return name;
-			const dot = name.lastIndexOf('.');
-			return dot > 0 ? `${name.slice(0, dot)} (${n})${name.slice(dot)}` : `${name} (${n})`;
-		});
-	}
-
 	function downloadOne(item: Item) {
 		if (!item.result) return;
 		saveBlob(item.result.blob, cleanName(item.file.name));
@@ -258,7 +241,7 @@
 		if (!done.length || isZipping) return;
 		isZipping = true;
 		try {
-			const names = zipNames(done);
+			const names = zipNames(done.map((i) => i.file.name));
 			const zip = await zipBlobs(done.map((i, k) => ({ name: names[k], blob: i.result!.blob })));
 			saveBlob(zip, 'mochify-clean.zip');
 			posthog.capture('exif_remover_downloaded', { kind: 'zip', count: done.length });

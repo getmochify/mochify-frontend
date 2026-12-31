@@ -192,6 +192,10 @@
                     links: [{ href: '/solutions/extract-images-from-pdf', label: 'Extract Images from PDF' }]
                 },
                 {
+                    text: 'The author name, dates and old saves inside a PDF: {0} shows them and takes them out.',
+                    links: [{ href: '/solutions/pdf-metadata-remover', label: 'PDF Metadata Remover' }]
+                },
+                {
                     text: 'Turn images into one PDF: {0}, {1}, {2} or {3}. The free plan builds a PDF from up to 3 images, and every paid plan and the Day Pass take up to 20.',
                     links: [
                         { href: '/solutions/webp-to-pdf', label: 'WebP to PDF' },

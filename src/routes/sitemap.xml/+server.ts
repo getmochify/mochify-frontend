@@ -62,6 +62,7 @@ export async function GET() {
 		'/solutions/webp-to-pdf',
 		'/solutions/compress-pdf',
 		'/solutions/extract-images-from-pdf',
+		'/solutions/pdf-metadata-remover',
 		'/solutions/jxl-to-pdf',
 		'/solutions/heif-to-pdf',
 		'/solutions/reduce-image-size-in-kb',

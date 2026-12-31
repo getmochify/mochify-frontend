@@ -86,6 +86,7 @@
                 { href: '/solutions/enlarge-product-photos', label: 'Enlarge photos' },
                 { href: '/solutions/exif-remover', label: 'EXIF remover' },
                 { href: '/solutions/exif-viewer', label: 'EXIF viewer' },
+                { href: '/solutions/pdf-metadata-remover', label: 'PDF metadata remover' },
                 { href: '/solutions', label: 'All tools' }
             ]
         },

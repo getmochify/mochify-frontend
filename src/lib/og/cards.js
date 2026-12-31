@@ -791,6 +791,11 @@ export const cards = [
 		title: 'Compress PDF - Free PDF Compressor, No Signup'
 	},
 	{
+		path: '/solutions/pdf-metadata-remover',
+		eyebrow: 'TOOL',
+		title: 'PDF Metadata Remover - Free, No Upload'
+	},
+	{
 		path: '/solutions/extract-images-from-pdf',
 		eyebrow: 'TOOL',
 		title: 'Extract Images from PDF Online - Free, No Signup',
