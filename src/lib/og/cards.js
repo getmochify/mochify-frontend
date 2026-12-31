@@ -110,6 +110,11 @@ export const cards = [
 	},
 	{ path: '/guides', eyebrow: 'GUIDES', title: 'Image Optimization Guides' },
 	{
+		path: '/guides/enlarge-photo-without-losing-quality',
+		eyebrow: 'GUIDE',
+		title: 'How to Enlarge a Photo Without Losing Quality'
+	},
+	{
 		path: '/guides/should-you-blur-product-photo-background',
 		eyebrow: 'GUIDE',
 		title: 'Should You Blur the Background in Product Photos?'

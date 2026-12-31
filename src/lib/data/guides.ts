@@ -17,6 +17,15 @@ export type Guide = {
 
 export const guides: Guide[] = [
 	{
+		title: 'How to Enlarge a Photo Without Losing Quality: What We Measured on Six Real Photos',
+		description:
+			'We enlarged six photos to 2x and compared them with the originals. What stays sharp, what goes soft, and how to do it for listings and prints.',
+		url: '/guides/enlarge-photo-without-losing-quality',
+		category: 'Image Optimization',
+		readTime: '19 min read',
+		date: 'December 31, 2026'
+	},
+	{
 		title: 'Should You Blur the Background in Product Photos?',
 		description:
 			'Blur the background when one product sits in a busy setting. Skip it on white main images. What the research says, and what it does to file size.',
@@ -199,7 +208,7 @@ export const guides: Guide[] = [
 		category: 'Image Formats',
 		readTime: '17 min read',
 		date: 'August 6, 2026',
-		lastUpdated: 'December 28, 2026'
+		lastUpdated: 'December 31, 2026'
 	},
 	{
 		title: 'Cross-Listing for Resellers: One Set of Photos, Every Marketplace',
@@ -219,7 +228,7 @@ export const guides: Guide[] = [
 		category: 'Image Optimization',
 		readTime: '9 min read',
 		date: 'August 3, 2026',
-		lastUpdated: 'December 24, 2026'
+		lastUpdated: 'December 31, 2026'
 	},
 	{
 		title: 'Can Safari Open HEIC Images on the Web?',

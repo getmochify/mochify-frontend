@@ -82,6 +82,7 @@ export async function GET() {
 		'/mcp',
 		'/solutions/sdr-to-hdr',
 		'/guides',
+		'/guides/enlarge-photo-without-losing-quality',
 		'/guides/should-you-blur-product-photo-background',
 		'/guides/convert-website-images-to-webp-and-avif',
 		'/guides/html-picture-tag',

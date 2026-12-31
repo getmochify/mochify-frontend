@@ -215,10 +215,17 @@
 			<div class="space-y-4">
 				<h2 class="text-2xl font-extrabold text-cocoa-ink">When to take a new photo instead</h2>
 				<p class="leading-relaxed text-cocoa-deep">
-					Enlarging helps most when a photo is sharp but small. If it is out of focus, very
-					compressed, or needs to show a serial number, hallmark or fabric texture, retake it if you
-					can. Check small text and logos at full size before you list, because an enlarged photo
-					can get tiny letters slightly wrong. If the photo is the right size but looks blocky,
+					Enlarging helps most when a photo is sharp but small. See
+					<a
+						href="/guides/enlarge-photo-without-losing-quality"
+						class="font-black text-mochi-pink transition-colors hover:text-mochi-pink-deep"
+					>
+						how to enlarge a photo without losing quality
+					</a>
+					for our test on six product photos. If it is out of focus, very compressed, or needs to
+					show a serial number, hallmark or fabric texture, retake it if you can. Check small text
+					and logos at full size before you list, because an enlarged photo can get tiny letters
+					slightly wrong. If the photo is the right size but looks blocky,
 					<a
 						href="/solutions/remove-jpeg-artifacts"
 						class="font-black text-mochi-pink transition-colors hover:text-mochi-pink-deep"
