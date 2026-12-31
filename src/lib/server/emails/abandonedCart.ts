@@ -1,13 +1,9 @@
 import { Resend } from 'resend';
 import { CODE_TTL_DAYS } from '$lib/server/discounts';
+import { FOLLOWUP_DELAY_HOURS } from '$lib/server/emails/scheduled';
 import { signUnsubscribeToken, unsubscribeUrl } from '$lib/server/unsubscribe';
 
 export const FROM = 'Mochify <hello@mochify.app>';
-
-// Hours after the abandoned checkout that the second email lands. Scheduled at
-// send time via Resend rather than swept by a cron: adapter-cloudflare emits a
-// fetch-only worker, so a cron would mean standing up a second worker.
-const FOLLOWUP_DELAY_HOURS = 48;
 
 // PECR (UK) and CAN-SPAM (US) both expect marketing email to identify the sender
 // with a physical postal address. Mochify's ICO registration is public but is not
@@ -17,10 +13,8 @@ const FOLLOWUP_DELAY_HOURS = 48;
 // that needs it. Transactional mail (magic links, receipts) is exempt.
 const POSTAL_ADDRESS = 'Suite RA01, 195-197 Wood Street, London, E17 3NU';
 
-const PLAN_COPY: Record<string, { name: string; full: string; discounted: string }> = {
-	seller: { name: 'Seller', full: '$7.99', discounted: '$4.00' },
-	pro: { name: 'Pro', full: '$24.99', discounted: '$12.50' }
-};
+const PLAN_NAMES: Record<string, string> = { seller: 'Seller', pro: 'Pro' };
+const planName = (plan: string) => PLAN_NAMES[plan] ?? 'Seller';
 
 type CartContext = {
 	plan: string;
@@ -30,6 +24,8 @@ type CartContext = {
 	unsubscribe: string;
 	/** Billing country of the abandoned checkout, ISO 3166-1 alpha-2, or null. */
 	country: string | null;
+	/** First month and renewal, formatted in the buyer's currency (recoveryPrices). */
+	prices: { full: string; discounted: string };
 };
 
 export function shell(inner: string, unsubscribe: string): string {
@@ -101,6 +97,30 @@ function indiaPaymentNote(ctx: CartContext, short = false): string {
 	    </p>`;
 }
 
+/** The plain-text twin of indiaPaymentNote, as lines for the text part. */
+function indiaPaymentText(ctx: CartContext, short = false): string[] {
+	if (ctx.country !== 'IN') return [];
+	const link = `${ctx.appUrl}/pricing#day-pass`;
+	return [
+		short
+			? `Paying from India? If the card was the problem rather than the price, the Day Pass takes UPI as a one-time payment: ${link}`
+			: `Paying from India? A declined card is usually the recurring mandate rather than the card itself. The Day Pass takes UPI and is a one-time payment: 100 uploads in 24 hours, no subscription and no mandate to set up. ${link}`,
+		''
+	];
+}
+
+/** The plain-text footer: everything `shell` puts under the HTML card. */
+function textFooter(unsubscribe: string): string[] {
+	return [
+		'',
+		'Mochify, privacy-first image processing.',
+		...(POSTAL_ADDRESS ? [POSTAL_ADDRESS] : []),
+		'ICO registration ZC088248.',
+		`Unsubscribe from offers: ${unsubscribe}`,
+		'hello@mochify.app'
+	];
+}
+
 function checkoutLink(ctx: CartContext): string {
 	const params = new URLSearchParams({
 		plan: ctx.plan,
@@ -114,14 +134,16 @@ function checkoutLink(ctx: CartContext): string {
 // - Lead with the value, not the discount. "50% OFF!!" subject lines get filtered.
 // - State the renewal price plainly. Burying it is what generates chargebacks.
 // - No em dashes anywhere, per house style.
+// - Each email has an HTML and a plain-text part, because HTML-only mail scores
+//   worse with spam filters. Change the wording in both.
 
 function firstEmail(ctx: CartContext): string {
-	const p = PLAN_COPY[ctx.plan] ?? PLAN_COPY.seller;
+	const name = planName(ctx.plan);
 	return shell(
 		`
-	    <h1 style="font-size:21px;color:#4A2C2C;margin:0 0 16px">You were partway to ${p.name}</h1>
+	    <h1 style="font-size:21px;color:#4A2C2C;margin:0 0 16px">You were partway to ${name}</h1>
 	    <p style="font-size:15px;color:#4A2C2C;line-height:1.6;margin:0 0 14px">
-	      You started setting up Mochify ${p.name} and did not finish.
+	      You started setting up Mochify ${name} and did not finish.
 	    </p>
 	    <p style="font-size:15px;color:#4A2C2C;line-height:1.6;margin:0 0 14px">
 	      If it was the price that gave you pause, here is a code for 50% off your first month.
@@ -129,11 +151,11 @@ function firstEmail(ctx: CartContext): string {
 	    </p>
 	    ${codeBlock(ctx.code)}
 	    <p style="font-size:15px;color:#4A2C2C;line-height:1.6;margin:0 0 14px">
-	      That is <strong>${p.discounted} for your first month</strong> instead of ${p.full}.
-	      It renews at ${p.full} a month afterwards, and you can cancel any time before then.
+	      That is <strong>${ctx.prices.discounted} for your first month</strong> instead of ${ctx.prices.full}.
+	      It renews at ${ctx.prices.full} a month afterwards, and you can cancel any time before then.
 	    </p>
 	    ${indiaPaymentNote(ctx)}
-	    ${button(checkoutLink(ctx), `Finish setting up ${p.name}`)}
+	    ${button(checkoutLink(ctx), `Finish setting up ${name}`)}
 	    <p style="font-size:13px;color:#875F42;line-height:1.6;margin:0">
 	      The code is applied automatically when you use that button. It expires in
 	      ${CODE_TTL_DAYS} days.
@@ -142,14 +164,33 @@ function firstEmail(ctx: CartContext): string {
 	);
 }
 
+function firstEmailText(ctx: CartContext): string {
+	const name = planName(ctx.plan);
+	return [
+		`You started setting up Mochify ${name} and did not finish.`,
+		'',
+		'If it was the price that gave you pause, here is a code for 50% off your first month. It works once, and only for you.',
+		'',
+		ctx.code,
+		'',
+		`That is ${ctx.prices.discounted} for your first month instead of ${ctx.prices.full}. It renews at ${ctx.prices.full} a month afterwards, and you can cancel any time before then.`,
+		'',
+		...indiaPaymentText(ctx),
+		`Finish setting up ${name}: ${checkoutLink(ctx)}`,
+		'',
+		`The code is applied automatically when you use that link. It expires in ${CODE_TTL_DAYS} days.`,
+		...textFooter(ctx.unsubscribe)
+	].join('\n');
+}
+
 function followupEmail(ctx: CartContext): string {
-	const p = PLAN_COPY[ctx.plan] ?? PLAN_COPY.seller;
+	const name = planName(ctx.plan);
 	return shell(
 		`
 	    <h1 style="font-size:21px;color:#4A2C2C;margin:0 0 16px">Your code expires in 5 days</h1>
 	    <p style="font-size:15px;color:#4A2C2C;line-height:1.6;margin:0 0 14px">
-	      Just a quick reminder that this is sitting unused. It takes ${p.name} to
-	      ${p.discounted} for the first month, then ${p.full} a month.
+	      Just a quick reminder that this is sitting unused. It takes ${name} to
+	      ${ctx.prices.discounted} for the first month, then ${ctx.prices.full} a month.
 	    </p>
 	    ${codeBlock(ctx.code)}
 	    ${indiaPaymentNote(ctx, true)}
@@ -160,6 +201,22 @@ function followupEmail(ctx: CartContext): string {
 	    </p>`,
 		ctx.unsubscribe
 	);
+}
+
+function followupEmailText(ctx: CartContext): string {
+	return [
+		'Your code expires in 5 days.',
+		'',
+		`Just a quick reminder that this is sitting unused. It takes ${planName(ctx.plan)} to ${ctx.prices.discounted} for the first month, then ${ctx.prices.full} a month.`,
+		'',
+		ctx.code,
+		'',
+		...indiaPaymentText(ctx, true),
+		`Use the code: ${checkoutLink(ctx)}`,
+		'',
+		'If you have decided Mochify is not for you, that is genuinely fine. This is the last email you will get about it.',
+		...textFooter(ctx.unsubscribe)
+	].join('\n');
 }
 
 export type SentEmails = { firstId: string | null; followupId: string | null };
@@ -180,6 +237,7 @@ export async function sendAbandonedCartEmails(
 		code: string;
 		appUrl: string;
 		country: string | null;
+		prices: { full: string; discounted: string };
 	}
 ): Promise<SentEmails> {
 	if (!resendKey) {
@@ -200,7 +258,6 @@ export async function sendAbandonedCartEmails(
 		'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
 	};
 
-	const p = PLAN_COPY[opts.plan] ?? PLAN_COPY.seller;
 	let firstId: string | null = null;
 	let followupId: string | null = null;
 
@@ -208,10 +265,13 @@ export async function sendAbandonedCartEmails(
 		const res = await resend.emails.send({
 			from: FROM,
 			to,
-			subject: `Your Mochify ${p.name} setup is still waiting`,
+			subject: `Your Mochify ${planName(opts.plan)} setup is still waiting`,
 			html: firstEmail(ctx),
+			text: firstEmailText(ctx),
 			headers
 		});
+		// The SDK reports a refused send in `error` rather than throwing.
+		if (res.error) console.error('[abandoned-cart] first email failed:', res.error);
 		firstId = res.data?.id ?? null;
 	} catch (e) {
 		console.error('[abandoned-cart] first email failed:', e);
@@ -223,32 +283,15 @@ export async function sendAbandonedCartEmails(
 			to,
 			subject: `${opts.code} expires in 5 days`,
 			html: followupEmail(ctx),
+			text: followupEmailText(ctx),
 			headers,
 			scheduledAt: new Date(Date.now() + FOLLOWUP_DELAY_HOURS * 60 * 60 * 1000).toISOString()
 		});
+		if (res.error) console.error('[abandoned-cart] follow-up scheduling failed:', res.error);
 		followupId = res.data?.id ?? null;
 	} catch (e) {
 		console.error('[abandoned-cart] follow-up scheduling failed:', e);
 	}
 
 	return { firstId, followupId };
-}
-
-/**
- * Cancel a scheduled follow-up. Idempotent: cancelling an already-sent or
- * already-cancelled email is treated as success, because this runs on the
- * subscription webhook path that Polar may deliver two or three times.
- */
-export async function cancelFollowup(
-	resendKey: string | undefined,
-	emailId: string
-): Promise<boolean> {
-	if (!resendKey) return false;
-	try {
-		await new Resend(resendKey).emails.cancel(emailId);
-		return true;
-	} catch (e) {
-		console.error('[abandoned-cart] follow-up cancel failed:', e);
-		return false;
-	}
 }

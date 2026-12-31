@@ -12,6 +12,7 @@ import { fetchUsage, type UsageSummary } from '$lib/server/usage';
 import { assertStoragePlan } from '$lib/server/storagePlan';
 import { createPolarClient } from '$lib/server/discounts';
 import { cancelSubscriptions } from '$lib/server/cancelSubscriptions';
+import { cancelPendingMarketing } from '$lib/server/pendingEmails';
 import { purgeSessions } from '$lib/server/sessionCache';
 import { countryFromRequest } from '$lib/server/currency';
 import { localisedPlanPrices } from '$lib/server/prices';
@@ -373,6 +374,11 @@ export const actions = {
 			return fail(500, { error: 'Could not save your preference' });
 		}
 
+		// Call back anything already scheduled before the toggle was flipped: the
+		// flag above only gates what we send from now on.
+		if (optOut === 1)
+			await cancelPendingMarketing(db, platform?.env?.RESEND_API_KEY, locals.user.id);
+
 		// Mirror onto the Resend contact so a broadcast honours the toggle that
 		// was just flipped here. Deliberately after the D1 write and not part of
 		// its try: D1 is the source of truth and already gates our own sending,
@@ -575,6 +581,11 @@ export const actions = {
 			.where('userId', '=', locals.user.id)
 			.returning('token')
 			.execute();
+
+		// Reminders already scheduled with Resend go out on their own clock, so
+		// they are called back here. Before the contact is removed, because that
+		// triggers a contact.deleted webhook which would try the same cancels.
+		await cancelPendingMarketing(db, platform?.env?.RESEND_API_KEY, locals.user.id);
 
 		// Drop them from the Resend contact list now, not at purge time. The
 		// account survives 14 days so usage limits can't be reset by re-signup,

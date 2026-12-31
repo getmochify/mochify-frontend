@@ -5,6 +5,7 @@
 	import Navigation from '$lib/components/Navigation.svelte';
 	import { posthog } from '$lib/analytics';
 	import { resetUserCaches } from '$lib/user';
+	import { authHref } from '$lib/authHref';
 
 	let { data } = $props();
 
@@ -228,7 +229,10 @@
 
 			<p class="mt-6 text-center text-sm text-cocoa-milk/60">
 				No account?
-				<a href="/auth/register" class="font-bold text-mochi-pink hover:underline">Create one</a>
+				<a
+						href={authHref('/auth/register', next)}
+						class="font-bold text-mochi-pink hover:underline">Create one</a
+					>
 			</p>
 		</div>
 	</main>

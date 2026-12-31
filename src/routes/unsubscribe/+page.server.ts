@@ -33,9 +33,9 @@ export const actions: Actions = {
 		}
 
 		try {
-			// Resend key passed so the contact is flipped in the same breath: a
-			// broadcast going out an hour later must not reach someone who used
-			// this page. A Resend failure is logged, not surfaced — the D1 write
+			// Resend key passed so scheduled reminders are called back and the
+			// contact is flipped in the same breath: neither a follow-up nor a
+			// broadcast due in an hour may reach someone who used this page. A Resend failure is logged, not surfaced — the D1 write
 			// has already stopped the sending we control.
 			await setMarketingOptOut(db, userId, platform?.env?.RESEND_API_KEY);
 		} catch (e) {

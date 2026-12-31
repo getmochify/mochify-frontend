@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { startPlanCheckout } from '$lib/embedCheckout';
 	import Navigation from '$lib/components/Navigation.svelte';
 	import Footer from '$lib/components/Footer.svelte';
@@ -165,6 +166,15 @@
 	<Navigation themeToggle />
 
 	<main class="relative z-10 mx-auto w-full max-w-5xl flex-grow px-4 py-10 md:pt-12 md:pb-20">
+		{#if page.url.searchParams.get('checkout_error') === '1'}
+			<p
+				role="alert"
+				class="mx-auto mb-8 max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm font-medium text-amber-900"
+			>
+				{t.checkoutError}
+			</p>
+		{/if}
+
 		<!-- Header -->
 		<div class="mb-8 text-center">
 			<!-- Eyebrow, not a heading. Visually this sits above the h1, but marking

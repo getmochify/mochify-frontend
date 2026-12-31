@@ -48,12 +48,22 @@ export function createPolarClient(): Polar {
  *
  * Scoping matters: "50% off the first month" applied to an annual plan would
  * take $125 off Pro annual. Leaving `products` unset would permit exactly that.
+ *
+ * Growth is left out on purpose, not by oversight: half off its first month is
+ * the largest discount we could give, on the plan whose buyers use the most.
+ * To include it, add its monthly id here AND both its ids to `planForProduct`,
+ * and give it a name in emails/abandonedCart.ts. One without the others mints a
+ * code Polar will refuse, or emails about the wrong plan.
  */
 export function discountableProductIds(): string[] {
 	return [env.POLAR_PRODUCT_ID_SELLER_MONTHLY, env.POLAR_PRODUCT_ID_PRO_MONTHLY].filter(Boolean);
 }
 
-/** Reverse map of product id to the /api/checkout params that rebuild it. */
+/**
+ * Reverse map of product id to the /api/checkout params that rebuild it. Only
+ * plans we make a recovery offer for: null is what keeps Growth and the Day
+ * Passes out of the abandoned cart flow. See discountableProductIds on Growth.
+ */
 export function planForProduct(productId: string | null): { plan: string; billing: string } | null {
 	if (!productId) return null;
 	const map: Record<string, { plan: string; billing: string }> = {

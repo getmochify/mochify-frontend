@@ -1,5 +1,6 @@
 import { BETTER_AUTH_SECRET } from '$env/static/private';
 import { mirrorMarketingConsent } from './resendContacts';
+import { cancelPendingMarketing } from './pendingEmails';
 
 // One-click unsubscribe for marketing email. The token is self-contained and
 // HMAC-signed so the link works with no session: requiring a login to opt out is
@@ -72,9 +73,9 @@ export function unsubscribeUrl(appUrl: string, token: string): string {
  * (the same reason /dashboard upserts) — a bare UPDATE would silently affect
  * zero rows and we would keep emailing someone who asked us not to.
  *
- * Pass `resendKey` to mirror the change onto the Resend contact. The D1 write
- * happens first and is what gates sending, so a Resend failure downgrades to a
- * stale mirror rather than a lost opt-out.
+ * Pass `resendKey` to also call back anything already scheduled and mirror the
+ * change onto the Resend contact. The D1 write happens first and is what gates
+ * new sending, so a Resend failure never loses the opt-out itself.
  */
 export async function setMarketingOptOut(
 	db: D1Database,
@@ -82,7 +83,9 @@ export async function setMarketingOptOut(
 	resendKey?: string
 ): Promise<void> {
 	await setMarketingPreference(db, userId, true);
-	if (resendKey) await mirrorMarketingConsent(db, resendKey, userId, true);
+	if (!resendKey) return;
+	await cancelPendingMarketing(db, resendKey, userId);
+	await mirrorMarketingConsent(db, resendKey, userId, true);
 }
 
 /**

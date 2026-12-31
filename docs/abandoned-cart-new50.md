@@ -5,6 +5,8 @@ send" are done and `checkout.expired` is ticked on in Polar, so the trigger is
 armed. Nothing has run end to end yet: `abandoned_checkout` was empty at the
 moment the event was enabled, so the first real send is still unobserved. Step 8
 below is the outstanding work.
+Reviewed 2026-12-31: gaps closed in opt-out, conversion, checkout and
+qualification. See "Review of 2026-12-31" at the end for the list.
 Owner: Taylor.
 Scope: `mochify-frontend` only. No changes needed in `mochify-core` or the MCP worker.
 
@@ -15,7 +17,9 @@ Scope: `mochify-frontend` only. No changes needed in `mochify-core` or the MCP w
 | `migrations/0001_abandoned_cart.sql` | `abandoned_checkout` table, `profile.marketing_opt_out` |
 | `src/lib/server/discounts.ts` | Code minting, product scoping, plan reverse map |
 | `src/lib/server/abandonedCart.ts` | Qualification, idempotent claim, conversion settle |
-| `src/lib/server/emails/abandonedCart.ts` | Templates, send, schedule, cancel |
+| `src/lib/server/emails/abandonedCart.ts` | Templates (HTML and plain text), send, schedule |
+| `src/lib/server/emails/scheduled.ts` | `cancelScheduledEmail`, the one way to call an email back |
+| `src/lib/server/pendingEmails.ts` | Calls back everything scheduled, on opt-out, deletion or a Day Pass |
 | `src/lib/server/unsubscribe.ts` | Signed opt-out tokens, opt-out write |
 | `src/routes/unsubscribe/+page.svelte`, `+page.server.ts` | Confirm page and opt-out action |
 | `src/routes/unsubscribe/one-click/+server.ts` | RFC 8058 one-click endpoint |
@@ -107,7 +111,8 @@ No. Every timed step in this flow is driven by a clock we do not run:
 |---|---|---|
 | Email 1 | Polar checkout session TTL | Sent inline in the `checkout.expired` webhook |
 | Email 2, +48h | Resend | `scheduledAt` on the ordinary send call |
-| Cancel on conversion | Polar | `subscription.active` webhook calls `emails.cancel` |
+| Cancel on conversion | Polar | The subscription webhooks call `emails.cancel` |
+| Cancel on opt-out, deletion or a Day Pass | The request itself | `cancelPendingMarketing` / `cancelCartFollowups` |
 | Reschedule | n/a | `emails.update`, `PATCH /emails/{id}` |
 
 This is a deliberate constraint, not a coincidence. `adapter-cloudflare` exposes
@@ -201,21 +206,27 @@ user clicks upgrade
 A user qualifies as new only if **all** hold:
 
 - `checkout.expired` resolved to a known user id.
-- No `profile` row at all, **or** a row with `plan = 'free'` and
-  `polar_subscription_id IS NULL`. The missing-row case matters: free users may
-  not have a profile row yet, which `src/routes/dashboard/+page.server.ts:184`
-  already accounts for. Treating a missing row as "not eligible" would silence
-  the campaign for exactly the users it targets.
+- The `user` row exists and `deleted_at IS NULL`.
 - `marketing_opt_out` is falsy.
+- `polar_subscription_id IS NULL` **and** `polar_customer_id IS NULL`. Only the
+  subscription webhooks write the customer id, and `subscription.revoked` keeps
+  it while resetting the plan to free, so it marks anyone who ever subscribed.
+- The plan is `free`, or a Day Pass that has run out (`planExpired`). No
+  `profile` row at all also counts as free: free users may not have one yet, and
+  treating a missing row as "not eligible" would silence the campaign for
+  exactly the users it targets.
+- No Day Pass upsell offer that is still on its way or still redeemable
+  (`hasLiveUpsell`), so nobody holds two codes for the same plan.
 - No `abandoned_checkout` row for this user in the last 30 days. Without this, a
   user who opens and abandons checkout four times in an afternoon gets four
   emails and four live discount codes.
 
-**Open decision: day pass buyers.** They have `plan = 'day'` and no subscription.
-They have proven they will pay but have not subscribed. My recommendation is to
-include them, since they are the warmest non-subscriber segment you have. It is a
-one-word change to the plan check, so it can also ship as free-only first and
-widen later.
+**Day Pass buyers.** Excluded while the pass is running and while the upsell
+offer is live, which is 8 days from the grant. After that they count as free.
+
+**Growth.** Excluded by design. `planForProduct` returns null for it, so an
+expired Growth checkout is reported as `not_a_plan`. The comment on
+`discountableProductIds` says what to change to include it.
 
 ## Code minting
 
@@ -292,27 +303,45 @@ const followup = await resend.emails.send({
 Cancel on conversion:
 
 ```ts
-await resend.emails.cancel(row.followup_email_id);   // POST /emails/{id}/cancel
+await cancelScheduledEmail(resendKey, row.followup_email_id);
 ```
 
 Nothing is worse than a "you left something behind" email landing after someone
 has paid, so treat this cancel as part of the conversion path, not a nice-to-have.
 
-**Give the cancel more than one chance to run.** It is a network call with no
-retry behind it: if it fails once, the follow-up ships to a paying customer. The
-webhook handler already shares a `case` block across `subscription.created`,
-`subscription.active` and `subscription.updated`, and Polar generally fires more
-than one of those on a successful upgrade. Putting the cancel on that shared path
-rather than on `subscription.active` alone gives it two or three independent
-attempts at no extra cost. Make it idempotent, so cancelling an already-cancelled
-email is a no-op, and clear `followup_email_id` once it succeeds.
+**The SDK does not throw.** It resolves with `{ data, error }`, on network
+failures too, so "it did not throw" is not success. `cancelScheduledEmail`
+retries once on a transient error (429, 409, 5xx, unreachable). When Resend
+refuses outright it reads the email's `last_event`: anything but `scheduled`
+means there is nothing left to cancel. Only then is it safe to clear the stored
+id. A `false` keeps the id, and the next webhook tries again.
+
+**Give the cancel more than one chance to run.** The webhook handler shares a
+`case` block across `subscription.created`, `subscription.active` and
+`subscription.updated`, and Polar generally fires more than one of those on a
+successful upgrade, so the cancel gets two or three independent attempts.
+
+**A code that is not ours still cancels.** If the subscription carries a discount
+that matches no row (a `DAYPASS` or support code), `settleConversion` falls back
+to the user's most recent open row.
+
+**Opt-out and deletion cancel too.** The `marketing_opt_out` flag only gates what
+is sent from now on. Every opt-out path (unsubscribe page, one-click, dashboard
+toggle, Resend webhook) and account deletion call `cancelPendingMarketing`, which
+covers the Day Pass upsell as well. One-click runs it in `waitUntil`.
+
+**Buying a Day Pass cancels it, without converting the cart.** The first email
+sends Indian buyers to the pass, so following up two days later would nag someone
+who took the advice. The code they were sent keeps working.
 
 ### Copy notes
 
 - Lead with the value, not the discount. The subject line above does that; "50%
   off!" subject lines get filtered and cheapen the product.
-- State the real numbers: Seller $7.99 to $4.00 for the first month, Pro $24.99
-  to $12.50. Say plainly that it renews at full price. Burying that is what
+- State the real numbers, in the currency of the abandoned checkout
+  (`recoveryPrices`, from Polar's own price table, never converted). The USD
+  fallback is Seller $7.99 to $3.99, Pro $24.99 to $12.49: Polar rounds the
+  discount up, so $4.00 and $12.50 were a cent too high. Say plainly that it renews at full price. Burying that is what
   generates chargebacks.
 - Deep-link straight back into checkout for the plan they abandoned, so the code
   is the only thing they have to think about.
@@ -350,16 +379,16 @@ so nobody later "fixes" one to match the other.
   "negotiations for a sale", which is exactly why the trigger is scoped to
   `checkout.expired` and not to, say, everyone who signed up.
 
-Three conditions, and the build satisfies two and a half:
+Three conditions, the last of which has two parts. All are met:
 
 | Condition | Status |
 |---|---|
 | Obtained during negotiations for a sale | Met, by the `checkout.expired` trigger |
 | Own similar products | Met |
 | Simple refusal in every message | Met, unsubscribe link plus RFC 8058 header |
-| Simple refusal **at the point of collection** | Met on email/password signup, not on Google OAuth |
+| Simple refusal **at the point of collection** | Met on email/password and OAuth signup |
 
-**Registration: closed for the email/password flow, open for OAuth.** An unticked
+**Registration.** An unticked
 "Don't email me offers or product news" checkbox now sits on `/auth/register`.
 It travels in the signup request body (the Better Auth client merges
 `fetchOptions.body` into the body, see `client/proxy.mjs`) and the user-create
@@ -371,12 +400,11 @@ actually gates on. The write only happens when they refused, because writing a 0
 would create a `profile` row for every signup and the rest of the code treats a
 missing row as an ordinary free user on purpose.
 
-The gap that remains is **Google OAuth**. "Continue with Google" leaves the page
-before the checkbox is read, so those users are still only offered refusal after
-the fact, via the dashboard toggle and the in-email link. Closing it properly
-means stashing the choice before the redirect and applying it on return. Worth
-doing if OAuth becomes the dominant signup path; the compensating controls are
-in place either way.
+**OAuth is covered too.** The checkbox sits above the email form, and its value
+rides through the provider as OAuth state (`additionalData` on
+`signIn.social`), because the callback has no request body. The same user-create
+hook reads it back with `getOAuthState()`. The inline Google button on the upload
+limit cards passes it as `optout=1`.
 
 ## Attribution
 
@@ -390,8 +418,11 @@ PostHog events to add, alongside the existing `checkout_initiated` and
 - `abandoned_cart_detected` (fired even when the user does not qualify, with a
   `reason` property, so you can see how much of the funnel you are declining to
   email)
-- `abandoned_cart_email_sent`
-- `abandoned_cart_converted` with `discount_code` and `plan`
+- `abandoned_cart_email_sent`, only when Resend accepted the first email
+- `abandoned_cart_converted` with `discount_code` and `plan`, once per recovery:
+  only on the webhook that stamps `converted_at`, and only when the code was used.
+  Before 2026-12-31 it fired on every active subscription webhook, renewals
+  included, so count distinct `checkout_id` for older dates.
 
 The pairing of `checkout_initiated` and `abandoned_cart_detected` also gives you
 a checkout abandonment rate, which you do not currently measure at all.
@@ -402,8 +433,8 @@ At 50% off first month, monthly only:
 
 | Plan | First month | Then | Cost of one recovery |
 |---|---|---|---|
-| Seller | $4.00 | $7.99/mo | $3.99 forgone |
-| Pro | $12.50 | $24.99/mo | $12.49 forgone |
+| Seller | $3.99 | $7.99/mo | $4.00 forgone |
+| Pro | $12.49 | $24.99/mo | $12.50 forgone |
 
 Against roughly £20/mo of flat infra cost, a single recovered Seller subscriber
 that survives three months clears the discount several times over. The risk is
@@ -468,3 +499,22 @@ Not needed for launch.
   cron worker; revisit if `checkout.expired` volume turns out to be low.
 - A pricing-page bouncer campaign. Different audience, different suppression
   rules, and a much higher spam risk against free users.
+
+## Review of 2026-12-31
+
+- **Opt-out and deletion** call back email that is already scheduled.
+- **Resend errors** are read from `error`, so a failed cancel is retried and a
+  failed send is not counted as sent.
+- **Recovery links** send a signed-out visitor to sign in, not sign up, and the
+  links between those two pages keep `?next=`.
+- **Spent or expired codes** are not applied. If Polar still refuses a checkout
+  that has a discount, it is created once more without it, and `/pricing` shows a
+  message when `checkout_error=1`.
+- **Qualification** excludes former subscribers and deleted accounts, and lets
+  lapsed Day Pass buyers back in.
+- **Conversions** are reported once, and a code that is not ours still cancels
+  the follow-up. A Day Pass purchase cancels it too.
+- **Emails** quote local prices and have a plain-text part.
+
+No schema changes. Step 8 above, the end-to-end test in the Polar sandbox, is
+still outstanding.

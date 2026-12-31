@@ -156,11 +156,14 @@ async function subscriptionCheckout(
 	}
 
 	const { user } = locals;
+	const code = url.searchParams.get('code');
 
 	if (!user) {
 		// `next` is always the GET link, so after signing up the buyer lands on
-		// the hosted checkout whichever way they started.
-		const signupUrl = new URL('/auth/register', url.origin);
+		// the hosted checkout whichever way they started. A link with a code came
+		// from an email to someone who already has an account: codes are only ever
+		// minted for one, so they need to sign in, not create another.
+		const signupUrl = new URL(code ? '/auth/login' : '/auth/register', url.origin);
 		signupUrl.searchParams.set('next', url.pathname + url.search);
 		return { kind: 'signup', url: signupUrl.toString() };
 	}
@@ -174,7 +177,6 @@ async function subscriptionCheckout(
 	// The lookup is scoped to the logged-in user's own rows, so a leaked code is
 	// useless to anyone else even before Polar's maxRedemptions cap applies.
 	let discountId: string | null = null;
-	const code = url.searchParams.get('code');
 	if (code && platform?.env?.DB) {
 		const db = platform.env.DB;
 		// Abandoned cart codes (NEW50...) or the Day Pass upsell's (DAYPASS...).
@@ -198,16 +200,25 @@ async function subscriptionCheckout(
 	);
 
 	const successUrl = `${url.origin}/dashboard?upgraded=true`;
+	const params = {
+		productId,
+		successUrl,
+		currency,
+		userId: user.id,
+		email: user.email ?? undefined,
+		embedOrigin: embed ? url.origin : undefined
+	};
 	let checkoutUrl: string;
+	let discountDropped = false;
 	try {
-		checkoutUrl = await createCheckout(polar, {
-			productId,
-			successUrl,
-			currency,
-			userId: user.id,
-			email: user.email ?? undefined,
-			discountId,
-			embedOrigin: embed ? url.origin : undefined
+		checkoutUrl = await createCheckout(polar, { ...params, discountId }).catch((err) => {
+			if (!discountId) throw err;
+			// Polar has the last word on a code and refuses the whole checkout over
+			// a spent or expired one. Someone who came back to buy should still get
+			// a checkout, so try once more without it; Polar's page shows the price.
+			console.error('[checkout] failed with a discount, retrying without it:', err);
+			discountDropped = true;
+			return createCheckout(polar, params);
 		});
 	} catch (err) {
 		console.error('Polar checkout error:', err);
@@ -222,7 +233,8 @@ async function subscriptionCheckout(
 			plan,
 			billing,
 			currency: currency ?? 'default',
-			recovered: discountId !== null,
+			recovered: discountId !== null && !discountDropped,
+			discount_dropped: discountDropped,
 			embed,
 			$set: { email: user.email }
 		}

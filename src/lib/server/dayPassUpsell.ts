@@ -3,7 +3,7 @@ import { PUBLIC_APP_URL } from '$env/static/public';
 import { createPolarClient, mintSingleUseDiscount } from '$lib/server/discounts';
 import { getPriceTable } from '$lib/server/prices';
 import { getPostHogClient } from '$lib/server/posthog';
-import { cancelFollowup } from '$lib/server/emails/abandonedCart';
+import { cancelScheduledEmail } from '$lib/server/emails/scheduled';
 import { formatMoney, scheduleDayPassUpsellEmail } from '$lib/server/emails/dayPassUpsell';
 
 /**
@@ -184,7 +184,12 @@ export async function scheduleDayPassUpsell(
 	}
 }
 
-/** The minted code's discount id, for /api/checkout. Scoped to the user's own row. */
+/**
+ * The minted code's discount id, for /api/checkout. Scoped to the user's own
+ * row, and null once the code is spent or past its expiry (`send_at` plus
+ * VALID_DAYS, the date Polar was given), so an old email link opens an ordinary
+ * checkout instead of one Polar refuses to create.
+ */
 export async function discountIdForUpsellCode(
 	db: D1Database,
 	userId: string,
@@ -192,11 +197,28 @@ export async function discountIdForUpsellCode(
 ): Promise<string | null> {
 	const row = await db
 		.prepare(
-			'SELECT discount_id FROM day_pass_upsell WHERE user_id = ? AND discount_code = ? LIMIT 1'
+			`SELECT discount_id FROM day_pass_upsell
+			 WHERE user_id = ? AND discount_code = ? AND converted_at IS NULL AND send_at > ? LIMIT 1`
 		)
-		.bind(userId, code)
+		.bind(userId, code, Date.now() - VALID_DAYS * 24 * 60 * 60 * 1000)
 		.first<{ discount_id: string | null }>();
 	return row?.discount_id ?? null;
+}
+
+/**
+ * Whether this buyer has an upsell offer that is still on its way or still
+ * redeemable. The abandoned cart flow stays quiet meanwhile, so nobody holds
+ * two different discount codes for the same plan.
+ */
+export async function hasLiveUpsell(db: D1Database, userId: string): Promise<boolean> {
+	const row = await db
+		.prepare(
+			`SELECT 1 AS live FROM day_pass_upsell
+			 WHERE user_id = ? AND discount_id IS NOT NULL AND converted_at IS NULL AND send_at > ? LIMIT 1`
+		)
+		.bind(userId, Date.now() - VALID_DAYS * 24 * 60 * 60 * 1000)
+		.first<{ live: number }>();
+	return row !== null;
 }
 
 /**
@@ -226,7 +248,7 @@ export async function settleDayPassUpsell(
 		if (!row) return;
 
 		if (row.email_id && row.send_at && row.send_at > Date.now()) {
-			if (await cancelFollowup(resendKey, row.email_id)) {
+			if (await cancelScheduledEmail(resendKey, row.email_id)) {
 				await db
 					.prepare('UPDATE day_pass_upsell SET email_id = NULL WHERE email = ?')
 					.bind(row.email)

@@ -15,6 +15,11 @@ export type PricingStrings = {
 	h1Accent: string;
 	h1After: string;
 	heroSub: string;
+	/**
+	 * Shown when /api/checkout could not open Polar and sent the buyer here.
+	 * Optional: that redirect only ever goes to the English page.
+	 */
+	checkoutError?: string;
 	surfaces: string;
 	billingMonthly: string;
 	billingYearly: string;
@@ -130,6 +135,8 @@ export const EN_PRICING: PricingStrings = {
 	h1Accent: 'honest',
 	h1After: 'pricing',
 	heroSub: 'No subscriptions required to get started. Jump in free, upgrade when you need more.',
+	checkoutError:
+		"We couldn't open the checkout, and you have not been charged. Please try again in a minute, or email hello@mochify.app.",
 	surfaces: 'Web · CLI · Chrome extension · MCP · API',
 	billingMonthly: 'Monthly',
 	billingYearly: 'Yearly',

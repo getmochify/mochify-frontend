@@ -5,6 +5,7 @@
 	import { posthog } from '$lib/analytics';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { authHref } from '$lib/authHref';
 
 	let { data } = $props();
 
@@ -554,7 +555,10 @@
 				{#if !success}
 					<p class="mt-6 text-center text-sm text-cocoa-milk/60">
 						Already have an account?
-						<a href="/auth/login" class="font-bold text-mochi-pink hover:underline">Sign in</a>
+						<a
+							href={authHref('/auth/login', next)}
+							class="font-bold text-mochi-pink hover:underline">Sign in</a
+						>
 					</p>
 				{/if}
 			</div>

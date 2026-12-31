@@ -16,10 +16,11 @@ import {
 	qualifyForRecovery,
 	claimCheckout,
 	attachDiscount,
-	settleConversion,
-	recoveryForDiscount
+	recoveryPrices,
+	settleConversion
 } from '$lib/server/abandonedCart';
 import { mirrorPlan } from '$lib/server/resendContacts';
+import { cancelCartFollowups } from '$lib/server/pendingEmails';
 import { recordDayPassOrder, settleDayPassUpsell } from '$lib/server/dayPassUpsell';
 import { sendDayPassLink } from '$lib/server/dayPassLink';
 import { reseedBucket, sha256Hex } from '$lib/server/bucket';
@@ -99,7 +100,9 @@ async function resolveUserId(
 	if (customer.externalId) return customer.externalId;
 	if (customer.email) {
 		const row = await db
-			.prepare('SELECT id FROM user WHERE email = ? LIMIT 1')
+			// lower() on both sides, like every other lookup of a Polar email, and
+			// what lets it use idx_user_email_lower.
+			.prepare('SELECT id FROM user WHERE lower(email) = lower(?) LIMIT 1')
 			.bind(customer.email)
 			.first<{ id: string }>();
 		return row?.id ?? null;
@@ -224,13 +227,15 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 			if (isActive) {
 				// Runs on all three of created/active/updated, not just active, so the
 				// follow-up cancel gets more than one attempt. See settleConversion.
-				const recovery = sub.discountId ? await recoveryForDiscount(db, sub.discountId) : null;
-				await settleConversion(
+				const recovery = await settleConversion(
 					db,
 					platform?.env?.RESEND_API_KEY,
 					userId,
 					sub.discountId ?? null
-				).catch((e) => console.error('[abandoned-cart] settle failed:', e));
+				).catch((e) => {
+					console.error('[abandoned-cart] settle failed:', e);
+					return null;
+				});
 				await settleDayPassUpsell(
 					db,
 					platform?.env?.RESEND_API_KEY,
@@ -244,6 +249,8 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 					event: 'subscription_activated',
 					properties: { plan, ops_limit: opsLimit, webhook_event: event.type }
 				});
+				// Only on the webhook that recorded the conversion, so renewals
+				// and the other two events of the same upgrade do not repeat it.
 				if (recovery) {
 					posthog.capture({
 						distinctId: userId,
@@ -273,9 +280,9 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 			// buyer left before filling the address in, which is fine: a decline
 			// happens after that step.
 			const country = co.customerBillingAddress?.country ?? null;
-			// Only subscription plans. A day pass checkout that expires is not a
-			// cart we have an offer for, and the discount is scoped to monthly
-			// subscription products anyway.
+			// Only Seller and Pro. A day pass checkout that expires is not a cart
+			// we have an offer for, and Growth is left out by design (see
+			// discountableProductIds), so both are reported as 'not_a_plan'.
 			const target = planForProduct(co.productId);
 
 			const skip = !userId ? 'no_user' : !email ? 'no_email' : !target ? 'not_a_plan' : null;
@@ -342,20 +349,24 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 				billing: 'monthly',
 				code: discount.code,
 				appUrl: PUBLIC_APP_URL,
-				country
+				country,
+				prices: await recoveryPrices(kv, target!.plan, co.currency)
 			});
 
 			await attachDiscount(db, co.id, discount, emails);
 
-			posthog.capture({
-				distinctId: userId!,
-				event: 'abandoned_cart_email_sent',
-				properties: {
-					plan: target!.plan,
-					discount_code: discount.code,
-					scheduled_followup: emails.followupId !== null
-				}
-			});
+			// Only when Resend accepted it; sendAbandonedCartEmails logs a refusal.
+			if (emails.firstId !== null) {
+				posthog.capture({
+					distinctId: userId!,
+					event: 'abandoned_cart_email_sent',
+					properties: {
+						plan: target!.plan,
+						discount_code: discount.code,
+						scheduled_followup: emails.followupId !== null
+					}
+				});
+			}
 			await posthog.flush();
 			break;
 		}
@@ -527,6 +538,12 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 				}
 				break;
 			}
+
+			// They may be here because the abandoned cart email pointed them at the
+			// pass (its India UPI note does), so don't follow up on that cart two
+			// days later. The cart stays unconverted: a pass is not the plan, and
+			// the code they were sent still works. Swallows its own errors.
+			if (existing) await cancelCartFollowups(db, platform?.env?.RESEND_API_KEY, existing.id);
 
 			// What this pass cost, for the Seller upsell that follows it. Recorded
 			// before either grant path below, because both end in grantDayPass,
