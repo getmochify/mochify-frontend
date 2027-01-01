@@ -7,11 +7,19 @@
 
 	// "Your file is ready", with the tap iOS needs before it will save. Only
 	// `deliverFile` puts files here, and only on an iPhone or iPad.
-	type Words = { one: string; many: (n: number) => string; save: string; again: string; x: string };
+	type Words = {
+		one: string;
+		many: (n: number) => string;
+		done: string;
+		save: string;
+		again: string;
+		x: string;
+	};
 	const WORDS: Record<string, Words> = {
 		en: {
 			one: 'Your file is ready',
 			many: (n) => `${n} files are ready`,
+			done: 'Done',
 			save: 'Save',
 			again: 'Save again',
 			x: 'Close'
@@ -19,6 +27,7 @@
 		fr: {
 			one: 'Votre fichier est prêt',
 			many: (n) => `${n} fichiers sont prêts`,
+			done: 'C’est fait',
 			save: 'Enregistrer',
 			again: 'Réenregistrer',
 			x: 'Fermer'
@@ -26,6 +35,7 @@
 		es: {
 			one: 'Tu archivo está listo',
 			many: (n) => `${n} archivos están listos`,
+			done: 'Listo',
 			save: 'Guardar',
 			again: 'Guardar de nuevo',
 			x: 'Cerrar'
@@ -33,6 +43,7 @@
 		ja: {
 			one: 'ファイルの準備ができました',
 			many: (n) => `${n}件のファイルの準備ができました`,
+			done: '完了しました',
 			save: '保存',
 			again: 'もう一度保存',
 			x: '閉じる'
@@ -40,6 +51,7 @@
 		'pt-BR': {
 			one: 'Seu arquivo está pronto',
 			many: (n) => `${n} arquivos estão prontos`,
+			done: 'Pronto',
 			save: 'Salvar',
 			again: 'Salvar de novo',
 			x: 'Fechar'
@@ -64,7 +76,25 @@
 				class="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[10000] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-pink-100 bg-white p-3 pl-4 shadow-[0_8px_30px_rgba(74,44,44,0.18)]"
 			>
 				<div class="ph-no-capture min-w-0 flex-1">
-					<p class="text-sm font-black text-cocoa-ink">{count === 1 ? t.one : t.many(count)}</p>
+					<!-- "Done", not "Saved": iOS says the menu finished, not whether the
+					     file went to Photos or to a message. -->
+					{#if saveTray.saved}
+						<p class="flex items-center gap-1.5 text-sm font-black text-cocoa-ink">
+							<svg
+								class="h-4 w-4 shrink-0 text-matcha-leaf"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+								stroke-width="3"
+								aria-hidden="true"
+							>
+								<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+							</svg>
+							{t.done}
+						</p>
+					{:else}
+						<p class="text-sm font-black text-cocoa-ink">{count === 1 ? t.one : t.many(count)}</p>
+					{/if}
 					{#if count === 1}
 						<p class="truncate text-xs text-cocoa-milk">{saveTray.files[0].name}</p>
 					{/if}

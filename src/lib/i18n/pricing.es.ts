@@ -110,7 +110,7 @@ export const ES_PRICING: PricingStrings = {
 	tblBatchUpload: 'Subida por lotes',
 	tblQueue: 'Cola de procesamiento',
 	tblPdfTools:
-		'Herramientas PDF <span class="text-cocoa-deep/50 text-xs">(comprimir, extraer, rasterizar, dividir, combinar, imágenes→PDF)</span>',
+		'Herramientas PDF <span class="text-cocoa-deep/50 text-xs">(comprimir, extraer imágenes, páginas→imágenes, dividir, combinar, imágenes→PDF)</span>',
 	tblOwnStorage:
 		'Guardar en tu propio almacenamiento <span class="text-cocoa-deep/50 text-xs">(Google Drive, o S3 / R2 / compatible con S3)</span>',
 	tblPerMonth: (n) => `${n.toLocaleString('es')} / mes`,

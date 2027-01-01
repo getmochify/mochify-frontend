@@ -216,7 +216,7 @@ export const EN_PRICING: PricingStrings = {
 	tblBatchUpload: 'Batch upload',
 	tblQueue: 'Processing queue',
 	tblPdfTools:
-		'PDF tools <span class="text-cocoa-deep/50 text-xs">(compress, extract, rasterize, split, merge, images→PDF)</span>',
+		'PDF tools <span class="text-cocoa-deep/50 text-xs">(compress, extract images, pages→images, split, merge, images→PDF)</span>',
 	tblOwnStorage:
 		'Save to your own storage <span class="text-cocoa-deep/50 text-xs">(Google Drive, or S3 / R2 / S3-compatible)</span>',
 	tblPerMonth: (n) => `${n.toLocaleString('en-US')} / month`,

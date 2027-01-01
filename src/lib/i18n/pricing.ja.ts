@@ -109,7 +109,7 @@ export const JA_PRICING: PricingStrings = {
 	tblBatchUpload: 'まとめてアップロード',
 	tblQueue: '処理キュー',
 	tblPdfTools:
-		'PDFツール <span class="text-cocoa-deep/50 text-xs">（圧縮、画像抽出、ラスタライズ、分割、結合、画像→PDF）</span>',
+		'PDFツール <span class="text-cocoa-deep/50 text-xs">（圧縮、画像抽出、ページの画像変換、分割、結合、画像→PDF）</span>',
 	tblOwnStorage:
 		'自分のストレージに保存 <span class="text-cocoa-deep/50 text-xs">（Google Drive、S3 / R2 / S3互換）</span>',
 	tblPerMonth: (n) => `${n.toLocaleString('ja')} / 月`,

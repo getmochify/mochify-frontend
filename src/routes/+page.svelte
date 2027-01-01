@@ -365,7 +365,7 @@
 						"AI upscaling of small images, up to 2x",
 						"AI backgrounds for product photos and new images from a text prompt",
 						"EXIF stripping",
-						"PDF tools: recompress embedded images, rasterize pages, split documents",
+						"PDF tools: recompress embedded images, turn pages into images, split documents",
 						"In-browser video and audio conversion (MP4, WebM, MKV, MOV, MP3, WAV, FLAC) with no upload",
 						"Batch processing: 3 files free, up to 25 per batch on paid plans, zipped output",
 						"Zero retention on images and PDFs; video never leaves the browser",

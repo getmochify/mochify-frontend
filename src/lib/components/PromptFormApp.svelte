@@ -453,10 +453,10 @@
 		'Extract the embedded images…',
 		'Pull out the photos as WebP…',
 		'Split into individual pages…',
-		'Rasterize to PNG at 150 DPI…',
-		'Convert pages to WebP, 200 DPI…',
-		'High-res rasterize at 300 DPI…',
-		'Rasterize to JPEG for sharing…'
+		'Turn each page into a PNG…',
+		'Turn each page into a WebP…',
+		'Turn each page into a PNG, print quality…',
+		'Turn each page into a JPG…'
 	];
 	const videoPlaceholders = [
 		'Convert to WebM for the web…',
@@ -1084,16 +1084,16 @@
 			dot: 'bg-teal-400'
 		},
 		{ label: 'Split pages', prompt: 'Split into individual page PDFs', dot: 'bg-blue-400' },
-		{ label: 'PNG images', prompt: 'Rasterize each page to PNG at 150 DPI', dot: 'bg-slate-400' },
-		{ label: 'WebP images', prompt: 'Convert pages to WebP at 200 DPI', dot: 'bg-green-400' },
+		{ label: 'Pages to PNG', prompt: 'Turn each page into a PNG', dot: 'bg-slate-400' },
+		{ label: 'Pages to WebP', prompt: 'Turn each page into a WebP', dot: 'bg-green-400' },
 		{
-			label: 'High res',
-			prompt: 'Rasterize to PNG at 300 DPI, best quality',
+			label: 'Print quality PNG',
+			prompt: 'Turn each page into a PNG, print quality',
 			dot: 'bg-orange-400'
 		},
 		{
-			label: 'JPEG pages',
-			prompt: 'Rasterize to high quality JPEG at 300 DPI',
+			label: 'Pages to JPG',
+			prompt: 'Turn each page into a high quality JPG',
 			dot: 'bg-mochi-pink'
 		}
 	];
@@ -1157,11 +1157,29 @@
 		});
 	}
 
+	type ExampleKind = 'image' | 'pdf' | 'video';
+	let loadedExample: { text: string; kind?: ExampleKind } | null = null;
+
+	// Where the prompt came from, for analytics. Only our own wording is ever
+	// named: an edited example or anything typed is just 'typed'.
+	function promptOrigin(): { source: string; example?: string } {
+		const text = prompt.trim();
+		if (loadedExample?.text === text) return { source: 'example', example: text };
+		const chip = [...suggestions, ...formatSuggestions, ...rotateSuggestions].find(
+			(s) => s.prompt === text
+		);
+		if (chip) return { source: 'chip', example: text };
+		return { source: 'typed' };
+	}
+
 	// Exposed via `bind:this` so the surface framing this component can load an
 	// example into the compose bar. The /flow example cards sit well below the
 	// form, so we scroll it back into view ourselves and suppress the instant
 	// jump that focus() would otherwise do.
-	export function useExample(text: string) {
+	// `kind` is the sort of file the example is about, so submit() can ask for one
+	// instead of running a PDF instruction on a photo.
+	export function useExample(text: string, kind?: ExampleKind) {
+		loadedExample = { text, kind };
 		const reduceMotion =
 			typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 		composeEl?.scrollIntoView({
@@ -1668,6 +1686,26 @@
 		const isCreate = files.length === 0;
 		const submitMode: PromptMode = isCreate ? 'create' : uploadMode!;
 
+		// An example loaded as it stands, with the wrong sort of file or none. It
+		// would otherwise run half-understood on a photo, or be read as a request
+		// to generate an image. Once edited, the words are theirs and it runs.
+		const needs = loadedExample?.text === prompt.trim() ? loadedExample.kind : undefined;
+		if (needs && needs !== submitMode) {
+			const a = { image: 'an image', pdf: 'a PDF', video: 'a video or audio file' };
+			posthog.capture('flow_example_mismatch', {
+				example: prompt.trim(),
+				needs,
+				has: isCreate ? 'nothing' : submitMode
+			});
+			showStatus(
+				'error',
+				isCreate
+					? `Add ${a[needs]} first, then send it.`
+					: `That example is for ${a[needs]}. Swap your file for one, or tell me what you'd like done with this.`
+			);
+			return;
+		}
+
 		// "same again" and friends, resolved here rather than by the model. The
 		// substitution is written back into the box before anything else runs, so
 		// the user sees exactly which instruction is about to be carried out
@@ -1936,7 +1974,8 @@
 			posthog.capture('magic_flow_submitted', {
 				files: files.length,
 				authed: !!jwt,
-				prompt_length: prompt.length
+				prompt_length: prompt.length,
+				...promptOrigin()
 			});
 
 			// ── Speculative upload ────────────────────────────────────────────────
@@ -2075,7 +2114,8 @@
 			if (skippedRequests.length) {
 				posthog.capture('magic_flow_unsupported', {
 					mode: nlpBody.mode ?? 'image',
-					count: skippedRequests.length
+					count: skippedRequests.length,
+					...promptOrigin()
 				});
 			}
 
@@ -5272,7 +5312,7 @@
 			{:else if upgradeCtaMode === 'pdf'}
 				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">This PDF tool is on paid plans</h3>
 				<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
-					Merging, splitting and rasterizing a PDF need a paid plan or a Day Pass. Compressing a PDF and
+					Merging or splitting a PDF, or turning its pages into images, needs a paid plan or a Day Pass. Compressing a PDF and
 					pulling the images out of one are free up to {PDF_FREE_PAGES} pages, and so is turning
 					images into a PDF.
 				</p>

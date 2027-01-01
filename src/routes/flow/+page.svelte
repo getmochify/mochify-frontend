@@ -19,6 +19,7 @@
     const exampleCards = [
         {
             title: 'Images',
+            kind: 'image',
             icon: 'M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z',
             examples: [
                 'Convert to WebP and AVIF at 1200px and 500px',
@@ -29,16 +30,18 @@
         },
         {
             title: 'PDFs',
+            kind: 'pdf',
             icon: 'M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z',
             examples: [
                 'Split into individual pages',
-                'Rasterize to PNG at 150 DPI',
-                'Convert pages to WebP, 200 DPI',
-                'High-res rasterize at 300 DPI'
+                'Turn each page into a PNG',
+                'Turn each page into a JPG, print quality',
+                'Compress this PDF'
             ]
         },
         {
             title: 'Video and audio',
+            kind: 'video',
             icon: 'M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z',
             examples: [
                 'Convert to WebM for the web',
@@ -47,7 +50,7 @@
                 'Convert audio to AAC'
             ]
         }
-    ];
+    ] as const;
 </script>
 
 <svelte:head>
@@ -57,10 +60,10 @@
     <!-- canonical, og:image and twitter:image are injected by the root layout. -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mochify.app/flow" />
-    <meta property="og:description" content="Say what you need in plain English and Mochify does it: convert, resize, upscale, remove or replace backgrounds, rasterize PDF pages. No format pickers, no sliders." />
+    <meta property="og:description" content="Say what you need in plain English and Mochify does it: convert, resize, upscale, remove or replace backgrounds, turn PDF pages into images. No format pickers, no sliders." />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:description" content="Say what you need in plain English and Mochify does it: convert, resize, upscale, remove or replace backgrounds, rasterize PDF pages. No format pickers, no sliders." />
+    <meta name="twitter:description" content="Say what you need in plain English and Mochify does it: convert, resize, upscale, remove or replace backgrounds, turn PDF pages into images. No format pickers, no sliders." />
 
 </svelte:head>
 
@@ -145,7 +148,7 @@
                                 <li class="flex">
                                     <button
                                         type="button"
-                                        onclick={() => form?.useExample(example)}
+                                        onclick={() => form?.useExample(example, card.kind)}
                                         aria-label="Use this example: {example}"
                                         class="mochi-row flex h-full w-full cursor-pointer items-center rounded-2xl px-4 py-2.5 text-left text-sm font-medium leading-snug text-balance text-cocoa-deep"
                                     >{example}</button>
