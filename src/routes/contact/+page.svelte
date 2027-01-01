@@ -135,7 +135,7 @@
 </script>
 
 <svelte:head>
-	<title>Contact — Mochify</title>
+	<title>Contact | Mochify</title>
 	<meta
 		name="description"
 		content="Get in touch with the Mochify team — feedback, support, billing, or anything else."

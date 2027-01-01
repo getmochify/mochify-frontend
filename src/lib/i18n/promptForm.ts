@@ -42,6 +42,20 @@ export type PromptFormStrings = {
 	 * known before a whole folder is selected.
 	 */
 	freeBatchHint: string;
+	/** Replaces `freeBatchHint` once the count is known. */
+	leftGuest: (left: number, of: number) => string;
+	leftAccount: (left: number) => string;
+	/**
+	 * The notice above the send bar when there are not enough images left. A
+	 * guest's are counted per connection, so the copy never says "you used".
+	 */
+	limitGuest: (of: number) => string;
+	limitAccount: string;
+	limitOver: (files: number, left: number) => string;
+	limitOffer: (quota: number) => string;
+	limitVideo: string;
+	limitSignUp: string;
+	limitPlans: string;
 	/**
 	 * The help tooltip behind the `?` beside the send button.
 	 *
@@ -88,6 +102,15 @@ export const EN_PROMPT_FORM_STRINGS: PromptFormStrings = {
 		`Lost connection while processing ${fileName} — check your internet and try again.`,
 	noFilesYet: 'No files yet',
 	freeBatchHint: '3 per batch free, 25 with a Day Pass',
+	leftGuest: (left, of) => `${left} of ${of} free images left`,
+	leftAccount: (left) => `${left} ${left === 1 ? 'image' : 'images'} left on your free plan`,
+	limitGuest: (of) => `The ${of} free images on this connection are used up.`,
+	limitAccount: "You've used all your free images for now.",
+	limitOver: (files, left) => `That's ${files} files, and there ${left === 1 ? 'is' : 'are'} ${left} free ${left === 1 ? 'image' : 'images'} left.`,
+	limitOffer: (quota) => `A free account gives you ${quota} a month.`,
+	limitVideo: 'Video and audio still work.',
+	limitSignUp: 'Sign up free',
+	limitPlans: 'See plans',
 	infoHowLabel: 'How it works',
 	infoHowBody:
 		'Describe what you want in plain English, attach your images, then hit send. The AI reads your prompt and processes each file automatically.',

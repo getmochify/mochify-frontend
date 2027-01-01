@@ -8,7 +8,7 @@
 </script>
 
 <svelte:head>
-	<title>Authorize Claude Integration — Mochify</title>
+	<title>Authorize Claude Integration | Mochify</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

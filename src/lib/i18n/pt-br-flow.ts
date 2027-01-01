@@ -40,7 +40,7 @@ export const ptBrFlowTool = {
 	uploadButton: 'Adicionar imagens, PDF ou vídeos',
 	placeholder: 'Ex.: redimensionar para 1200 px de largura e converter para JPG',
 	defaultPrompt: 'Comprimir em WebP, 1200 px de largura',
-	badgeLine: 'Zero retenção · 25 grátis por mês · AVIF · JPEG XL · WebP · PDF · WebM',
+	badgeLine: 'Zero retenção · 3 grátis, 25 por mês com uma conta grátis · AVIF · JPEG XL · WebP · PDF · WebM',
 	examples: [
 		'Comprimir esta imagem',
 		'Redimensionar para 1200 px de largura',
@@ -254,6 +254,15 @@ export const PT_BR_PROMPT_FORM_STRINGS: Partial<PromptFormStrings> = {
 	// becomes "numa frase", never "em português". Brazilian vocabulary throughout.
 	noFilesYet: 'Nenhum arquivo ainda',
 	freeBatchHint: '3 por lote grátis, 25 com um Day Pass',
+	leftGuest: (left, of) => `Imagens grátis restantes: ${left} de ${of}`,
+	leftAccount: (left) => `Imagens grátis restantes: ${left}`,
+	limitGuest: (of) => `As ${of} imagens grátis desta conexão já foram usadas.`,
+	limitAccount: 'Você já usou todas as suas imagens grátis por enquanto.',
+	limitOver: (files, left) => `Você adicionou ${files} arquivos, mas as imagens grátis restantes são ${left}.`,
+	limitOffer: (quota) => `Uma conta grátis dá ${quota} por mês.`,
+	limitVideo: 'Vídeo e áudio continuam funcionando.',
+	limitSignUp: 'Criar conta grátis',
+	limitPlans: 'Ver preços',
 	infoHowLabel: 'Como funciona',
 	infoHowBody:
 		'Descreva numa frase o resultado que você quer, anexe suas imagens e envie. A IA lê sua instrução e processa cada arquivo automaticamente.',

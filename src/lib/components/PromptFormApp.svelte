@@ -22,6 +22,7 @@
 		getSessionToken,
 		getPlan,
 		FREE_PLAN_QUOTA,
+		GUEST_QUOTA,
 		getBucketConnection,
 		getDriveConnection,
 		resolveRemaining,
@@ -524,6 +525,30 @@
 					? 'free'
 					: 'guest'
 	);
+	// What is left is asked for on arrival on the Flow pages, where the box is the
+	// page. The homepage waits for a file, so its pageviews cost no worker call.
+	const showsAllowance = untrack(() => page.url.pathname) !== '/';
+	// The same test submit() stops on, shown while there is still time to act on
+	// it: people used to pick a file and write a request before hearing about it.
+	// Video runs in the browser and is not counted.
+	const shortOfImages = $derived.by(
+		() =>
+			hasCheckedTokens &&
+			userPlan === 'free' &&
+			uploadMode !== 'video' &&
+			Number.isFinite(availableTokens) &&
+			(availableTokens <= 0 || files.length > availableTokens)
+	);
+	let limitNoticeSeen = false;
+	$effect(() => {
+		if (!shortOfImages || isProcessing || limitNoticeSeen) return;
+		limitNoticeSeen = true;
+		posthog.capture('flow_limit_notice_shown', {
+			left: untrack(() => availableTokens),
+			files: untrack(() => files.length),
+			signed_in: untrack(() => isAuthenticated)
+		});
+	});
 	// Shown only once the count is known: a guess here would be a number the
 	// visitor then sees contradicted.
 	const remainingKnown = $derived.by(() => hasCheckedTokens && Number.isFinite(availableTokens));
@@ -588,6 +613,7 @@
 				userPlan = 'free';
 				MAX_FILE_SIZE = 20 * 1024 * 1024;
 				MAX_FILES = 3;
+				if (showsAllowance) void checkTokenLimit();
 				return;
 			}
 			void getPlan().then((plan) => {
@@ -597,6 +623,7 @@
 						? 75 * 1024 * 1024
 						: 20 * 1024 * 1024;
 				MAX_FILES = plan === 'free' ? 3 : 25;
+				if (plan === 'free' && showsAllowance) void checkTokenLimit();
 
 				if (plan !== 'seller' && plan !== 'pro' && plan !== 'growth') return;
 				void Promise.all([getBucketConnection(), getDriveConnection()]).then(([b, d]) => {
@@ -4537,6 +4564,35 @@
 					{/if}
 				{/if}
 			</div>
+			{#if shortOfImages && !isProcessing}
+				<div
+					role="status"
+					class="animate-fade-in mx-3 mb-3 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl border border-mochi-pink/20 bg-mochi-blush px-4 py-3 sm:mx-4"
+				>
+					<p class="min-w-[13rem] flex-1 text-sm leading-snug text-cocoa-deep">
+						<strong class="font-black text-cocoa-ink"
+							>{availableTokens > 0
+								? t.limitOver(files.length, availableTokens)
+								: isAuthenticated
+									? t.limitAccount
+									: t.limitGuest(GUEST_QUOTA)}</strong
+						>
+						{#if !isAuthenticated}{t.limitOffer(FREE_PLAN_QUOTA)}{/if}
+						{#if availableTokens <= 0 && files.length === 0}{t.limitVideo}{/if}
+					</p>
+					<a
+						href={isAuthenticated ? '/pricing' : registerHref}
+						target={files.length > 0 || generatedImages.length > 0 ? '_blank' : undefined}
+						onclick={() => {
+							if (!isAuthenticated)
+								posthog.capture('signup_cta_clicked', { trigger: 'flow_limit_notice', source: 'flow' });
+						}}
+						data-attr="flow_limit_notice"
+						class="shrink-0 rounded-full bg-mochi-pink px-4 py-2 text-sm font-black text-white shadow-sm transition-colors hover:bg-mochi-pink-deep"
+						>{isAuthenticated ? t.limitPlans : t.limitSignUp}</a
+					>
+				</div>
+			{/if}
 			<!-- A container, so the bar below fits the card rather than the screen: on
 			     the homepage the card is a narrow column on a tablet too. -->
 			<div class="@container border-t border-white/40 bg-white/20 backdrop-blur-md">
@@ -4755,7 +4811,15 @@
 								<!-- "No files yet" gives way on a phone, and the line may wrap
 									there rather than truncate: the cap is the part worth reading. -->
 								<span class="hidden sm:inline">{t.noFilesYet} ·</span>
-								{t.freeBatchHint}
+								{#if !remainingKnown}
+									{t.freeBatchHint}
+								{:else}
+									<span class="text-cocoa-milk"
+										>{isAuthenticated
+											? t.leftAccount(availableTokens)
+											: t.leftGuest(availableTokens, GUEST_QUOTA)}</span
+									>
+								{/if}
 							{:else}
 								{t.noFilesYet}
 							{/if}

@@ -108,7 +108,7 @@
 <svelte:window onpageshow={onPageShow} />
 
 <svelte:head>
-	<title>Sign in — Mochify</title>
+	<title>Sign in | Mochify</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

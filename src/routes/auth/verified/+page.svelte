@@ -13,7 +13,7 @@
 </script>
 
 <svelte:head>
-	<title>Verify email — Mochify</title>
+	<title>Verify email | Mochify</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

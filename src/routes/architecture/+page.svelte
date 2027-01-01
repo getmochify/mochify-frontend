@@ -4,7 +4,7 @@
 </script>
 
 <svelte:head>
-    <title>Architecture &amp; Data Handling — Mochify</title>
+    <title>Architecture &amp; Data Handling | Mochify</title>
     <meta name="description" content="How Mochify processes images: an in-memory pipeline on a read-only container, no image data written to disk. The setup behind the zero-retention claim.">
 
     <meta property="og:type" content="website">

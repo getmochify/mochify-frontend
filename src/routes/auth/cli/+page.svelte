@@ -11,7 +11,7 @@
 </script>
 
 <svelte:head>
-	<title>Authorize CLI — Mochify</title>
+	<title>Authorize CLI | Mochify</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

@@ -44,7 +44,7 @@ export const esFlowTool = {
 	uploadButton: 'Añadir imágenes, PDF o videos',
 	placeholder: 'Ej.: convertir a JPG y redimensionar a 1200 px de ancho',
 	defaultPrompt: 'Convertir a JPG, 1200 px de ancho',
-	badgeLine: 'Cero retención · 25 gratis al mes · AVIF · JPEG XL · WebP · PDF · WebM',
+	badgeLine: 'Cero retención · 3 gratis, 25 al mes con una cuenta gratis · AVIF · JPEG XL · WebP · PDF · WebM',
 	examples: [
 		'Convertir este HEIC a JPG',
 		'Convertir este WebP a JPG',
@@ -247,6 +247,15 @@ export const ES_PROMPT_FORM_STRINGS: Partial<PromptFormStrings> = {
 	// for the upload button because Mexico is the larger audience, and this matches.
 	noFilesYet: 'Ningún archivo todavía',
 	freeBatchHint: '3 por lote gratis, 25 con un Day Pass',
+	leftGuest: (left, of) => `Imágenes gratis restantes: ${left} de ${of}`,
+	leftAccount: (left) => `Imágenes gratis restantes: ${left}`,
+	limitGuest: (of) => `Las ${of} imágenes gratis de esta conexión ya se usaron.`,
+	limitAccount: 'Ya usaste todas tus imágenes gratis por ahora.',
+	limitOver: (files, left) => `Añadiste ${files} archivos, pero las imágenes gratis restantes son ${left}.`,
+	limitOffer: (quota) => `Una cuenta gratis te da ${quota} al mes.`,
+	limitVideo: 'El video y el audio siguen funcionando.',
+	limitSignUp: 'Crear cuenta gratis',
+	limitPlans: 'Ver precios',
 	infoHowLabel: 'Cómo funciona',
 	infoHowBody:
 		'Describe en una frase el resultado que quieres, adjunta tus imágenes y envía. La IA lee tu instrucción y procesa cada archivo automáticamente.',

@@ -33,7 +33,7 @@ export const frFlowTool = {
 	uploadButton: 'Ajouter des images, des PDF ou des vidéos',
 	placeholder: 'Ex. : redimensionner à 1 500 px de large et convertir en WebP',
 	defaultPrompt: 'Compresser en WebP, 1 200 px de large',
-	badgeLine: 'Zéro rétention · 25 gratuites / mois · AVIF · JPEG XL · WebP · PDF · WebM',
+	badgeLine: 'Zéro rétention · 3 gratuites, 25 par mois avec un compte gratuit · AVIF · JPEG XL · WebP · PDF · WebM',
 	examples: [
 		'Compresser en JPG pour le web',
 		'Redimensionner à 1 000 px de large',
@@ -251,6 +251,15 @@ export const FR_PROMPT_FORM_STRINGS: Partial<PromptFormStrings> = {
 	// parser understands French until the parse test has run.
 	noFilesYet: 'Aucun fichier',
 	freeBatchHint: '3 par lot gratuitement, 25 avec un Day Pass',
+	leftGuest: (left, of) => `Images gratuites restantes : ${left} sur ${of}`,
+	leftAccount: (left) => `Images gratuites restantes : ${left}`,
+	limitGuest: (of) => `Les ${of} images gratuites de cette connexion sont épuisées.`,
+	limitAccount: 'Vous avez utilisé toutes vos images gratuites pour le moment.',
+	limitOver: (files, left) => `${files} fichiers ajoutés, mais images gratuites restantes : ${left}.`,
+	limitOffer: (quota) => `Un compte gratuit vous en donne ${quota} par mois.`,
+	limitVideo: 'La vidéo et l’audio fonctionnent toujours.',
+	limitSignUp: 'Créer un compte gratuit',
+	limitPlans: 'Voir les tarifs',
 	infoHowLabel: 'Comment ça marche',
 	infoHowBody:
 		"Décrivez le résultat voulu en une phrase, joignez vos images, puis envoyez. L'IA lit votre demande et traite chaque fichier automatiquement.",

@@ -1,5 +1,5 @@
-// "What will you mainly use Mochify for?", the optional select on the register
-// form.
+// "What will you mainly use Mochify for?", asked on the dashboard. It was
+// also on the register form until 2027-01-01, where it made the form longer.
 //
 // One answer per account, not several. The obvious multi-select was turned down
 // for a concrete reason: Resend contact properties are scalar (see

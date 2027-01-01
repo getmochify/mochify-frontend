@@ -29,7 +29,7 @@
 </script>
 
 <svelte:head>
-    <title>Forgot password — Mochify</title>
+    <title>Forgot password | Mochify</title>
     <meta name="robots" content="noindex">
 </svelte:head>
 

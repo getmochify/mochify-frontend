@@ -35,7 +35,7 @@
 </script>
 
 <svelte:head>
-	<title>Authorize Extension — Mochify</title>
+	<title>Authorize Extension | Mochify</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

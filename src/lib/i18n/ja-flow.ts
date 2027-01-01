@@ -39,7 +39,7 @@ export const jaFlowTool = {
 	uploadButton: '画像・PDF・動画を追加',
 	placeholder: '例：JPGに変換して、横幅1200pxに',
 	defaultPrompt: 'JPGに変換、横幅1200px',
-	badgeLine: 'データ保持なし・1か月25枚無料・AVIF・JPEG XL・WebP・PDF・WebM',
+	badgeLine: 'データ保持なし・3枚無料、無料アカウントで1か月25枚・AVIF・JPEG XL・WebP・PDF・WebM',
 	examples: [
 		'このHEICをJPGに変換',
 		'画像を圧縮して軽くする',
@@ -258,6 +258,15 @@ export const JA_PROMPT_FORM_STRINGS: Partial<PromptFormStrings> = {
 	// may not say the parser understands Japanese until the parse test has run.
 	noFilesYet: 'ファイルはまだありません',
 	freeBatchHint: '無料は1回3ファイルまで、Day Passなら25ファイル',
+	leftGuest: (left, of) => `無料枠の残り：${of}枚中${left}枚`,
+	leftAccount: (left) => `無料枠の残り：${left}枚`,
+	limitGuest: (of) => `この回線の無料枠${of}枚は使い切られています。`,
+	limitAccount: '無料枠をすべて使い切りました。',
+	limitOver: (files, left) => `${files}件のファイルに対し、無料枠の残りは${left}枚です。`,
+	limitOffer: (quota) => `無料アカウントなら1か月${quota}枚まで使えます。`,
+	limitVideo: '動画と音声は引き続き使えます。',
+	limitSignUp: '無料で登録',
+	limitPlans: '料金を見る',
 	infoHowLabel: '使い方',
 	infoHowBody:
 		'欲しい結果を一文で書いて、画像を添付して送信するだけです。AIが指示を読み取り、それぞれのファイルを自動的に処理します。',

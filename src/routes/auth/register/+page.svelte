@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { authClient } from '$lib/auth-client';
-	import { USE_CASES } from '$lib/useCases';
+	import { FREE_PLAN_QUOTA, GUEST_QUOTA } from '$lib/user';
 	import Navigation from '$lib/components/Navigation.svelte';
 	import { posthog } from '$lib/analytics';
 	import { onMount } from 'svelte';
@@ -91,34 +91,36 @@
 	// card on /pricing so the two pages cannot drift into contradicting values.
 	const PLAN_PANELS = {
 		free: {
-			heading: 'What you get with a Free Account:',
-			subtitle: 'Unlock higher limits and advanced features, 100% free forever.',
-			footnote: 'Free account • No credit card required • Resets monthly',
+			heading: 'What a free account adds:',
+			subtitle: `${FREE_PLAN_QUOTA} images a month instead of ${GUEST_QUOTA}. No card needed.`,
+			footnote: 'Free • No credit card required',
+			// Only what a guest does not already have: every format, the EXIF
+			// options and the CLI work without an account; hosted MCP does not.
 			benefits: [
 				{
-					title: '25 Images / Month',
-					desc: 'Convert or compress files up to 20MB each.',
+					title: `${FREE_PLAN_QUOTA} Images a Month`,
+					desc: `Instead of the ${GUEST_QUOTA} you get without an account.`,
 					tone: 'pink',
 					highlight: true,
 					path: ICON.image
 				},
 				{
-					title: 'Advanced Formats',
-					desc: 'Access to AVIF, WebP, JPEG XL, and Jpegli.',
+					title: '4 AI Images a Month',
+					desc: 'New images, backgrounds and edits. Each uses 6 or more of your 25.',
 					tone: 'amber',
 					highlight: false,
 					path: ICON.spark
 				},
 				{
-					title: 'EXIF Control',
-					desc: 'Strip metadata and apply custom settings.',
+					title: 'Connect It to Claude',
+					desc: 'Ask Claude to convert, resize or compress for you.',
 					tone: 'pink',
 					highlight: false,
 					path: ICON.sliders
 				},
 				{
-					title: '100% Free Forever',
-					desc: 'No credit card required, resets monthly.',
+					title: 'Free, With No Card',
+					desc: 'Your allowance refills every month.',
 					tone: 'amber',
 					highlight: false,
 					path: ICON.badge
@@ -200,8 +202,6 @@
 	const panel = $derived(
 		intent === 'seller' ? PLAN_PANELS.seller : intent === 'pro' ? PLAN_PANELS.pro : PLAN_PANELS.free
 	);
-	let useCase = $state('');
-
 	const planName = $derived(intent === 'seller' ? 'Seller' : intent === 'pro' ? 'Pro' : null);
 
 	async function handleRegister(e: Event) {
@@ -225,10 +225,7 @@
 			// `profile`, not on `user`. The client merges fetchOptions.body into the
 			// request body (client/proxy.mjs), and the user-create hook in
 			// src/lib/auth.ts reads it back off ctx.body.
-			// `useCase` only when they picked something: an empty string would be
-			// refused by setUseCase anyway, but not sending it keeps the skip case
-			// from creating a profile row or a PostHog property at all.
-			fetchOptions: { body: { marketingOptOut, ...(useCase ? { useCase } : {}) } }
+			fetchOptions: { body: { marketingOptOut } }
 		});
 
 		if (err) {
@@ -247,7 +244,7 @@
 <svelte:window onpageshow={onPageShow} />
 
 <svelte:head>
-	<title>Create account — Mochify</title>
+	<title>Create account | Mochify</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
@@ -509,32 +506,6 @@
 									placeholder="Min. 8 characters"
 									class="w-full rounded-2xl border border-cocoa-milk/15 bg-white/80 px-4 py-3 text-sm font-medium text-cocoa-ink placeholder-cocoa-milk/30 transition-all focus:border-mochi-pink/40 focus:ring-2 focus:ring-mochi-pink/30 focus:outline-none"
 								/>
-							</div>
-
-							<!-- Optional, and explicitly labelled so. It sits on the page that
-							     converts, so it must never read as another thing to fill in before
-							     an account exists: no `required`, and an empty value is simply not
-							     sent. One answer rather than several, because the options are
-							     exclusive by design and Resend properties are scalar (see
-							     $lib/useCases). -->
-							<div class="flex flex-col gap-1.5">
-								<label
-									for="use-case"
-									class="text-xs font-bold tracking-wide text-cocoa-deep uppercase"
-									>What will you mainly use Mochify for? <span
-										class="font-medium normal-case opacity-60">(optional)</span
-									></label
-								>
-								<select
-									id="use-case"
-									bind:value={useCase}
-									class="w-full cursor-pointer rounded-2xl border border-cocoa-milk/15 bg-white/80 px-4 py-3 text-sm font-medium text-cocoa-ink transition-all focus:border-mochi-pink/40 focus:ring-2 focus:ring-mochi-pink/30 focus:outline-none"
-								>
-									<option value="">Prefer not to say</option>
-									{#each USE_CASES as option (option.slug)}
-										<option value={option.slug}>{option.label}</option>
-									{/each}
-								</select>
 							</div>
 
 							<button
