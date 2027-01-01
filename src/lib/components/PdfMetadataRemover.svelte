@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { posthog } from '$lib/analytics';
-	import { saveBlob } from '$lib/saveBlob';
+	import { opensOnScreen, saveFile } from '$lib/saveFile';
 	import { zipBlobs } from '$lib/zipWorker';
 	import { cleanName, zipNames } from '$lib/cleanNames';
 	import { PdfMetaClient, type PdfFailure } from '$lib/pdfMeta/client';
@@ -61,6 +61,9 @@
 	let isReading = $state(false);
 	let isRemoving = $state(false);
 	let isZipping = $state(false);
+	/** Kept, so a second tap does not build it again. */
+	let zip: Blob | null = null;
+	let tapAgain = $state(false);
 	let progress = $state(0);
 	let isDragging = $state(false);
 	let notice = $state('');
@@ -172,20 +175,25 @@
 		});
 	}
 
-	function downloadOne(item: Item) {
+	async function downloadOne(item: Item) {
 		if (!item.result) return;
-		saveBlob(item.result.blob, cleanName(item.file.name));
-		posthog.capture('pdf_metadata_downloaded', { kind: 'single', count: 1 });
+		const how = await saveFile(item.result.blob, cleanName(item.file.name));
+		if (how === 'cancelled' || how === 'tap-again') return;
+		posthog.capture('pdf_metadata_downloaded', { kind: 'single', count: 1, method: how });
 	}
 
 	async function downloadZip() {
 		if (!done.length || isZipping) return;
 		isZipping = true;
 		try {
-			const names = zipNames(done.map((i) => i.file.name));
-			const zip = await zipBlobs(done.map((i, k) => ({ name: names[k], blob: i.result!.blob })));
-			saveBlob(zip, 'mochify-clean-pdfs.zip');
-			posthog.capture('pdf_metadata_downloaded', { kind: 'zip', count: done.length });
+			if (!zip) {
+				const names = zipNames(done.map((i) => i.file.name));
+				zip = await zipBlobs(done.map((i, k) => ({ name: names[k], blob: i.result!.blob })));
+			}
+			const how = await saveFile(zip, 'mochify-clean-pdfs.zip');
+			tapAgain = how === 'tap-again';
+			if (tapAgain || how === 'cancelled') return;
+			posthog.capture('pdf_metadata_downloaded', { kind: 'zip', count: done.length, method: how });
 		} catch {
 			notice = 'The ZIP could not be made. You can still download the PDFs one by one.';
 		} finally {
@@ -196,6 +204,8 @@
 	function clear() {
 		items = [];
 		ran = false;
+		zip = null;
+		tapAgain = false;
 		notice = '';
 		progress = 0;
 		if (fileInputEl) fileInputEl.value = '';
@@ -327,15 +337,19 @@
 								disabled={isZipping}
 								class="rounded-full bg-mochi-pink px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-mochi-pink-deep disabled:opacity-50"
 							>
-								{isZipping ? 'Making the ZIP…' : `Download all as ZIP (${done.length})`}
+								{isZipping
+									? 'Making the ZIP…'
+									: tapAgain
+										? 'ZIP ready. Tap to save'
+										: `Download all as ZIP (${done.length})`}
 							</button>
 						{:else if done.length === 1}
 							<button
 								type="button"
 								onclick={() => downloadOne(done[0])}
-								class="max-w-full truncate rounded-full bg-mochi-pink px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-mochi-pink-deep"
+								class="rounded-full bg-mochi-pink px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-mochi-pink-deep"
 							>
-								Download {cleanName(done[0].file.name)}
+								Download PDF
 							</button>
 						{/if}
 						<button
@@ -346,6 +360,11 @@
 							Clean more PDFs
 						</button>
 					</div>
+					{#if done.length && opensOnScreen('application/pdf')}
+						<p class="text-sm text-cocoa-deep">
+							The PDF opens on screen. Tap Share, then Save to Files.
+						</p>
+					{/if}
 					{#if done.length}
 						<div class="flex flex-wrap gap-x-5 gap-y-2">
 							<a

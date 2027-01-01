@@ -23,7 +23,7 @@
 		category: 'Data Privacy',
 		readTime: '28 min read',
 		date: 'November 17, 2026',
-		lastUpdated: 'December 24, 2026',
+		lastUpdated: 'January 1, 2027',
 		bylineNote:
 			'Figures come from six live API calls and an exiftool 12.76 run on November 9, 2026: what each built-in route leaves behind, and what a re-encode removes.'
 	};
@@ -151,7 +151,7 @@
 		url={pageUrl}
 		description={metadata.description}
 		datePublished="2026-11-17"
-		dateModified="2026-12-24"
+		dateModified="2027-01-01"
 		article={{
 			about: [
 				'EXIF',
@@ -915,7 +915,10 @@
 							by default (a Strip EXIF switch appears after upload if you want it kept). Every
 							conversion page works the same way, GPS included; the photography pages such as
 							<a href="https://mochify.app/solutions/hif-to-jpg">HIF to JPG</a> start with metadata kept
-							because their users want it, and the switch is right there after upload.
+							because their users want it, and the switch is right there after upload. If the
+							file is a PDF rather than a photo, the
+							<a href="https://mochify.app/solutions/pdf-metadata-remover">PDF metadata remover</a>
+							shows and removes its author name, dates and earlier saves in your browser.
 						</p>
 					</li>
 					<li>

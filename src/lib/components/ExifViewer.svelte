@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import { posthog } from '$lib/analytics';
-	import { saveBlob } from '$lib/saveBlob';
+	import { saveFile } from '$lib/saveFile';
 	import type { Report, Field, SectionId } from '$lib/exif/report';
 	import { verdict, LEVEL_LABELS, LEVEL_ORDER, type Level } from '$lib/exif/levels';
 	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
@@ -215,10 +215,15 @@
 		return dot > 0 ? `${fileName.slice(0, dot)}-clean${fileName.slice(dot)}` : `${fileName}-clean`;
 	});
 
-	function download() {
+	async function download() {
 		if (!cleaned || !report) return;
-		saveBlob(new Blob([cleaned.bytes.slice()], { type: MIME[report.format] }), cleanName);
-		posthog.capture('exif_viewer_downloaded', { format: report.format, mode: cleaned.mode });
+		const about = { format: report.format, mode: cleaned.mode };
+		const how = await saveFile(
+			new Blob([cleaned.bytes.slice()], { type: MIME[report.format] }),
+			cleanName
+		);
+		if (how === 'cancelled' || how === 'tap-again') return;
+		posthog.capture('exif_viewer_downloaded', { ...about, method: how });
 	}
 
 	function onDrop(e: DragEvent) {

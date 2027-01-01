@@ -226,10 +226,14 @@
 			it, and it is never used to train AI.
 		</p>
 		<p class="leading-relaxed text-cocoa-deep">
-			Handling documents for clients or customers? A <a
-				href="/dpa"
+			To take the author name and other hidden details out of a PDF before you share it, use the
+			<a
+				href="/solutions/pdf-metadata-remover"
 				class="font-bold text-mochi-pink transition-colors hover:text-mochi-pink-deep"
 			>
+				PDF metadata remover
+			</a>. Handling documents for clients or customers? A
+			<a href="/dpa" class="font-bold text-mochi-pink transition-colors hover:text-mochi-pink-deep">
 				GDPR data processing agreement
 			</a> is available.
 		</p>

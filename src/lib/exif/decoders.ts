@@ -91,8 +91,9 @@ export function parseXmp(text: string): XmpProp[] {
 	const out: XmpProp[] = [];
 	const root = parseXml(text);
 
-	// Namespace scopes are inherited; XMP declares them on rdf:RDF or on each
-	// rdf:Description, so a running map per path is enough.
+	// Namespace scopes are inherited, so a running map per path is enough. An
+	// element can also declare its own prefix (pikepdf writes the PDF/A label
+	// that way), so its name is resolved inside its own scope: see `nameOf`.
 	const resolve = (qname: string, ns: Record<string, string>) => {
 		const c = qname.indexOf(':');
 		const prefix = c < 0 ? '' : qname.slice(0, c);
@@ -101,13 +102,14 @@ export function parseXmp(text: string): XmpProp[] {
 	const scope = (node: XmlNode, ns: Record<string, string>) => {
 		let next = ns;
 		for (const [k, v] of Object.entries(node.attrs)) {
-			if (k.startsWith('xmlns:')) {
+			if (k === 'xmlns' || k.startsWith('xmlns:')) {
 				if (next === ns) next = { ...ns };
 				next[k.slice(6)] = v;
 			}
 		}
 		return next;
 	};
+	const nameOf = (node: XmlNode, ns: Record<string, string>) => resolve(node.name, scope(node, ns));
 
 	const valueOf = (node: XmlNode, ns: Record<string, string>): string => {
 		ns = scope(node, ns);
@@ -115,7 +117,7 @@ export function parseXmp(text: string): XmpProp[] {
 			([k]) => resolve(k, ns).uri === RDF && /resource$/.test(k)
 		);
 		if (res) return res[1];
-		const list = node.children.find((c) => /^(Seq|Bag|Alt)$/.test(resolve(c.name, ns).name));
+		const list = node.children.find((c) => /^(Seq|Bag|Alt)$/.test(nameOf(c, ns).name));
 		if (list) {
 			const lns = scope(list, ns);
 			return list.children
@@ -127,7 +129,7 @@ export function parseXmp(text: string): XmpProp[] {
 		// attributes holding the fields.
 		const parts: string[] = [];
 		const fields = node.children.flatMap((c) =>
-			resolve(c.name, ns).name === 'Description' && resolve(c.name, ns).uri === RDF ? [c] : []
+			nameOf(c, ns).name === 'Description' && nameOf(c, ns).uri === RDF ? [c] : []
 		);
 		const holders = fields.length ? fields : [node];
 		for (const h of holders) {
@@ -138,7 +140,7 @@ export function parseXmp(text: string): XmpProp[] {
 				parts.push(`${q.name}: ${v}`);
 			}
 			for (const c of h.children) {
-				const q = resolve(c.name, hns);
+				const q = nameOf(c, hns);
 				if (q.uri === RDF) continue;
 				const v = valueOf(c, hns);
 				if (v) parts.push(`${q.name}: ${v}`);
@@ -158,7 +160,7 @@ export function parseXmp(text: string): XmpProp[] {
 			out.push({ ns: q.uri, prefix: q.prefix, name: q.name, value: v, start, end });
 		}
 		for (const c of d.children) {
-			const q = resolve(c.name, ns);
+			const q = nameOf(c, ns);
 			if (q.uri === RDF) continue;
 			out.push({
 				ns: q.uri,
@@ -174,7 +176,7 @@ export function parseXmp(text: string): XmpProp[] {
 	const walk = (node: XmlNode, ns: Record<string, string>) => {
 		ns = scope(node, ns);
 		for (const c of node.children) {
-			const q = resolve(c.name, ns);
+			const q = nameOf(c, ns);
 			if (q.uri === RDF && q.name === 'Description') visitDescription(c, ns);
 			else walk(c, ns);
 		}

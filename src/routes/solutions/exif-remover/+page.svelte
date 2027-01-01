@@ -18,7 +18,7 @@
 	const faqs: FaqItem[] = [
 		{
 			q: 'Are my photos uploaded?',
-			a: 'No. The photos are read and cleaned in your browser, on your device. No part of a file and nothing read from it is sent to Mochify or anywhere else, which is also why there is no signup and no monthly allowance.'
+			a: 'No. The photos are read and cleaned in your browser, on your device. No part of a photo is sent anywhere, and neither is its name or any value stored in it. We only count things like how many photos were cleaned and which kinds of metadata were found. Because nothing is uploaded, there is no signup and no monthly allowance.'
 		},
 		{
 			q: 'Is this EXIF remover safe to use?',
@@ -195,7 +195,9 @@
 				>removing metadata from a photo</a
 			>
 			explains what each kind of metadata can reveal. For a smaller file, try the
-			<a href="/solutions/reduce-image-size-in-kb" class={linkClass}>image size reducer</a>.
+			<a href="/solutions/reduce-image-size-in-kb" class={linkClass}>image size reducer</a>. For a
+			document, use the
+			<a href="/solutions/pdf-metadata-remover" class={linkClass}>PDF metadata remover</a>.
 		</p>
 	</section>
 

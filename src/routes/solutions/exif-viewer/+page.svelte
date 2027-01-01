@@ -34,7 +34,7 @@
 		},
 		{
 			q: 'Is my photo uploaded?',
-			a: 'No. The photo is read in your browser, on your device. No part of the file and nothing read from it is sent to Mochify or anywhere else.'
+			a: 'No. The photo is read in your browser, on your device. No part of the photo is sent anywhere, and neither is its name or any value stored in it. We only count things like the file format and which kinds of metadata were found.'
 		},
 		{
 			q: 'Can I remove the metadata as well?',

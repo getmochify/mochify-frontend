@@ -15,7 +15,7 @@
         category: "Image Formats",
         readTime: "12 min read",
         datePublished: "June 29, 2026",
-        lastUpdated: "October 12, 2026"
+        lastUpdated: "January 1, 2027"
     };
 
     const related = [
@@ -74,7 +74,7 @@
         },
         {
             q: "Will my location data appear in the PDF?",
-            a: "It depends on the tool. Many generic conversion paths strip EXIF data, including GPS coordinates, during the PDF creation process. Some dedicated tools preserve it. If you want to be certain, use a metadata viewer to inspect the output PDF, or treat the original HEIC as your EXIF archive and assume the PDF may not carry it. If you're sharing photos of sensitive locations, that automatic strip is usually a good outcome."
+            a: `It depends on the tool. Many generic conversion paths strip EXIF data, including GPS coordinates, during the PDF creation process. Some dedicated tools preserve it. If you want to be certain, drop the finished PDF on the <a href="/solutions/pdf-metadata-remover">PDF metadata remover</a>, which tells you whether its pictures still hold camera data, or treat the original HEIC as your EXIF archive and assume the PDF may not carry it. If you're sharing photos of sensitive locations, that automatic strip is usually a good outcome.`
         },
         {
             q: "How many HEIC photos can I combine into one PDF?",
@@ -117,7 +117,7 @@
         },
         "image": "https://mochify.app/og/guides-heic-to-pdf-iphone-photos.png",
         "datePublished": "2026-06-29T12:00:00+00:00",
-        "dateModified": "2026-10-12T12:00:00+00:00",
+        "dateModified": "2027-01-01T12:00:00+00:00",
         "inLanguage": "en",
         "author": { "@type": "Organization", "name": "Mochify Engineering Team", "url": "https://mochify.app" },
         "publisher": {
@@ -170,7 +170,7 @@
                 "name": "Will my location data appear in the PDF?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "It depends on the tool. Many generic conversion paths strip EXIF data, including GPS coordinates, during the PDF creation process. Some dedicated tools preserve it. If you want to be certain, use a metadata viewer to inspect the output PDF, or treat the original HEIC as your EXIF archive and assume the PDF may not carry it."
+                    "text": "It depends on the tool. Many generic conversion paths strip EXIF data, including GPS coordinates, during the PDF creation process. Some dedicated tools preserve it. If you want to be certain, drop the finished PDF on the PDF metadata remover, which tells you whether its pictures still hold camera data, or treat the original HEIC as your EXIF archive and assume the PDF may not carry it."
                 }
             },
             {
@@ -213,7 +213,7 @@
         url="https://mochify.app/guides/heic-to-pdf-iphone-photos"
         description={metadata.description}
         datePublished="2026-06-29"
-        dateModified="2026-10-12"
+        dateModified="2027-01-01"
     />
 </svelte:head>
 

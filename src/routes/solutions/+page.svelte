@@ -244,7 +244,7 @@
         },
         {
             q: 'Are my files uploaded?',
-            a: 'Images and PDFs are: they travel over HTTPS to our encoder, are processed in memory and are discarded when the job finishes, with nothing written to disk. Video is not: MP4 to WebM runs entirely in your browser.'
+            a: 'It depends on the tool. Most image and PDF tools send the file over HTTPS to our encoder, process it in memory and discard it when the job finishes, with nothing written to disk. EXIF Remover, EXIF Viewer, PDF Metadata Remover and all the video and audio tools run in your browser, so those files are never uploaded.'
         },
         {
             q: 'Can I convert a whole folder at once?',
@@ -421,7 +421,7 @@
             <section class="space-y-4">
                 <h2 class="text-2xl font-extrabold text-cocoa-ink">What happens to your files</h2>
                 <p class="leading-relaxed text-cocoa-deep">
-                    Images and PDFs travel over HTTPS to api.mochify.app, are processed in memory and discarded as soon as the job finishes. Nothing is written to disk, nothing containing your files is logged, and nothing is used to train AI. Metadata, including GPS location, is stripped by default. Video conversion runs in your browser, so the video never leaves your device. The <a href="/architecture" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">architecture page</a> has the detail.
+                    Most image and PDF tools send your file over HTTPS to api.mochify.app, where it is processed in memory and discarded as soon as the job finishes. EXIF Remover, EXIF Viewer and PDF Metadata Remover are different: they work in your browser and upload nothing. Nothing is written to disk, nothing containing your files is logged, and nothing is used to train AI. Metadata, including GPS location, is stripped by default. Video conversion runs in your browser, so the video never leaves your device. The <a href="/architecture" class="font-black text-mochi-pink hover:text-mochi-pink-deep transition-colors">architecture page</a> has the detail.
                 </p>
             </section>
         </div>

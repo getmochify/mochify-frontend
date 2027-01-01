@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { posthog } from '$lib/analytics';
-	import { saveBlob } from '$lib/saveBlob';
+	import { saveFile } from '$lib/saveFile';
 	import { zipBlobs } from '$lib/zipWorker';
 	import { cleanName, zipNames } from '$lib/cleanNames';
 	import { SECTIONS } from '$lib/exif/sections';
@@ -47,6 +47,9 @@
 	let isReading = $state(false);
 	let isRemoving = $state(false);
 	let isZipping = $state(false);
+	/** Kept, so a second tap does not build it again. */
+	let zip: Blob | null = null;
+	let tapAgain = $state(false);
 	let progress = $state(0);
 	let locationOnly = $state(false);
 	let isDragging = $state(false);
@@ -231,20 +234,25 @@
 		avif: 'image/avif'
 	};
 
-	function downloadOne(item: Item) {
+	async function downloadOne(item: Item) {
 		if (!item.result) return;
-		saveBlob(item.result.blob, cleanName(item.file.name));
-		posthog.capture('exif_remover_downloaded', { kind: 'single', count: 1 });
+		const how = await saveFile(item.result.blob, cleanName(item.file.name));
+		if (how === 'cancelled' || how === 'tap-again') return;
+		posthog.capture('exif_remover_downloaded', { kind: 'single', count: 1, method: how });
 	}
 
 	async function downloadZip() {
 		if (!done.length || isZipping) return;
 		isZipping = true;
 		try {
-			const names = zipNames(done.map((i) => i.file.name));
-			const zip = await zipBlobs(done.map((i, k) => ({ name: names[k], blob: i.result!.blob })));
-			saveBlob(zip, 'mochify-clean.zip');
-			posthog.capture('exif_remover_downloaded', { kind: 'zip', count: done.length });
+			if (!zip) {
+				const names = zipNames(done.map((i) => i.file.name));
+				zip = await zipBlobs(done.map((i, k) => ({ name: names[k], blob: i.result!.blob })));
+			}
+			const how = await saveFile(zip, 'mochify-clean.zip');
+			tapAgain = how === 'tap-again';
+			if (tapAgain || how === 'cancelled') return;
+			posthog.capture('exif_remover_downloaded', { kind: 'zip', count: done.length, method: how });
 		} catch {
 			notice = 'The ZIP could not be made. You can still download the photos one by one.';
 		} finally {
@@ -255,6 +263,8 @@
 	function clear() {
 		items = [];
 		ran = false;
+		zip = null;
+		tapAgain = false;
 		notice = '';
 		progress = 0;
 		if (fileInputEl) fileInputEl.value = '';
@@ -417,7 +427,11 @@
 								onclick={downloadZip}
 								disabled={isZipping}
 								class="rounded-full bg-mochi-pink px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-mochi-pink-deep disabled:opacity-50"
-								>{isZipping ? 'Making the ZIP…' : `Download all as ZIP (${done.length})`}</button
+								>{isZipping
+									? 'Making the ZIP…'
+									: tapAgain
+										? 'ZIP ready. Tap to save'
+										: `Download all as ZIP (${done.length})`}</button
 							>
 						{:else if done.length === 1}
 							<button

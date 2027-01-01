@@ -793,7 +793,7 @@ export const cards = [
 	{
 		path: '/solutions/pdf-metadata-remover',
 		eyebrow: 'TOOL',
-		title: 'PDF Metadata Remover - Free, No Upload'
+		title: 'PDF Metadata Remover - Free Online, No Upload'
 	},
 	{
 		path: '/solutions/extract-images-from-pdf',

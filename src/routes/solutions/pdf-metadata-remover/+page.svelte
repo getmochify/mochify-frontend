@@ -3,14 +3,14 @@
 	import FaqAccordion from '$lib/components/FaqAccordion.svelte';
 	import { faqSchema, type FaqItem } from '$lib/faq';
 
-	// content-ops' scope of 2026-12-31 (three tool projects), section 5, B1.
-	// Placeholder copy until content-ops writes the sheet. Copy rules: never
+	// Copy: content-ops handoff 2027-01-01-pdf-metadata-remover-copy-and-links.
+	// Copy rules (scope of 2026-12-31, section 5, B1): never
 	// "removes all metadata" and never "anonymous"; say what is removed and
 	// show what is left. "In your browser" is true only because the tool never
 	// calls the server: do not add a fallback.
 
 	const metaDescription =
-		'Free PDF metadata remover: see and strip the author, dates, software and leftovers of earlier saves. Works in your browser, nothing is uploaded.';
+		'Remove metadata from a PDF free online: author name, dates, software and old saved versions. Runs in your browser, nothing is uploaded. No signup.';
 
 	const removed = [
 		{
@@ -60,11 +60,27 @@
 	const faqs: FaqItem[] = [
 		{
 			q: 'Is my PDF uploaded?',
-			a: 'No. The PDF is read and cleaned in your browser, on your device. No part of the file and nothing read from it is sent to Mochify or anywhere else.'
+			a: 'No. The PDF is read and cleaned in your browser, on your device. No part of the file is sent anywhere, and neither is its name or anything written in it. We only count things like how many files were cleaned and how many were signed.'
 		},
 		{
 			q: 'Is the PDF metadata remover free?',
 			a: 'Yes. It is free with no signup and no monthly allowance. One batch holds up to 50 PDFs or 500 MB, with each PDF up to 100 MB, and you can run as many batches as you like.'
+		},
+		{
+			q: 'How do I remove the author name from a PDF?',
+			a: 'Drop the PDF on the box at the top of this page and choose Remove metadata. The author name is taken out of the document properties, out of the second copy many PDFs keep, and out of earlier saves still inside the file. A name typed on a page, in a comment or in a form field is part of the document, so it stays. The tool lists comments and filled-in fields so you can check them.'
+		},
+		{
+			q: 'How can I see who made a PDF?',
+			a: 'Drop it on the box above and open Document properties. The tool shows the author, company, title, dates and software it found, before anything is removed. If a property is not listed, the tool did not find one. The author is whatever name the software saved, so it can be wrong or out of date.'
+		},
+		{
+			q: 'How do I anonymize a PDF?',
+			a: 'Removing the metadata is the first step, not the whole job. After cleaning, read the list of what is still in the file: comments with names, attached files, filled-in fields, signatures and data inside pictures. Then read the pages themselves for names and other details, because no metadata tool can judge those. Last, check the file name.'
+		},
+		{
+			q: 'Can I remove PDF metadata in Adobe Acrobat instead?',
+			a: 'Yes, for the main fields. Open the PDF, choose Menu on Windows or File on a Mac, then Document Properties, clear the fields and save. Adobe also points to an Additional Metadata panel there. This page does it in one step for up to 50 files, and also removes private app data, page thumbnails and leftovers from earlier saves.'
 		},
 		{
 			q: 'Does removing metadata change how the PDF looks?',
@@ -114,7 +130,7 @@
 </script>
 
 <svelte:head>
-	<title>PDF Metadata Remover - Free, No Upload | Mochify</title>
+	<title>PDF Metadata Remover - Free Online, No Upload | Mochify</title>
 	<meta name="description" content={metaDescription} />
 	<meta property="og:description" content={metaDescription} />
 	<meta name="twitter:description" content={metaDescription} />
@@ -134,8 +150,9 @@
 			</span>
 		</h1>
 		<p class="mx-auto max-w-2xl text-lg leading-relaxed font-medium text-balance text-cocoa-deep">
-			See what a PDF says about you, then remove it: the author, dates, software, private app data
-			and leftovers from earlier saves. It happens in your browser, so your PDFs are never uploaded.
+			This PDF metadata remover shows what a PDF says about you, then takes it out: the author name,
+			dates, software, private app data and leftovers from earlier saves. It happens in your
+			browser, so your PDFs are never uploaded.
 		</p>
 	</div>
 
@@ -156,7 +173,7 @@
 	</section>
 
 	<section class="mx-auto mt-16 max-w-4xl space-y-4">
-		<h2 class="text-2xl font-bold text-cocoa-ink">What is removed</h2>
+		<h2 class="text-2xl font-bold text-cocoa-ink">What metadata is removed from your PDF</h2>
 		<dl class="space-y-3">
 			{#each removed as s (s.title)}
 				<div>
@@ -168,7 +185,7 @@
 	</section>
 
 	<section class="mx-auto mt-16 max-w-4xl space-y-4">
-		<h2 class="text-2xl font-bold text-cocoa-ink">What stays, and is listed for you</h2>
+		<h2 class="text-2xl font-bold text-cocoa-ink">What stays in the PDF, and is listed for you</h2>
 		<p class="leading-relaxed text-cocoa-deep">
 			These can also identify someone, but they are part of the document, so removing them is your
 			decision. The tool counts each one it finds.
@@ -184,7 +201,9 @@
 	</section>
 
 	<section class="mx-auto mt-16 max-w-4xl space-y-4">
-		<h2 class="text-2xl font-bold text-cocoa-ink">Photos and other PDF jobs</h2>
+		<h2 class="text-2xl font-bold text-cocoa-ink">
+			Remove metadata from photos, or shrink the PDF
+		</h2>
 		<p class="leading-relaxed text-cocoa-deep">
 			For photos, the <a href="/solutions/exif-remover" class={linkClass}>EXIF remover</a> does the
 			same job on JPG, PNG, WebP, HEIC and AVIF files. If a PDF is too big to email,

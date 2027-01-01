@@ -21,7 +21,7 @@
 		category: 'Workflows',
 		readTime: '20 min read',
 		date: 'October 12, 2026',
-		lastUpdated: 'December 26, 2026',
+		lastUpdated: 'January 1, 2027',
 		bylineNote:
 			"The built-in filter's settings were read from the file itself on macOS 27.0, the iPhone steps were checked on iOS 27.0, and the Mochify figures come from our own test on the same photo, all on October 9, 2026."
 	};
@@ -154,7 +154,7 @@
 		url={pageUrl}
 		description={metadata.description}
 		datePublished="2026-10-12"
-		dateModified="2026-12-26"
+		dateModified="2027-01-01"
 		article={{
 			about: ['PDF compression', 'Apple Preview', 'Quartz filters', 'ColorSync Utility', 'macOS 27', 'iOS 27', 'Magic Flow', 'JPEG'],
 			keywords
@@ -629,7 +629,8 @@
 				Pass. And if you need the pictures out of a PDF rather than smaller inside it, see
 				<a href="https://mochify.app/solutions/extract-images-from-pdf"
 					>extracting images from PDFs</a
-				>.
+				>. To take your name out of a PDF before you send it, use the
+				<a href="https://mochify.app/solutions/pdf-metadata-remover">PDF metadata remover</a>.
 			</p>
 			<p class="mb-0 text-base leading-relaxed text-cocoa-milk">
 				<strong>Privacy, stated precisely.</strong> Your PDF travels to <code>api.mochify.app</code> over

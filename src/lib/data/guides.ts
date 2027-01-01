@@ -248,7 +248,7 @@ export const guides: Guide[] = [
 		category: 'Data Privacy',
 		readTime: '28 min read',
 		date: 'November 17, 2026',
-		lastUpdated: 'December 24, 2026'
+		lastUpdated: 'January 1, 2027'
 	},
 	{
 		title: 'What Is a JFIF File? Why Windows Saves .jfif, and How to Get a JPG or PNG Back',
@@ -350,7 +350,7 @@ export const guides: Guide[] = [
 		category: 'Image Formats',
 		readTime: '12 min read',
 		date: 'June 29, 2026',
-		lastUpdated: 'October 12, 2026'
+		lastUpdated: 'January 1, 2027'
 	},
 	{
 		title: 'Convert MP4 to WebM for the Web: Smaller Files, Faster Pages, No Upload Required',
@@ -519,7 +519,7 @@ export const guides: Guide[] = [
 		category: 'Data Privacy',
 		readTime: '6 min read',
 		date: 'February 5, 2026',
-		lastUpdated: 'November 19, 2026'
+		lastUpdated: 'January 1, 2027'
 	},
 	{
 		title: 'How to Fix "Improve Image Delivery" in WordPress Without a Plugin',
@@ -786,7 +786,8 @@ export const guides: Guide[] = [
 		url: '/guides/compress-pdf-on-mac',
 		category: 'Workflows',
 		readTime: '20 min read',
-		date: 'October 12, 2026'
+		date: 'October 12, 2026',
+		lastUpdated: 'January 1, 2027'
 	},
 	{
 		title: 'JPEG XL Is in Chrome: What Changes for Your Images, and What Does Not Yet',
