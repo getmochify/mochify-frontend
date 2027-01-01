@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { posthog } from '$lib/analytics';
-	import { saveBlob } from '$lib/saveBlob';
+	import { deliverFile } from '$lib/saveFile';
 	import { isChunkLoadError, recoverFromStaleChunk } from '$lib/chunkRecovery';
 	import { convertInWorker, createVideoWorker, type ConvertError } from '$lib/videoWorker';
 	import type { AudioCodec, VideoCodec } from 'mediabunny';
@@ -157,7 +157,7 @@
 					type: FORMAT_MIME[output] ?? 'application/octet-stream'
 				});
 				const base = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
-				saveBlob(blob, `${base}.${output}`);
+				deliverFile(blob, `${base}.${output}`);
 				done++;
 				inputBytes += file.size;
 				outputBytes += buffer.byteLength;

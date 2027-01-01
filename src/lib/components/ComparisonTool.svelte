@@ -31,7 +31,7 @@
 	import { clientQuery } from '$lib/apiClient';
 	import { withRetry } from '$lib/uploadRetry';
 	import { uploadErrorMessage } from '$lib/uploadError';
-	import { saveBlob } from '$lib/saveBlob';
+	import { saveFile } from '$lib/saveFile';
 
 	const API_URL = env.PUBLIC_API_URL || 'https://api.mochify.app';
 	const WORKER_URL = env.PUBLIC_WORKER_URL || 'https://id.mochify.app';
@@ -401,10 +401,15 @@
 		}
 	}
 
-	function download() {
+	async function download() {
 		if (!result?.blob) return;
-		saveBlob(result.blob, `${photo.name.replace(/\.[^.]+$/, '')}_mochify.${format}`);
-		posthog.capture('comparison_downloaded', { format, smart });
+		const about = { format, smart };
+		const how = await saveFile(
+			result.blob,
+			`${photo.name.replace(/\.[^.]+$/, '')}_mochify.${format}`
+		);
+		if (how === 'cancelled' || how === 'tap-again') return;
+		posthog.capture('comparison_downloaded', { ...about, method: how });
 	}
 
 	onMount(() => {

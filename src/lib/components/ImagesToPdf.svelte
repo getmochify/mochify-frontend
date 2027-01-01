@@ -7,6 +7,7 @@
     import { formatPrice, USD_PRICES } from '$lib/currency';
     import { clientQuery } from '$lib/apiClient';
     import { withRetry } from '$lib/uploadRetry';
+    import { deliverFile } from '$lib/saveFile';
     import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
     import type { MochiPose } from '$lib/components/mochi/pose';
 
@@ -220,17 +221,7 @@
             );
 
             phase = 'downloading';
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.style.display = 'none';
-            a.href = url;
-            a.download = downloadName;
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => {
-                URL.revokeObjectURL(url);
-                document.body.removeChild(a);
-            }, 100);
+            deliverFile(blob, downloadName);
 
             const count = files.length;
             posthog.capture('imgpdf_solution_completed', {

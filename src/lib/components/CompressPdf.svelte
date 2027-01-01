@@ -1,6 +1,6 @@
 <script lang="ts">
 	import PdfTool, { type PdfToolResult } from '$lib/components/PdfTool.svelte';
-	import { saveBlob } from '$lib/saveBlob';
+	import { saveFile, waitsForTap } from '$lib/saveFile';
 
 	// Core also caps every image's long edge at 2000 px unless told otherwise,
 	// which would hold a full A4 page near 170 dpi and make Print untrue.
@@ -92,7 +92,7 @@
 		const pct = Math.floor(100 * (1 - after / before));
 		return {
 			filename: name,
-			message: `${pct > 0 ? `${pct}%` : 'Slightly'} smaller. Your PDF is downloading.`,
+			message: `${pct > 0 ? `${pct}%` : 'Slightly'} smaller. Your PDF is ${waitsForTap('application/pdf') ? 'ready to save' : 'downloading'}.`,
 			track
 		};
 	}
@@ -154,10 +154,10 @@
 				</p>
 				<button
 					type="button"
-					onclick={() => done && saveBlob(done.blob, done.name)}
+					onclick={() => done && saveFile(done.blob, done.name)}
 					class="mt-2 text-xs font-bold text-mochi-pink underline underline-offset-2 hover:text-mochi-pink-deep"
 				>
-					Download again
+					{waitsForTap('application/pdf') ? 'Save PDF' : 'Download again'}
 				</button>
 			</div>
 		{/if}

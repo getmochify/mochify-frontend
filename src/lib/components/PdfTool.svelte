@@ -26,7 +26,7 @@
 	import { formatPrice, USD_PRICES } from '$lib/currency';
 	import { clientQuery } from '$lib/apiClient';
 	import { withRetry } from '$lib/uploadRetry';
-	import { saveBlob } from '$lib/saveBlob';
+	import { deliverFile } from '$lib/saveFile';
 	import {
 		getPdfPreview,
 		releasePdfPreview,
@@ -259,7 +259,7 @@
 			);
 
 			const outcome = onresult(response);
-			if (outcome.filename) saveBlob(response.blob, outcome.filename);
+			if (outcome.filename) deliverFile(response.blob, outcome.filename);
 			posthog.capture(`${prefix}_solution_completed`, {
 				pages: pages ?? undefined,
 				plan: await getPlan(),

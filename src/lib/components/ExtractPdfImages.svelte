@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PdfTool, { type PdfToolResult } from '$lib/components/PdfTool.svelte';
+	import { waitsForTap } from '$lib/saveFile';
 
 	type OutputType = 'original' | 'jpg' | 'png' | 'webp' | 'avif';
 	const typeOptions: { value: OutputType; label: string }[] = [
@@ -35,11 +36,10 @@
 
 	function onresult({ file, header }: PdfToolResult) {
 		const n = Number(header('X-Mochify-Images')) || 0;
+		const zip = `Your ZIP is ${waitsForTap('application/zip') ? 'ready to save' : 'downloading'}.`;
 		return {
 			filename: `${file.name.replace(/\.pdf$/i, '')}_images.zip`,
-			message: n
-				? `${n} image${n === 1 ? '' : 's'} extracted. Your ZIP is downloading.`
-				: 'Images extracted. Your ZIP is downloading.',
+			message: n ? `${n} image${n === 1 ? '' : 's'} extracted. ${zip}` : `Images extracted. ${zip}`,
 			track: {
 				images: n || undefined,
 				skipped: Number(header('X-Mochify-Skipped')) || 0,

@@ -18,7 +18,7 @@
 	import { clientQuery } from '$lib/apiClient';
 	import { withRetry } from '$lib/uploadRetry';
 	import { uploadErrorMessage } from '$lib/uploadError';
-	import { saveBlob } from '$lib/saveBlob';
+	import { saveFile } from '$lib/saveFile';
 	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
 	import type { MochiPose } from '$lib/components/mochi/pose';
 
@@ -530,12 +530,15 @@
 		}
 	}
 
-	function download() {
+	async function download() {
 		if (!done) return;
-		saveBlob(done.blob, done.name);
+		const about = done;
+		const how = await saveFile(done.blob, done.name);
+		if (how === 'cancelled' || how === 'tap-again') return;
 		posthog.capture('thumbnail_resizer_downloaded', {
-			format: done.format.toLowerCase(),
-			output_width: done.width
+			format: about.format.toLowerCase(),
+			output_width: about.width,
+			method: how
 		});
 	}
 

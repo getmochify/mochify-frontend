@@ -5,7 +5,7 @@
 	import { unzipSync, zipSync } from 'fflate';
 	import { generatedNames, subjectSlug } from '$lib/generatedNames';
 	import { zipBlobs } from '$lib/zipWorker';
-	import { saveBlob } from '$lib/saveBlob';
+	import { deliverFile, saveFile } from '$lib/saveFile';
 	import { getImagePreview, releaseImagePreview } from '$lib/imagePreview';
 	import {
 		getPdfPreview,
@@ -1417,17 +1417,12 @@
 	}
 
 	function downloadGen(g: GenImage) {
-		const a = document.createElement('a');
-		a.href = g.url;
-		a.download = g.name;
-		document.body.appendChild(a);
-		a.click();
-		setTimeout(() => document.body.removeChild(a), 100);
+		void saveFile(g.blob, g.name);
 	}
 
 	function downloadAllGen() {
 		if (!generatedZipBlob) return;
-		saveBlob(generatedZipBlob, `${subjectSlug(createParams?.prompt ?? '')}.zip`);
+		void saveFile(generatedZipBlob, `${subjectSlug(createParams?.prompt ?? '')}.zip`);
 	}
 
 	// Re-run the same create job (another N tokens) without re-parsing the prompt.
@@ -2284,7 +2279,7 @@
 
 					// Separate PDFs come back as a ZIP; a combined document as a single PDF.
 					const isZip = blob.type.includes('zip');
-					saveBlob(blob, isZip ? 'mochified-pdfs.zip' : 'mochified.pdf');
+					deliverFile(blob, isZip ? 'mochified-pdfs.zip' : 'mochified.pdf');
 
 					completedFiles = totalImages;
 					prompt = '';
@@ -2627,7 +2622,7 @@
 									? 'images'
 									: 'rasterized';
 						const zipName = singlePdfOut ? pdfName : `${baseName}_${opSuffix}.zip`;
-						saveBlob(blob, zipName);
+						deliverFile(blob, zipName);
 
 						processedPdfs++;
 						completedFiles = processedPdfs;
@@ -2854,7 +2849,7 @@
 									const fmtSuffix = multiFormat ? `_${fmt}` : '';
 									const outputName = `${baseName}_mochified${sizeSuffix}${fmtSuffix}.${outputExt}`;
 
-									saveBlob(blob, outputName);
+									deliverFile(blob, outputName);
 								} catch (e: any) {
 									if ((e as ConvertError).fatal) throw e;
 									const variantLabel = [
@@ -3551,7 +3546,7 @@
 								return;
 							}
 							const dlBlob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: mime });
-							setTimeout(() => saveBlob(dlBlob, finalName), downloadSlot++ * 300);
+							setTimeout(() => deliverFile(dlBlob, finalName), downloadSlot++ * 300);
 						};
 
 						try {
@@ -3683,7 +3678,7 @@
 									const arrayBuffer = await blob.arrayBuffer();
 									zipContents[finalName] = new Uint8Array(arrayBuffer as ArrayBuffer);
 								} else {
-									saveBlob(blob, finalName);
+									deliverFile(blob, finalName);
 								}
 							} catch (e: any) {
 								console.error(
@@ -3742,7 +3737,7 @@
 						blob: new Blob([bytes as Uint8Array<ArrayBuffer>])
 					}))
 				);
-				saveBlob(zipBlob, 'mochified_batch.zip');
+				deliverFile(zipBlob, 'mochified_batch.zip');
 			}
 
 			prompt = '';

@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { zipBlobs } from '$lib/zipWorker';
 	import { saveBlob } from '$lib/saveBlob';
+	import { deliverFile, saveFile, waitsForTap } from '$lib/saveFile';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { readUsageBadge, writeUsageBadge, type UsageBadge } from '$lib/authHint';
 	import { env } from '$env/dynamic/public';
@@ -2231,7 +2232,7 @@
 				const pendingFiles = fileProgress.filter((fp) => fp.status !== 'complete').length;
 				successMessage = transient429
 					? `${successfulFiles.length} converted. ${pendingFiles} file(s) didn't go through this time. ${TRANSIENT_429_MESSAGE}`
-					: `Rate limit reached! Downloaded ${successfulFiles.length} successful conversion(s). ${pendingFiles} file(s) remain.`;
+					: `Rate limit reached! ${successfulFiles.length} file(s) converted. ${pendingFiles} file(s) remain.`;
 			} else if (failedFiles.length > 0) {
 				posthog.capture('manual_compress_completed', {
 					files: successfulFiles.length,
@@ -2449,7 +2450,10 @@
 					final && zipPart === 0
 						? 'compressed-images.zip'
 						: `compressed-images-part-${++zipPart}.zip`;
-				downloadBlob(zipBlob, name);
+				// A numbered part downloads even on an iPhone, which asks before
+				// saving a zip: parts waiting for a tap would all sit in memory.
+				if (keep) downloadBlob(zipBlob, name);
+				else saveBlob(zipBlob, name);
 				if (keep) lastDownload = { blob: zipBlob, name };
 			} catch (error) {
 				posthog.captureException(error);
@@ -2565,7 +2569,7 @@
 			const extension = imageType === 'jpeg' ? 'jpg' : imageType;
 			filename = `${filename}.${extension}`;
 		}
-		saveBlob(blob, filename);
+		deliverFile(blob, filename);
 		return filename;
 	}
 
@@ -2575,7 +2579,7 @@
 			zip: lastDownload.name.endsWith('.zip'),
 			source: 'manual'
 		});
-		saveBlob(lastDownload.blob, lastDownload.name);
+		void saveFile(lastDownload.blob, lastDownload.name);
 	}
 
 	function resetForm() {
@@ -3638,14 +3642,16 @@
 				{/each}
 				{#if lastDownload}
 					<p class="text-xs text-matcha-ink">
-						<span class="font-bold break-all">{lastDownload.name}</span> has been downloaded. Can't
-						find it?
+						<span class="font-bold break-all">{lastDownload.name}</span>
+						{waitsForTap(lastDownload.blob.type)
+							? 'is ready.'
+							: "has been downloaded. Can't find it?"}
 						<button
 							type="button"
 							onclick={downloadAgain}
 							class="font-bold underline underline-offset-2 hover:text-[#1B5E20]"
 						>
-							Download again
+							{waitsForTap(lastDownload.blob.type) ? 'Save file' : 'Download again'}
 						</button>
 					</p>
 				{/if}

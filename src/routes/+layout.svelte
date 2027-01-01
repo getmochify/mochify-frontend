@@ -6,6 +6,7 @@
 	import { posthog } from '$lib/analytics';
 	import { registerWebMcp } from '$lib/webmcp';
 	import BlobBackground from '$lib/components/BlobBackground.svelte';
+	import SaveTray from '$lib/components/SaveTray.svelte';
 	let { children, data } = $props();
 
 	// Identify the signed-in user centrally, on every authenticated load. This is
@@ -164,3 +165,4 @@
 	{#if showBlobs}<BlobBackground />{/if}
 	{@render children()}
 </div>
+<SaveTray />
