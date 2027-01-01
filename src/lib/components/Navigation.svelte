@@ -8,7 +8,7 @@
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 
 	// Pages that ARE the sign-up destination (e.g. /auth/register) opt out of the
-	// "Get started" CTA: it links to the page you're already on and competes with
+	// "Sign up free" CTA: it links to the page you're already on and competes with
 	// the primary form. `showSignIn` does the same for "Sign in" (and the phone
 	// menu's Google button) on /auth/login. Each page hides only the link to
 	// itself, so the other stays as the way across.
@@ -44,6 +44,8 @@
 	};
 	const navLocale = $derived(localeForPath(page.url.pathname));
 	const pricingHref = $derived(`${navLocale.prefix}/pricing`);
+	const flowHref = $derived(`${navLocale.prefix}/flow`);
+	const onFlow = $derived(page.url.pathname.replace(/\/$/, '') === flowHref);
 	const pricingLabel = $derived(PRICING_LABEL[navLocale.code] ?? PRICING_LABEL.en);
 
 	let mobileMenuOpen = $state(false);
@@ -180,8 +182,20 @@
 		<span class="text-xl font-black tracking-tight text-cocoa-ink">Mochify</span>
 	</a>
 
-	<!-- Desktop Menu -->
-	<div class="hidden items-center gap-6 sm:flex">
+	<!-- Desktop Menu. From md: the links do not fit at sm. -->
+	<div class="hidden items-center gap-4 md:flex lg:gap-6">
+		<!-- Signed out only: signed in, "Launch app" is the same link. -->
+		{#if !session}
+			<a
+				href={flowHref}
+				data-attr="nav_flow"
+				aria-current={onFlow ? 'page' : undefined}
+				data-sveltekit-preload-data="hover"
+				class="auth-out text-sm font-medium whitespace-nowrap transition-colors hover:text-mochi-pink {onFlow
+					? 'text-mochi-pink'
+					: 'text-cocoa-deep'}">Magic Flow</a
+			>
+		{/if}
 		<a
 			href="/solutions"
 			data-sveltekit-preload-data="hover"
@@ -273,7 +287,7 @@
 			{#if showSignIn}
 				<a
 					href="/auth/login"
-					class="auth-out ml-2 cursor-pointer text-sm font-semibold text-cocoa-deep transition-colors hover:text-mochi-pink"
+					class="auth-out cursor-pointer text-sm whitespace-nowrap lg:ml-2 font-semibold text-cocoa-deep transition-colors hover:text-mochi-pink"
 				>
 					Sign in
 				</a>
@@ -281,9 +295,10 @@
 			{#if showGetStarted}
 				<a
 					href={registerHref}
-					class="auth-out cursor-pointer rounded-full bg-linear-to-br from-mochi-pink-light to-mochi-pink px-5 py-2 text-sm font-black text-white shadow-[0_2px_8px_rgba(240,98,146,0.4)] transition-all hover:shadow-[0_4px_16px_rgba(240,98,146,0.6)] active:scale-95"
+					data-attr="nav_signup"
+					class="auth-out cursor-pointer rounded-full whitespace-nowrap bg-linear-to-br from-mochi-pink-light to-mochi-pink px-5 py-2 text-sm font-black text-white shadow-[0_2px_8px_rgba(240,98,146,0.4)] transition-all hover:shadow-[0_4px_16px_rgba(240,98,146,0.6)] active:scale-95"
 				>
-					Get started
+					Sign up free
 				</a>
 			{/if}
 			<!-- Stand-in for the signed-in controls above, shown only when the
@@ -291,9 +306,9 @@
 			     Prerendered pages carry no session, so without it the nav painted
 			     "Sign in" and flipped once useSession() resolved. The live branch
 			     replaces it as soon as the session lands. -->
-			<!-- gap-6 matches the desktop row's own gap, which spaces the live
+			<!-- The gap matches the desktop row's own gap, which spaces the live
 			     Launch app and avatar; anything else shifts them on hydration. -->
-			<span class="auth-in-hint items-center gap-6" aria-hidden="true">
+			<span class="auth-in-hint items-center gap-4 lg:gap-6" aria-hidden="true">
 				{#if !hideLaunch}
 					<a
 						href="/flow"
@@ -317,13 +332,13 @@
          guide pages (`csr = false`, no hydration). aria-expanded/mobileMenuOpen
          (icon morph) only update once hydrated, via the popover's ontoggle below. -->
 	{#if themeToggle}
-		<div class="mr-2 ml-auto flex sm:hidden"><ThemeToggle /></div>
+		<div class="mr-2 ml-auto flex md:hidden"><ThemeToggle /></div>
 	{/if}
 	<button
 		popovertarget="mobile-nav-menu"
 		aria-expanded={mobileMenuOpen}
 		aria-controls="mobile-nav-menu"
-		class="flex h-10 w-10 items-center justify-center rounded-xl border border-pink-100 bg-mochi-blush transition-all active:scale-95 sm:hidden"
+		class="flex h-10 w-10 items-center justify-center rounded-xl border border-pink-100 bg-mochi-blush transition-all active:scale-95 md:hidden"
 		aria-label="Toggle menu"
 	>
 		<div class="flex h-4 w-5 flex-col justify-between">
@@ -361,9 +376,21 @@
 	ontoggle={(e) => {
 		mobileMenuOpen = e.newState === 'open';
 	}}
-	class="overflow-hidden rounded-3xl border border-pink-100 bg-white shadow-2xl sm:hidden"
+	class="overflow-hidden rounded-3xl border border-pink-100 bg-white shadow-2xl md:hidden"
 >
 	<div class="flex flex-col gap-2 p-4">
+		{#if !session}
+			<a
+				href={flowHref}
+				data-attr="nav_flow"
+				aria-current={onFlow ? 'page' : undefined}
+				class="auth-out rounded-2xl px-6 py-4 font-medium transition-all hover:bg-mochi-blush active:scale-95 {onFlow
+					? 'text-mochi-pink'
+					: 'text-cocoa-deep'}"
+			>
+				Magic Flow
+			</a>
+		{/if}
 		<a
 			href="/solutions"
 			class="rounded-2xl px-6 py-4 font-medium text-cocoa-deep transition-all hover:bg-mochi-blush active:scale-95"
@@ -462,9 +489,10 @@
 			{#if showGetStarted}
 				<a
 					href={registerHref}
+					data-attr="nav_signup"
 					class="mx-2 mb-2 rounded-2xl bg-linear-to-br from-mochi-pink-light to-mochi-pink px-6 py-4 text-center font-black text-white shadow-[0_2px_8px_rgba(240,98,146,0.4)] transition-all hover:shadow-[0_4px_16px_rgba(240,98,146,0.6)] active:scale-95"
 				>
-					Get started
+					Sign up free
 				</a>
 			{/if}
 		{/if}
@@ -499,7 +527,9 @@
 		width: auto;
 		height: auto;
 		max-width: none;
-		max-height: none;
+		/* Taller than a phone held sideways, so it scrolls there. */
+		max-height: calc(100dvh - 6rem);
+		overflow-y: auto;
 	}
 
 	/* Replaces the old manual bg-cocoa-ink/20 backdrop-blur-sm overlay div —

@@ -151,7 +151,7 @@ Source of record for any article is the handoff HTML in the content-ops repo (`a
    ```
    Internal links (`https://mochify.app/...` or relative) do **not** get `target`/`rel`.
 4. **Don't invent or repoint URLs.** Use the exact hrefs from the source. If a link looks wrong, flag it to the content team — do not guess a replacement.
-5. **Preserve the shell verbatim.** Nav/footer targets are the live source of truth (Get started → `/auth/register`, Contact → `mailto:hello@mochify.app`, Terms of Service → `/service-terms`, Terms & Conditions → `/terms`). Do not rewrite these.
+5. **Preserve the shell verbatim.** Nav/footer targets are the live source of truth (Sign up free → `/auth/register`, Contact → `mailto:hello@mochify.app`, Terms of Service → `/service-terms`, Terms & Conditions → `/terms`). Do not rewrite these.
 
 ### Mandatory pre-publish verification (run every time, report the result)
 
