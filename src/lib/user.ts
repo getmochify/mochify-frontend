@@ -13,7 +13,7 @@ export const GUEST_QUOTA = 3
 export const FREE_PLAN_QUOTA = 25
 
 /** Shape of the /v1/usage response we care about. */
-export type UsageResponse = { remaining?: number; available?: boolean }
+export type UsageResponse = { remaining?: number; available?: boolean; quota?: number }
 
 /**
  * Resolve the remaining-operations count from a /v1/usage payload.

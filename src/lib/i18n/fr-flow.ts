@@ -260,6 +260,11 @@ export const FR_PROMPT_FORM_STRINGS: Partial<PromptFormStrings> = {
 	limitVideo: 'La vidéo et l’audio fonctionnent toujours.',
 	limitSignUp: 'Créer un compte gratuit',
 	limitPlans: 'Voir les tarifs',
+	passHeading: (quota) => `Vous avez utilisé vos ${quota} images gratuites ce mois-ci`,
+	passBody: (ops, price, batch) =>
+		`Encore des images à traiter ? Obtenez-en ${ops} de plus aujourd’hui pour ${price}, par lots de ${batch} maximum.`,
+	passButton: (price) => `Continuer : ${price}`,
+	passOnce: 'Paiement unique, sans abonnement.',
 	infoHowLabel: 'Comment ça marche',
 	infoHowBody:
 		"Décrivez le résultat voulu en une phrase, joignez vos images, puis envoyez. L'IA lit votre demande et traite chaque fichier automatiquement.",

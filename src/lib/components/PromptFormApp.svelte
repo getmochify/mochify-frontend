@@ -21,6 +21,7 @@
 	import {
 		getSessionToken,
 		getPlan,
+		invalidatePlanCache,
 		FREE_PLAN_QUOTA,
 		GUEST_QUOTA,
 		getBucketConnection,
@@ -72,7 +73,14 @@
 	import UploadHelpLink from '$lib/components/UploadHelpLink.svelte';
 	import DayPassButton from '$lib/components/DayPassButton.svelte';
 	import LimitsWhy from '$lib/components/LimitsWhy.svelte';
-	import { DAY_PASS_OPS, dayPassEnabled, passForDrop } from '$lib/dayPass';
+	import {
+		DAY_PASS_OPS,
+		dayPassEnabled,
+		passForDrop,
+		showPaidNotice,
+		type DayPassPaidHandler
+	} from '$lib/dayPass';
+	import { accountAgeDays, flowTier, offersDayPass } from '$lib/flowLimit';
 	import { formatPrice, USD_PRICES } from '$lib/currency';
 	import { portal } from '$lib/portal';
 	import LazyMochi, { loadMochi } from '$lib/components/mochi/LazyMochi.svelte';
@@ -516,15 +524,7 @@
 	let isAuthed = $state(false);
 	// 'day' apart from the subscriptions: a pass holder's remaining count is on
 	// the pass, and a subscriber is never offered a Day Pass.
-	const batchTier = $derived(
-		userPlan === 'day'
-			? 'day'
-			: userPlan && userPlan !== 'free'
-				? 'paid'
-				: isAuthed
-					? 'free'
-					: 'guest'
-	);
+	const batchTier = $derived(flowTier(userPlan, isAuthed));
 	// What is left is asked for on arrival on the Flow pages, where the box is the
 	// page. The homepage waits for a file, so its pageviews cost no worker call.
 	const showsAllowance = untrack(() => page.url.pathname) !== '/';
@@ -539,15 +539,47 @@
 			Number.isFinite(availableTokens) &&
 			(availableTokens <= 0 || files.length > availableTokens)
 	);
-	let limitNoticeSeen = false;
+	// A free account with nothing left is offered the Day Pass, here and in the
+	// modal Submit opens. Most people bring one big job, so a subscription is the
+	// small link. Too few images for the files at hand keeps the plain message.
+	const passOffered = $derived.by(() =>
+		offersDayPass({
+			plan: userPlan,
+			signedIn: isAuthed,
+			left: remainingKnown ? availableTokens : null,
+			enabled: dayPassEnabled()
+		})
+	);
+	// Paid, and waiting for the plan to follow: nothing may ask for money again.
+	let passPending = $state(false);
+	const limitNoticeShown = $derived.by(() => shortOfImages && !isProcessing && !passPending);
+	let limitNoticeReported = false;
 	$effect(() => {
-		if (!shortOfImages || isProcessing || limitNoticeSeen) return;
-		limitNoticeSeen = true;
+		// Once each time it appears, not again as files come and go under it.
+		if (!limitNoticeShown) {
+			limitNoticeReported = false;
+			return;
+		}
+		if (limitNoticeReported) return;
+		limitNoticeReported = true;
 		posthog.capture('flow_limit_notice_shown', {
 			left: untrack(() => availableTokens),
 			files: untrack(() => files.length),
-			signed_in: untrack(() => isAuthenticated)
+			signed_in: untrack(() => isAuthenticated),
+			...untrack(limitContext)
 		});
+	});
+	// Who met the limit and what they were shown, for both limit events.
+	function limitContext() {
+		return {
+			tier: batchTier,
+			offer: passOffered ? 'day_pass' : batchTier === 'guest' ? 'signup' : 'plans',
+			...(batchTier === 'guest' ? {} : { account_age_days: accountAgeDays(page.data.user?.createdAt) })
+		};
+	}
+	// The offer quotes the local price, so it waits for the lookup to finish.
+	$effect(() => {
+		if (passOffered) void loadLocalPrices();
 	});
 	// Shown only once the count is known: a guess here would be a number the
 	// visitor then sees contradicted.
@@ -557,6 +589,8 @@
 	type LocalPrices = { currency: string; prices: Record<string, number> };
 	let localPrices = $state<LocalPrices | null>(null);
 	let pricesRequested = false;
+	// Answered or given up on: until then a price would be a guess in dollars.
+	let pricesSettled = $state(false);
 	const priceCurrency = $derived(localPrices?.currency ?? 'usd');
 	// Free can compress a PDF or pull the images out of it, within the PDF_FREE
 	// limits; every other PDF-in op is paid-only. Which one is being asked for is known
@@ -574,6 +608,10 @@
 	const dayPassMaxPrice = $derived(
 		formatPrice(localPrices?.prices?.dayPassMax ?? USD_PRICES.dayPassMax, priceCurrency)
 	);
+	const passHeading = $derived.by(() =>
+		allowance > 0 ? t.passHeading(allowance) : t.limitAccount
+	);
+	const passBody = $derived.by(() => t.passBody(DAY_PASS_OPS, dayPassPrice, BATCH_LIMIT_PAID));
 	const cheapestPlanPrice = $derived(
 		formatPrice(localPrices?.prices?.sellerMonthly ?? 799, priceCurrency)
 	);
@@ -581,14 +619,70 @@
 		if (pricesRequested) return;
 		pricesRequested = true;
 		try {
-			const res = await fetch('/api/prices');
+			const res = await fetch('/api/prices', { signal: AbortSignal.timeout(5000) });
 			if (!res.ok) return;
 			const body = (await res.json()) as { pricing: LocalPrices | null };
 			if (body.pricing) localPrices = body.pricing;
 		} catch {
 			/* stay on USD */
+		} finally {
+			pricesSettled = true;
 		}
 	}
+	function applyPlan(plan: NonNullable<typeof userPlan>) {
+		userPlan = plan;
+		MAX_FILE_SIZE = plan === 'free' ? 20 * 1024 * 1024 : 75 * 1024 * 1024;
+		MAX_FILES = plan === 'free' ? 3 : 25;
+	}
+	// Payment completed in the overlay, so the files and the prompt are still
+	// here. Polar's webhook grants the plan within seconds: ask until it has,
+	// then lift the limit, or the buyer meets the same wall again. Every Day Pass
+	// button on this page needs this handler.
+	//
+	// A guest's own state changes too: paying signs in a new buyer, so the session
+	// looked up before (none) must go. One whose email already has an account
+	// signs in from the card, in another tab, and is picked up on the way back.
+	let awaitingSignIn = false;
+	const handlePassPaid: DayPassPaidHandler = (checkoutUrl, activation, paid, pass) => {
+		showPaidNotice(checkoutUrl, activation, paid, pass);
+		// Not confirmed: the card's "Try again" and the button both retry the
+		// payment already made rather than start a new one.
+		showUpgradeCta = false;
+		if (activation === 'signed_in') isAuthed = true;
+		passPending = true;
+		if (isAuthed) waitForPass();
+		else awaitingSignIn = true;
+	};
+	function waitForPass() {
+		warmedAuth = null;
+		let tries = 0;
+		const poll = async () => {
+			invalidatePlanCache();
+			const plan = await getPlan();
+			if (plan !== 'free') {
+				applyPlan(plan);
+				await checkTokenLimit();
+				if (hasCheckedTokens && availableTokens > 0) {
+					passPending = false;
+					return;
+				}
+			}
+			if (++tries < 20) setTimeout(poll, 3000);
+			else passPending = false;
+		};
+		void poll();
+	}
+	$effect(() => {
+		const onReturn = async () => {
+			if (!awaitingSignIn || document.visibilityState !== 'visible') return;
+			if (!(await getSessionToken()) || !awaitingSignIn) return;
+			awaitingSignIn = false;
+			isAuthed = true;
+			waitForPass();
+		};
+		document.addEventListener('visibilitychange', onReturn);
+		return () => document.removeEventListener('visibilitychange', onReturn);
+	});
 	$effect(() => {
 		try {
 			if (localStorage.getItem(AI_STYLE_KEY) === 'exact') aiStyle = 'exact';
@@ -617,12 +711,7 @@
 				return;
 			}
 			void getPlan().then((plan) => {
-				userPlan = plan;
-				MAX_FILE_SIZE =
-					plan === 'pro' || plan === 'day' || plan === 'seller' || plan === 'growth'
-						? 75 * 1024 * 1024
-						: 20 * 1024 * 1024;
-				MAX_FILES = plan === 'free' ? 3 : 25;
+				applyPlan(plan);
 				if (plan === 'free' && showsAllowance) void checkTokenLimit();
 
 				if (plan !== 'seller' && plan !== 'pro' && plan !== 'growth') return;
@@ -965,12 +1054,7 @@
 			return;
 		}
 		const plan = await getPlan();
-		userPlan = plan;
-		MAX_FILE_SIZE =
-			plan === 'pro' || plan === 'day' || plan === 'seller' || plan === 'growth'
-				? 75 * 1024 * 1024
-				: 20 * 1024 * 1024;
-		MAX_FILES = plan === 'free' ? 3 : 25;
+		applyPlan(plan);
 		const validFiles: File[] = [];
 		let rejectedCount = 0;
 		let unreadableCount = 0;
@@ -1522,6 +1606,9 @@
 	// source of truth — a failed or stale check just leaves the gate open.
 	let availableTokens: number = $state(Infinity);
 	let hasCheckedTokens: boolean = $state(false);
+	// The caller's own monthly allowance. 0 for an extra account on a browser that
+	// already had one, which must not be told it used 25.
+	let allowance: number = $state(FREE_PLAN_QUOTA);
 	let isAuthenticated: boolean = $state(false);
 	// Shown only when it has something to change.
 	let blendedThisSession = $state(false);
@@ -1545,6 +1632,7 @@
 			if (!res.ok) throw new Error('checkTokens failed');
 			const data = (await res.json()) as UsageResponse;
 			availableTokens = resolveRemaining(data, !jwt);
+			allowance = data.quota ?? FREE_PLAN_QUOTA;
 			hasCheckedTokens = true;
 		} catch {
 			hasCheckedTokens = false;
@@ -1818,7 +1906,8 @@
 				showSignupCta = true;
 			}
 			posthog.capture(isAuthenticated ? 'upgrade_cta_shown' : 'signup_cta_shown', {
-				trigger: 'preflight_no_tokens'
+				trigger: 'preflight_no_tokens',
+				...limitContext()
 			});
 			return;
 		}
@@ -1986,6 +2075,10 @@
 						const tokenData = (await tokenRes.json()) as UsageResponse;
 						preflightRemaining = resolveRemaining(tokenData, !jwt);
 						if (preflightRemaining < files.length) {
+							// A newer count than the page had, and what the modal goes by.
+							availableTokens = preflightRemaining;
+							allowance = tokenData.quota ?? FREE_PLAN_QUOTA;
+							hasCheckedTokens = true;
 							if (jwt) showUpgradeCta = true;
 							else showSignupCta = true;
 							return;
@@ -4209,7 +4302,7 @@
 									uploads left this month{/if}.
 							{/if}
 						</p>
-						{#if batchTier === 'guest' || batchTier === 'free'}
+						{#if (batchTier === 'guest' || batchTier === 'free') && !passPending}
 							<div class="mt-1 flex flex-wrap items-start gap-x-3 gap-y-2">
 								{#if dayPassEnabled()}
 									<!-- Day Pass+ (300) once the drop outnumbers a Day Pass's 100,
@@ -4220,6 +4313,7 @@
 											prewarm
 											trigger="magic_flow_batch_cap"
 											source="batch_cap_box"
+											onPaid={handlePassPaid}
 											tier={pass.tier}
 											properties={{ files_dropped: n }}
 											class="rounded-full bg-gradient-to-br from-mochi-pink-light to-mochi-pink px-3.5 py-1.5 text-xs font-black text-white shadow-[0_2px_8px_rgba(240,98,146,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(240,98,146,0.5)]"
@@ -4330,7 +4424,7 @@
 				</div>
 			{/if}
 
-			{#if pdfFree}
+			{#if pdfFree && !passPending}
 				<!-- Said as soon as the PDF is in the tray, not after a prompt: what
 				     Free will do with it, and what it will not. -->
 				<div
@@ -4351,6 +4445,7 @@
 								prewarm
 								trigger="magic_flow_pdf_gate"
 								source="pdf_gate_box"
+								onPaid={handlePassPaid}
 								class="rounded-full bg-gradient-to-br from-mochi-pink-light to-mochi-pink px-3.5 py-1.5 text-xs font-black text-white shadow-[0_2px_8px_rgba(240,98,146,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(240,98,146,0.5)]"
 							>
 								Day Pass ({dayPassPrice}): every PDF tool for 24 hours
@@ -4564,7 +4659,24 @@
 					{/if}
 				{/if}
 			</div>
-			{#if shortOfImages && !isProcessing}
+			{#if limitNoticeShown && passOffered}
+				<div
+					role="status"
+					class="animate-fade-in mx-3 mb-3 flex flex-col gap-3 rounded-2xl border border-mochi-pink/20 bg-mochi-blush px-4 py-3.5 sm:mx-4 sm:flex-row sm:items-center sm:gap-5"
+				>
+					<div class="min-w-0 flex-1 text-sm leading-snug text-cocoa-deep">
+						<p class="font-black text-cocoa-ink">{passHeading}</p>
+						<p class={['mt-1', !pricesSettled && 'invisible']}>{passBody}</p>
+						<p class="mt-1 text-xs text-cocoa-deep/80">
+							{t.passOnce}
+							{#if files.length === 0}{t.limitVideo}{/if}
+						</p>
+					</div>
+					<div class={['flex flex-col items-center gap-1 sm:shrink-0', !pricesSettled && 'invisible']}>
+						{@render passCta('notice')}
+					</div>
+				</div>
+			{:else if limitNoticeShown}
 				<div
 					role="status"
 					class="animate-fade-in mx-3 mb-3 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl border border-mochi-pink/20 bg-mochi-blush px-4 py-3 sm:mx-4"
@@ -5328,6 +5440,29 @@
 	{/if}
 </div>
 
+<!-- The Day Pass button and the small way to the plans, for the notice and the modal. -->
+{#snippet passCta(source: 'notice' | 'modal')}
+	<DayPassButton
+		trigger="flow_free_limit"
+		{source}
+		prewarm={source === 'modal' || files.length > 0}
+		onPaid={handlePassPaid}
+		class="w-full rounded-2xl bg-gradient-to-br from-mochi-pink-light to-mochi-pink px-5 py-3 text-center text-sm font-black text-white shadow-[0_2px_8px_rgba(240,98,146,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(240,98,146,0.5)]"
+		>{t.passButton(dayPassPrice)}</DayPassButton
+	>
+	{#if source === 'modal'}
+		<p class="mt-1 text-xs text-cocoa-milk">{t.passOnce}</p>
+	{/if}
+	<a
+		href="/pricing"
+		target={files.length > 0 || generatedImages.length > 0 ? '_blank' : undefined}
+		onclick={() =>
+			posthog.capture('upgrade_cta_clicked', { trigger: 'flow_free_limit', source })}
+		class="px-3 py-1.5 text-xs font-bold text-mochi-pink underline underline-offset-2 hover:text-mochi-pink-deep"
+		>{t.limitPlans}</a
+	>
+{/snippet}
+
 {#if showUpgradeCta}
 	<div
 		use:portal
@@ -5391,6 +5526,13 @@
 						stop at {PDF_PAGE_CAP_STANDARD}. Growth runs all of them up to {PDF_MAX_PAGES}.
 					{/if}
 				</p>
+			{:else if passOffered}
+				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">{passHeading}</h3>
+				<p
+					class={['mb-5 text-sm leading-relaxed text-cocoa-milk', !pricesSettled && 'invisible']}
+				>
+					{passBody}
+				</p>
 			{:else}
 				<h3 class="mb-2 text-lg font-bold text-cocoa-ink">You've used your quota</h3>
 				<p class="mb-6 text-sm leading-relaxed text-cocoa-milk/70">
@@ -5398,12 +5540,18 @@
 					unlock batch processing up to 25 files.
 				</p>
 			{/if}
-			<a
-				href="/pricing"
-				class="mb-3 block w-full rounded-2xl bg-gradient-to-br from-mochi-pink-light to-mochi-pink py-3 text-center font-black text-white shadow-lg shadow-pink-200/50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-pink-300/60"
-			>
-				Upgrade plan
-			</a>
+			{#if upgradeCtaMode === 'quota' && passOffered}
+				<div class={['mb-3 flex flex-col items-center gap-1', !pricesSettled && 'invisible']}>
+					{@render passCta('modal')}
+				</div>
+			{:else}
+				<a
+					href="/pricing"
+					class="mb-3 block w-full rounded-2xl bg-gradient-to-br from-mochi-pink-light to-mochi-pink py-3 text-center font-black text-white shadow-lg shadow-pink-200/50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-pink-300/60"
+				>
+					Upgrade plan
+				</a>
+			{/if}
 			<button
 				onclick={() => (showUpgradeCta = false)}
 				class="block w-full cursor-pointer rounded-2xl border border-cocoa-milk/15 py-3 text-center font-bold text-cocoa-milk transition-all duration-200 hover:bg-cocoa-milk/5"

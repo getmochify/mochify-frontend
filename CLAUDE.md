@@ -13,7 +13,7 @@ npm run lint         # Prettier check + ESLint
 npm run format       # Auto-format with Prettier
 ```
 
-There is no test suite. Type-check with `npm run check` before considering changes complete.
+`npm test` runs the few unit tests in `test/` (Node's own runner, pure functions only, no `$lib` imports). Type-check with `npm run check` before considering changes complete.
 
 ## Environment
 

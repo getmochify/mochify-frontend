@@ -56,6 +56,11 @@ export type PromptFormStrings = {
 	limitVideo: string;
 	limitSignUp: string;
 	limitPlans: string;
+	/** The Day Pass offer to a free account with nothing left. Prices arrive formatted. */
+	passHeading: (quota: number) => string;
+	passBody: (ops: number, price: string, batch: number) => string;
+	passButton: (price: string) => string;
+	passOnce: string;
 	/**
 	 * The help tooltip behind the `?` beside the send button.
 	 *
@@ -111,6 +116,11 @@ export const EN_PROMPT_FORM_STRINGS: PromptFormStrings = {
 	limitVideo: 'Video and audio still work.',
 	limitSignUp: 'Sign up free',
 	limitPlans: 'See plans',
+	passHeading: (quota) => `You've used your ${quota} free images this month`,
+	passBody: (ops, price, batch) =>
+		`Still got more to do? Get ${ops} more today for ${price}, in batches of up to ${batch}.`,
+	passButton: (price) => `Keep going: ${price}`,
+	passOnce: 'One-off payment, not a subscription.',
 	infoHowLabel: 'How it works',
 	infoHowBody:
 		'Describe what you want in plain English, attach your images, then hit send. The AI reads your prompt and processes each file automatically.',

@@ -267,6 +267,11 @@ export const JA_PROMPT_FORM_STRINGS: Partial<PromptFormStrings> = {
 	limitVideo: '動画と音声は引き続き使えます。',
 	limitSignUp: '無料で登録',
 	limitPlans: '料金を見る',
+	passHeading: (quota) => `今月の無料枠${quota}枚を使い切りました`,
+	passBody: (ops, price, batch) =>
+		`まだ作業が残っていますか？${price}で今日あと${ops}枚、1回${batch}枚まで処理できます。`,
+	passButton: (price) => `続ける：${price}`,
+	passOnce: '1回限りのお支払いで、定期購入ではありません。',
 	infoHowLabel: '使い方',
 	infoHowBody:
 		'欲しい結果を一文で書いて、画像を添付して送信するだけです。AIが指示を読み取り、それぞれのファイルを自動的に処理します。',
