@@ -30,7 +30,7 @@
         },
         {
             q: 'Can I optimize multiple Vinted photos at once?',
-            a: "Yes. Upload up to 25 photos at once and Mochify processes them all in parallel. You get a ZIP file ready to upload to your listing, useful when you're photographing a whole wardrobe clear-out in one session."
+            a: "Yes. Free takes 3 photos at a time, and a Day Pass or any paid plan takes up to 25. You get a ZIP file ready to upload to your listing, useful when you're photographing a whole wardrobe clear-out in one session."
         },
         {
             q: 'Are my photos private?',
